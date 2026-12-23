@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="36dp"
+    android:viewportWidth="36"
+    android:viewportHeight="36">
+    <!-- 纯粹无框圆润饱满播放模式图标 -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeWidth="2.6"
+        android:strokeColor="#D2DDF0"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M9.4,16.2 L9.4,13.8 Q9.4,11.0 12.6,11.0 L23.4,11.0 M26.6,19.8 L26.6,22.2 Q26.6,25.0 23.4,25.0 L12.6,25.0" />
+    <path
+        android:fillColor="#D2DDF0"
+        android:pathData="M22.2,8.0 C22.2,7.4 22.9,7.1 23.4,7.4 L27.2,10.3 C27.6,10.6 27.6,11.4 27.2,11.7 L23.4,14.6 C22.9,14.9 22.2,14.6 22.2,14.0 Z M13.8,28.0 C13.8,28.6 13.1,28.9 12.6,28.6 L8.8,25.7 C8.4,25.4 8.4,24.6 8.8,24.3 L12.6,21.4 C13.1,21.1 13.8,21.4 13.8,22.0 Z" />
+</vector>

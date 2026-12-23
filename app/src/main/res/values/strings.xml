@@ -1,0 +1,37 @@
+<resources>
+    <string name="app_name">微风音乐</string>
+    <string name="tab_recommend">推荐</string>
+    <string name="tab_library">我的</string>
+    <string name="daily_recommend_title">每日推荐</string>
+    <string name="daily_recommend_subtitle">根据你的口味，每日6点准时更新</string>
+    <string name="my_favorites">我喜欢</string>
+    <string name="recently_played">最近播放</string>
+    <string name="local_music">本地音乐</string>
+    <string name="download_manager">下载管理</string>
+    <string name="playlists_created">创建的歌单</string>
+    <string name="playlists_collected">收藏的歌单</string>
+    <string name="vip_card_title">酷狗概念版 畅听VIP</string>
+    <string name="vip_auto_checkin">每日静默自动续期</string>
+    <string name="vip_claim_now">立即补领</string>
+    <string name="search_hint">搜索音乐、歌手、歌单</string>
+    <string name="widget_label_card_4x2">微风 · 经典黑胶卡 (4×2)</string>
+    <string name="widget_desc_card_4x2">饱满圆润大圆角艺术舞台，支持黑胶/流光/水彩三风格、实时歌词与纯粹无框播控</string>
+    <string name="widget_label_capsule_4x1">微风 · 灵动胶囊条 (4×1)</string>
+    <string name="widget_desc_capsule_4x1">圆润饱满悬浮胶囊浮岛，纯粹无框切歌图标配立体主播放核，轻盈不占桌面</string>
+    <string name="widget_label_square_2x2">微风 · 精致方卡 (2×2)</string>
+    <string name="widget_desc_square_2x2">饱满圆角艺术封套配悬浮红心与圆润播放核心，百搭现代桌面图标网格</string>
+    <string name="widget_label_stage_4x4">微风 · 沉浸唱片台 (4×4)</string>
+    <string name="widget_desc_stage_4x4">海报级饱满黑胶唱片舞台、丝滑滚动大字歌词与纯净无框五键控台</string>
+    <string name="widget_idle_subtitle">耳畔微风起 · 轻点开启无损听歌</string>
+    <string name="widget_idle_lyric">轻触封面直达全屏沉浸播放页</string>
+    <string name="widget_cd_favorite">喜欢或取消喜欢</string>
+    <string name="widget_cd_prev">上一首</string>
+    <string name="widget_cd_play_pause">播放或暂停</string>
+    <string name="widget_cd_next">下一首</string>
+    <string name="widget_cd_play_mode">切换播放模式</string>
+    <string name="media_notification_channel_name">音乐播放控制</string>
+    <string name="media_notification_channel_desc">在通知栏、锁屏与流体云展示当前播放歌曲并维持后台播放服务稳定运行</string>
+    <string name="shortcut_audio_recognize_short">听歌识曲</string>
+    <string name="shortcut_audio_recognize_long">听歌识曲 · 瞬时识别旋律</string>
+    <string name="shortcut_audio_recognize_disabled">听歌识曲当前不可用</string>
+</resources>

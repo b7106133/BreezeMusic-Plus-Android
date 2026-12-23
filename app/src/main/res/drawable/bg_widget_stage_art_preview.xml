@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="76dp"
+    android:viewportWidth="96"
+    android:viewportHeight="76">
+    <!-- 探出式黑胶唱盘预览 -->
+    <path
+        android:fillColor="#111520"
+        android:pathData="M64,38m-27.5,0a27.5,27.5 0,1 1,55 0a27.5,27.5 0,1 1,-55 0" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeWidth="0.9"
+        android:strokeColor="#24FFFFFF"
+        android:pathData="M64,38m-22,0a22,22 0,1 1,44 0a22,22 0,1 1,-44 0" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeWidth="0.9"
+        android:strokeColor="#1CFFFFFF"
+        android:pathData="M64,38m-16,0a16,16 0,1 1,32 0a16,16 0,1 1,-32 0" />
+    <path
+        android:fillColor="#5A8BFF"
+        android:pathData="M64,38m-9,0a9,9 0,1 1,18 0a9,9 0,1 1,-18 0" />
+    <path
+        android:fillColor="#131926"
+        android:pathData="M64,38m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
+    <!-- 22% 大圆角丝绸微风专辑封套预览 -->
+    <path
+        android:fillColor="#3A56A8"
+        android:pathData="M20,6 L54,6 Q68,6 68,20 L68,56 Q68,70 54,70 L20,70 Q6,70 6,56 L6,20 Q6,6 20,6 Z" />
+    <path
+        android:fillColor="#FF9682"
+        android:fillAlpha="0.34"
+        android:pathData="M20,38 Q44,24 68,42 L68,56 Q68,70 54,70 L20,70 Q6,70 6,56 Z" />
+    <path
+        android:fillColor="#F5FFFFFF"
+        android:pathData="M28,48a4.6,4 0,1 1,-0.1 -8a4.6,4 0,0 1,0.1 8z M45,44a4.6,4 0,1 1,-0.1 -8a4.6,4 0,0 1,0.1 8z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeWidth="3.2"
+        android:strokeColor="#F5FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M31.5,43.5 L31.5,27.5 L48.5,23.5 L48.5,39.5" />
+</vector>
