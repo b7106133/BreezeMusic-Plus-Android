@@ -17,11 +17,11 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.concept.music"
+        applicationId = "com.kugou.music.concept"
         minSdk = 26
         targetSdk = 34
-        versionCode = 28
-        versionName = "1.7.0-fork"
+        versionCode = 29
+        versionName = "1.8.0-kugou"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations += listOf("zh", "zh-rCN", "zh-rHK", "zh-rTW", "en")

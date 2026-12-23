@@ -480,7 +480,7 @@ class InterludeAndAmbientBackgroundTest {
 
     @Test
     fun `极简纯黑已移除且横竖屏黑胶圆心对齐与滑切唱针避让契约检验`() {
-        assertEquals(5, PlayerBackgroundStyle.entries.size)
+        assertEquals(7, PlayerBackgroundStyle.entries.size)
         assertTrue(PlayerBackgroundStyle.entries.none { it.name == "DEEP_OLED" || it.label.contains("纯黑") })
 
         val root = File(".").canonicalFile.let { dir ->

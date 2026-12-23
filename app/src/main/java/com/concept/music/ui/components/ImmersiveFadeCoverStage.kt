@@ -1085,29 +1085,45 @@ internal fun ImmersivePortraitCoverContent(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(if (isLargeScreen) 6.dp else 2.dp)
             ) {
+                // 第 1 格：横屏播放（与底部功能栏红心互换位置）
                 Box(
                     modifier = Modifier
                         .size(sideBtnBoxSize)
                         .clip(CircleShape)
-                        .graphicsLayer {
-                            val favScale = favBurstAnim.value
-                            scaleX = favScale
-                            scaleY = favScale
-                        }
-                        .softClickable(
-                            pressScale = 0.82f,
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onToggleFavorite()
-                            }
-                        ),
+                        .softClickable(pressScale = 0.84f, onClick = onEnterLandscape),
                     contentAlignment = Alignment.Center
                 ) {
-                    PlumpHeartCanvasIcon(
-                        isFavorite = isFavorite,
-                        color = if (isFavorite) Color(0xFFFF4D6D) else bottomPrimaryInk.copy(alpha = 0.88f),
-                        modifier = Modifier.size(if (isLargeScreen) 27.dp else 22.dp)
+                    PlumpLandscapeModeCanvasIcon(
+                        color = bottomPrimaryInk.copy(alpha = 0.88f),
+                        accentColor = bottomAccentPrimary
                     )
+                }
+
+                // 第 2 格：悬浮窗（桌面歌词），下移至原红心之后
+                Box(
+                    modifier = Modifier
+                        .size(sideBtnBoxSize)
+                        .clip(CircleShape)
+                        .softClickable(pressScale = 0.84f, onClick = onToggleDesktopLyric),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        PlumpDesktopLyricCanvasIcon(
+                            enabled = desktopLyricEnabled,
+                            color = if (desktopLyricEnabled) bottomAccentPrimary else bottomPrimaryInk.copy(alpha = 0.88f),
+                            accentColor = bottomAccentSecondary
+                        )
+                        if (desktopLyricEnabled) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .offset(x = 4.dp, y = (-2).dp)
+                                    .size(6.dp)
+                                    .clip(CircleShape)
+                                    .background(bottomAccentSecondary)
+                            )
+                        }
+                    }
                 }
 
                 Box(
@@ -1196,32 +1212,17 @@ internal fun ImmersivePortraitCoverContent(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            PlayerActionIconButton(onClick = onEnterLandscape) {
-                PlumpLandscapeModeCanvasIcon(
-                    color = bottomPrimaryInk.copy(alpha = 0.88f),
-                    accentColor = bottomAccentPrimary
+            PlayerActionIconButton(onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onToggleFavorite()
+            }) {
+                PlumpHeartCanvasIcon(
+                    isFavorite = isFavorite,
+                    color = if (isFavorite) Color(0xFFFF4D6D) else bottomPrimaryInk.copy(alpha = 0.88f),
+                    modifier = Modifier.size(24.dp)
                 )
             }
 
-            PlayerActionIconButton(onClick = onToggleDesktopLyric) {
-                Box(contentAlignment = Alignment.Center) {
-                    PlumpDesktopLyricCanvasIcon(
-                        enabled = desktopLyricEnabled,
-                        color = if (desktopLyricEnabled) bottomAccentPrimary else bottomPrimaryInk.copy(alpha = 0.88f),
-                        accentColor = bottomAccentSecondary
-                    )
-                    if (desktopLyricEnabled) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .offset(x = 4.dp, y = (-2).dp)
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(bottomAccentSecondary)
-                        )
-                    }
-                }
-            }
 
             PlayerActionIconButton(onClick = onOpenAudioEffect) {
                 Box(contentAlignment = Alignment.Center) {

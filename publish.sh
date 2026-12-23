@@ -12,8 +12,8 @@ set -euo pipefail
 
 OWNER="${GH_OWNER:-b7106133}"
 REPO="${1:-BreezeMusic-Plus-Android}"
-TAG="v1.7.0-fork"
-APK="$(cd "$(dirname "$0")" && pwd)/dist/BreezeMusic-1.7.0-fork-phone.apk"
+TAG="v1.8.0-kugou"
+APK="$(cd "$(dirname "$0")" && pwd)/dist/BreezeMusic-1.8.0-kugou-phone.apk"
 DESC="BreezeMusic 微风音乐（酷狗概念版第三方客户端）自编译分支：变速变调、46 款音效、全玻璃水波背景"
 
 : "${GITHUB_TOKEN:?请先导出 GITHUB_TOKEN=你的 PAT}"

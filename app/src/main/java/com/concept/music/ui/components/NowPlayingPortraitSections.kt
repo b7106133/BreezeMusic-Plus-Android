@@ -448,29 +448,51 @@ internal fun CoverPlayerPageContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(if (isLargeScreen) 10.dp else 4.dp)
             ) {
+                // 第 1 格：横屏播放（与底部功能栏红心互换位置后的落位）
                 Box(
                     modifier = Modifier
                         .size(sideBtnBoxSize)
                         .clip(CircleShape)
-                        .graphicsLayer {
-                            val favScale = favBurstAnim.value
-                            scaleX = favScale
-                            scaleY = favScale
-                        }
                         .softClickable(
-                            pressScale = 0.82f,
-                            onClick = {
-                                coverSwipeHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
-                                onToggleFavorite()
-                            }
+                            pressScale = 0.84f,
+                            onClick = onEnterLandscape
                         ),
                     contentAlignment = Alignment.Center
                 ) {
-                    PlumpHeartCanvasIcon(
-                        isFavorite = isFavorite,
-                        color = if (isFavorite) Color(0xFFFF4D6D) else Color.White.copy(alpha = 0.88f),
-                        modifier = Modifier.size(if (isLargeScreen) 28.dp else 22.dp)
+                    PlumpLandscapeModeCanvasIcon(
+                        color = Color.White.copy(alpha = 0.88f),
+                        accentColor = accentPrimary.readableOnDarkSurface(0.45f)
                     )
+                }
+
+                // 第 2 格：悬浮窗（桌面歌词），由底部功能栏下移至原红心下方
+                Box(
+                    modifier = Modifier
+                        .size(sideBtnBoxSize)
+                        .clip(CircleShape)
+                        .softClickable(
+                            pressScale = 0.84f,
+                            onClick = onToggleDesktopLyric
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        PlumpDesktopLyricCanvasIcon(
+                            enabled = desktopLyricEnabled,
+                            color = if (desktopLyricEnabled) accentPrimary.readableOnDarkSurface(0.45f) else Color.White.copy(alpha = 0.88f),
+                            accentColor = accentSecondary.readableOnDarkSurface(0.48f)
+                        )
+                        if (desktopLyricEnabled) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .offset(x = 4.dp, y = (-2).dp)
+                                    .size(6.dp)
+                                    .clip(CircleShape)
+                                    .background(accentSecondary.readableOnDarkSurface(0.48f))
+                            )
+                        }
+                    }
                 }
 
                 val readableAccentPrimary = remember(accentPrimary) { accentPrimary.readableOnDarkSurface(0.45f) }
@@ -549,8 +571,8 @@ internal fun CoverPlayerPageContent(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // 3. 进度条上方功能栏：「横屏播放、桌面歌词、蝰蛇音效、带计数评论按钮、更多」
-        // （已按需求将【音效与桌面歌词互换位置】、【评论与横屏播放互换位置】）
+        // 3. 进度条上方功能栏（酷狗式排布）：「红心收藏、蝰蛇音效、带计数评论按钮、更多」
+        // 横屏播放与悬浮窗（桌面歌词）已上移至封面右下角竖列：横屏第 1 格、悬浮窗第 2 格
         val barAccentPrimary = remember(accentPrimary) { accentPrimary.readableOnDarkSurface(0.45f) }
         val barAccentSecondary = remember(accentSecondary) { accentSecondary.readableOnDarkSurface(0.48f) }
         Row(
@@ -561,35 +583,18 @@ internal fun CoverPlayerPageContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             PlayerActionIconButton(
-                onClick = onEnterLandscape
+                onClick = {
+                    coverSwipeHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                    onToggleFavorite()
+                }
             ) {
-                PlumpLandscapeModeCanvasIcon(
-                    color = Color.White.copy(alpha = 0.88f),
-                    accentColor = barAccentPrimary
+                PlumpHeartCanvasIcon(
+                    isFavorite = isFavorite,
+                    color = if (isFavorite) Color(0xFFFF4D6D) else Color.White.copy(alpha = 0.88f),
+                    modifier = Modifier.size(24.dp)
                 )
             }
 
-            PlayerActionIconButton(
-                onClick = onToggleDesktopLyric
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    PlumpDesktopLyricCanvasIcon(
-                        enabled = desktopLyricEnabled,
-                        color = if (desktopLyricEnabled) barAccentPrimary else Color.White.copy(alpha = 0.88f),
-                        accentColor = barAccentSecondary
-                    )
-                    if (desktopLyricEnabled) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .offset(x = 4.dp, y = (-2).dp)
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(barAccentSecondary)
-                        )
-                    }
-                }
-            }
 
             PlayerActionIconButton(
                 onClick = onOpenAudioEffect

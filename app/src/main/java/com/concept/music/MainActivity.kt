@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.concept.music.service.SystemLyricBridge
@@ -283,7 +284,28 @@ class MainActivity : ComponentActivity() {
         setContent {
             ConceptMusicTheme {
                 // 通过 Gradle Flavor SourceSet 路由：phone/tablet 挂载 MainContent()，car 挂载 CarCockpitRoot()
-                AppRootEntry()
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                // 全局玻璃水波皮肤：跟随「播放页背景 = 全玻璃水波」开关联动，
+                // 让首页 / 曲库 / 设置等界面共享同一套玻璃语汇，而不是只有播放页是玻璃
+                val glassSkinOn = androidx.compose.runtime.remember {
+                    androidx.compose.runtime.mutableStateOf(readGlassSkinPref(ctx))
+                }
+                androidx.compose.runtime.DisposableEffect(Unit) {
+                    val sp = ctx.getSharedPreferences("concept_player_prefs", android.content.Context.MODE_PRIVATE)
+                    val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                        if (key == "player_bg_style") glassSkinOn.value = readGlassSkinPref(ctx)
+                    }
+                    sp.registerOnSharedPreferenceChangeListener(listener)
+                    onDispose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
+                }
+                androidx.compose.foundation.layout.Box(modifier = androidx.compose.ui.Modifier.fillMaxSize()) {
+                    AppRootEntry()
+                    if (glassSkinOn.value) {
+                        com.concept.music.ui.components.GlassSkinOverlay(
+                            modifier = androidx.compose.ui.Modifier.fillMaxSize()
+                        )
+                    }
+                }
             }
         }
     }
@@ -557,3 +579,10 @@ fun MainContent(
         searchViewModel = searchViewModel
     )
 }
+
+/** 读取「播放页背景」偏好，判断是否启用全局玻璃水波皮肤（默认关闭，避免误伤纯色主题用户）。 */
+private fun readGlassSkinPref(context: android.content.Context): Boolean = runCatching {
+    val sp = context.getSharedPreferences("concept_player_prefs", android.content.Context.MODE_PRIVATE)
+    sp.getString("player_bg_style", "") ==
+        com.concept.music.ui.viewmodel.PlayerBackgroundStyle.GLASS_RIPPLE.name
+}.getOrDefault(false)

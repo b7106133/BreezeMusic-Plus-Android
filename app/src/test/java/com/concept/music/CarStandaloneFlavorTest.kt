@@ -239,13 +239,13 @@ class CarStandaloneFlavorTest {
             }
         }
         val gradle = java.io.File(root, "app/build.gradle.kts").readText(Charsets.UTF_8)
-        assertTrue(gradle.contains("""applicationId = "com.concept.music""""))
+        assertTrue(gradle.contains("""applicationId = "com.kugou.music.concept""""))
         assertTrue(gradle.contains("""applicationIdSuffix = ".tablet""""))
         assertTrue(gradle.contains("""applicationIdSuffix = ".car""""))
         val expectedAppId = when {
-            BuildConfig.IS_CAR_FLAVOR -> "com.concept.music.car"
-            BuildConfig.IS_TABLET_FLAVOR -> "com.concept.music.tablet"
-            else -> "com.concept.music"
+            BuildConfig.IS_CAR_FLAVOR -> "com.kugou.music.concept.car"
+            BuildConfig.IS_TABLET_FLAVOR -> "com.kugou.music.concept.tablet"
+            else -> "com.kugou.music.concept"
         }
         assertEquals(expectedAppId, BuildConfig.APPLICATION_ID)
 

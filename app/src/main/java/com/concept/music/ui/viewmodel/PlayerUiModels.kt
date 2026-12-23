@@ -35,7 +35,9 @@ enum class PlayerBackgroundStyle(val label: String, val subtitle: String) {
     FLUID_AURORA("流体极光", "动态多核流光"),
     RHYTHM_HALO("律动光晕", "光环声浪律动"),
     STARLIGHT_NEBULA("暗夜星尘", "深邃微光星云"),
-    GLASS_RIPPLE("全玻璃水波", "磨砂玻璃涟漪扩散")
+    GLASS_RIPPLE("全玻璃水波", "磨砂玻璃涟漪扩散"),
+    PRISM_FLOW("流光棱镜", "色散光扇缓慢自转"),
+    MAGMA_FLOW("熔岩流沙", "暖浆上浮裂纹脉动")
 }
 
 enum class LyricAlignment(val label: String) {

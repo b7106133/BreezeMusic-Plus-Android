@@ -688,7 +688,8 @@ internal class AmbientBackgroundSimulation(
                 PlayerBackgroundStyle.RHYTHM_HALO -> updateRhythmAmbientOrbsSnapshot()
                 // 全玻璃水波：动画完全自持于 GlassRippleBackground 自身的帧循环，
                 // 不参与本引擎的粒子/色板物理，故此处为空实现（保持 when 穷尽，零额外开销）
-                PlayerBackgroundStyle.COVER_BLUR, PlayerBackgroundStyle.GLASS_RIPPLE -> Unit
+                PlayerBackgroundStyle.COVER_BLUR, PlayerBackgroundStyle.GLASS_RIPPLE,
+                PlayerBackgroundStyle.PRISM_FLOW, PlayerBackgroundStyle.MAGMA_FLOW -> Unit
             }
         }
 
@@ -2929,7 +2930,8 @@ internal fun NowPlayingSelectableBackground(
                 forceImmediateSwap = forceImmediate
             )
             // 全玻璃水波自带 GPU 虚化 + 实时染色，不依赖双槽 OKLab 色板烘焙
-            PlayerBackgroundStyle.GLASS_RIPPLE -> false
+            PlayerBackgroundStyle.GLASS_RIPPLE,
+            PlayerBackgroundStyle.PRISM_FLOW, PlayerBackgroundStyle.MAGMA_FLOW -> false
         }
         if (started && enableAnimatedEffect) {
             simulation.startPaletteTransition()
@@ -3085,6 +3087,25 @@ internal fun NowPlayingSelectableBackground(
                     // 不吃本引擎的 AGSL 色板与粒子系统，切换进/出都不会残留离屏资源
                     GlassRippleBackground(
                         coverUrl = coverUrl,
+                        isPlaying = isPlaying,
+                        dimAlpha = dimAlpha,
+                        meshPrimary = meshColorPrimary,
+                        meshSecondary = meshColorSecondary,
+                        accentPrimary = accentPrimary,
+                        accentSecondary = accentSecondary,
+                        renderActive = effectiveRenderActive,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                PlayerBackgroundStyle.PRISM_FLOW, PlayerBackgroundStyle.MAGMA_FLOW -> {
+                    // 流光棱镜 / 熔岩流沙：与玻璃水波同源的单 Canvas 流动渲染器，
+                    // 不占用 AGSL 色板与粒子系统通道，切换进出零离屏资源残留
+                    FlowingPrismBackground(
+                        variant = if (activeStyle == PlayerBackgroundStyle.PRISM_FLOW) {
+                            FlowThemeVariant.PRISM
+                        } else {
+                            FlowThemeVariant.MAGMA
+                        },
                         isPlaying = isPlaying,
                         dimAlpha = dimAlpha,
                         meshPrimary = meshColorPrimary,

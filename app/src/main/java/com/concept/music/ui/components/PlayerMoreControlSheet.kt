@@ -953,6 +953,8 @@ private fun PlayerMoreControlSheetBody(
                                                 PlayerBackgroundStyle.RHYTHM_HALO -> "Rhythm Halo"
                                                 PlayerBackgroundStyle.STARLIGHT_NEBULA -> "Starlight"
                                                 PlayerBackgroundStyle.GLASS_RIPPLE -> "Glass Ripple"
+                                                PlayerBackgroundStyle.PRISM_FLOW -> "Prism Flow"
+                                                PlayerBackgroundStyle.MAGMA_FLOW -> "Magma Flow"
                                             }
                                         } else bgStyle.label
                                         Surface(

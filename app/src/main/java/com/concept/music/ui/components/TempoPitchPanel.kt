@@ -369,3 +369,181 @@ private fun formatSpeed(value: Float): String {
         else -> "$intPart.${if (frac < 10) "0$frac" else "$frac"}×"
     }
 }
+
+/**
+ * 紧凑版「音效 · 变速」卡片（酷狗式同页排布）：
+ * - 供音效预设宫格顶部复用，横向胶囊快捷档 + 细滑杆，纵向仅占约 190dp；
+ * - 与完整 TempoPitchTab 共用同一 PlaybackTempoManager 状态，任一入口调整双端即时同步；
+ * - 中性态（1.0× / 0 半音）显示「原生直通」角标，避免用户误以为 Sonic 还在跑。
+ */
+@Composable
+internal fun CompactTempoPitchCard(modifier: Modifier = Modifier) {
+    val speed by PlaybackTempoManager.speed.collectAsState()
+    val semitones by PlaybackTempoManager.semitones.collectAsState()
+    val isEnglish = LocalIsEnglishUi.current
+    val neutral = PlaybackTempoManager.isNeutral
+    val primaryText = MaterialTheme.colorScheme.onSurface
+    val subText = MaterialTheme.colorScheme.onSurfaceVariant
+
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = conceptElevatedSurfaceColor(),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Rounded.Speed,
+                    contentDescription = null,
+                    tint = ConceptPrimary,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = if (isEnglish) "Tempo & Pitch" else "变速变调",
+                    color = primaryText,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                Spacer(Modifier.weight(1f))
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (neutral) ConceptPrimary.copy(alpha = 0.14f) else ConceptPrimary.copy(alpha = 0.24f)
+                ) {
+                    Text(
+                        text = if (neutral) {
+                            if (isEnglish) "Native" else "原生直通"
+                        } else {
+                            if (isEnglish) "Sonic" else "Sonic 处理中"
+                        },
+                        color = ConceptPrimary,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            // 速度
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = if (isEnglish) "Speed" else "速度",
+                    color = subText,
+                    fontSize = 11.sp,
+                    modifier = Modifier.width(34.dp)
+                )
+                Text(
+                    text = formatSpeed(speed),
+                    color = primaryText,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = if (isEnglish) "0.5x – 2.0x" else "0.5× – 2.0×",
+                    color = subText.copy(alpha = 0.7f),
+                    fontSize = 10.sp
+                )
+            }
+            Slider(
+                value = speed,
+                onValueChange = { PlaybackTempoManager.setSpeed(it) },
+                valueRange = PlaybackTempoManager.MIN_SPEED..PlaybackTempoManager.MAX_SPEED,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(26.dp),
+                colors = SliderDefaults.colors(
+                    thumbColor = ConceptPrimary,
+                    activeTrackColor = ConceptPrimary
+                )
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                listOf(0.5f, 0.75f, 0.9f, 1.0f, 1.1f, 1.25f, 1.5f, 2.0f).forEach { v ->
+                    val active = kotlin.math.abs(speed - v) < 0.011f
+                    Surface(
+                        shape = RoundedCornerShape(9.dp),
+                        color = if (active) ConceptPrimary else ConceptPrimary.copy(alpha = 0.10f),
+                        modifier = Modifier.softClickable { PlaybackTempoManager.setSpeed(v) }
+                    ) {
+                        Text(
+                            text = if (v == 1.0f) "1.0×" else "${formatSpeed(v)}",
+                            color = if (active) MaterialTheme.colorScheme.onPrimary else primaryText,
+                            fontSize = 10.sp,
+                            fontWeight = if (active) FontWeight.ExtraBold else FontWeight.Medium,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            // 音调
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = if (isEnglish) "Pitch" else "音调",
+                    color = subText,
+                    fontSize = 11.sp,
+                    modifier = Modifier.width(34.dp)
+                )
+                Text(
+                    text = PlaybackTempoManager.semitoneLabel(semitones),
+                    color = primaryText,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = if (isEnglish) "-12 – +12 semitones" else "−12 – +12 半音",
+                    color = subText.copy(alpha = 0.7f),
+                    fontSize = 10.sp
+                )
+            }
+            Slider(
+                value = semitones.toFloat(),
+                onValueChange = { PlaybackTempoManager.setSemitones(it.roundToInt()) },
+                valueRange = PlaybackTempoManager.MIN_SEMITONES.toFloat()..PlaybackTempoManager.MAX_SEMITONES.toFloat(),
+                steps = (PlaybackTempoManager.MAX_SEMITONES - PlaybackTempoManager.MIN_SEMITONES - 1).coerceAtLeast(0),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(26.dp),
+                colors = SliderDefaults.colors(
+                    thumbColor = ConceptPrimary,
+                    activeTrackColor = ConceptPrimary
+                )
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                listOf(-12, -7, -5, -2, 0, 2, 5, 7, 12).forEach { v ->
+                    val active = semitones == v
+                    Surface(
+                        shape = RoundedCornerShape(9.dp),
+                        color = if (active) ConceptPrimary else ConceptPrimary.copy(alpha = 0.10f),
+                        modifier = Modifier.softClickable { PlaybackTempoManager.setSemitones(v) }
+                    ) {
+                        Text(
+                            text = if (v == 0) {
+                                if (isEnglish) "0" else "原调"
+                            } else if (v > 0) "+$v" else "$v",
+                            color = if (active) MaterialTheme.colorScheme.onPrimary else primaryText,
+                            fontSize = 10.sp,
+                            fontWeight = if (active) FontWeight.ExtraBold else FontWeight.Medium,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

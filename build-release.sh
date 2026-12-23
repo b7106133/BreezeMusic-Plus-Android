@@ -31,6 +31,6 @@ gradle :app:assemblePhoneRelease --console=plain \
   -Pkotlin.daemon.jvmargs="-Xmx2g"
 
 mkdir -p dist
-cp app/build/outputs/apk/phone/release/app-phone-release.apk dist/BreezeMusic-1.7.0-fork-phone.apk
-"${ANDROID_HOME:?}/build-tools/34.0.0/apksigner" verify --print-certs dist/BreezeMusic-1.7.0-fork-phone.apk
-sha256sum dist/BreezeMusic-1.7.0-fork-phone.apk
+cp app/build/outputs/apk/phone/release/app-phone-release.apk dist/BreezeMusic-1.8.0-kugou-phone.apk
+"${ANDROID_HOME:?}/build-tools/34.0.0/apksigner" verify --print-certs dist/BreezeMusic-1.8.0-kugou-phone.apk
+sha256sum dist/BreezeMusic-1.8.0-kugou-phone.apk

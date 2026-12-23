@@ -58,10 +58,9 @@ private enum class SoundEffectMainTab(
     val title: String,
     val icon: ImageVector
 ) {
-    PRESET_LIBRARY(0, "蝰蛇声效", Icons.Rounded.GraphicEq),
+    PRESET_LIBRARY(0, "音效·变速", Icons.Rounded.GraphicEq),
     ACOUSTIC_TUNING(1, "声场调音", Icons.Rounded.SurroundSound),
-    PARAMETRIC_EQ(2, "参量均衡", Icons.Rounded.Equalizer),
-    TEMPO_PITCH(3, "变速变调", Icons.Rounded.Speed)
+    PARAMETRIC_EQ(2, "参量均衡", Icons.Rounded.Equalizer)
 }
 
 /**
@@ -238,10 +237,9 @@ fun ViperSoundEffectScreen(
                                             val isEnEqTab = com.concept.music.util.LocalIsEnglishUi.current
                                             val eqTabTitle = if (isEnEqTab) {
                                                 when (tab.index) {
-                                                    0 -> "Presets"
+                                                    0 -> "Sound"
                                                     1 -> "Spatial"
-                                                    2 -> "EQ"
-                                                    else -> "Tempo"
+                                                    else -> "EQ"
                                                 }
                                             } else tab.title
                                             Text(
@@ -298,9 +296,6 @@ fun ViperSoundEffectScreen(
                             )
                             2 -> ProfessionalEqualizerPage(
                                 state = state
-                            )
-                            else -> TempoPitchTab(
-                                modifier = Modifier.fillMaxSize()
                             )
                         }
                     }
@@ -434,6 +429,11 @@ private fun ViperPresetLibraryTab(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                // 顶部：紧凑变速变调卡（酷狗式「音效 + 变速」同页排布）
+                item(key = "compactTempoPitch") {
+                    CompactTempoPitchCard()
+                }
+
                 // 双列清爽音效宫格（无边框色块选中，高可读性）
                 items(presetRows) { rowPresets ->
                     Row(

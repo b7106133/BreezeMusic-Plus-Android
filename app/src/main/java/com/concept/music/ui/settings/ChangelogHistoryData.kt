@@ -32,6 +32,53 @@ internal val PROJECT_CHANGELOG_HISTORY: List<ChangelogVersionItem>
 
 private fun buildProjectChangelogHistory(): List<ChangelogVersionItem> = listOf(
     ChangelogVersionItem(
+        version = "v1.8.0-kugou",
+        date = "2026-12-24",
+        tag = "酷狗化改版 · 音效与变速同页、六套流动背景、全局玻璃皮肤与控播区重排",
+        summary = "本轮把界面往酷狗习惯靠拢：音效与变速变调合并到同一页（顶部紧凑变速卡 + 下方双列预设宫格），播放页控播区按「红心进功能栏、横屏与悬浮窗上移封面右侧竖列」重排，新增流光棱镜与熔岩流沙两套流动背景，并把玻璃水波从播放页延伸到全部主界面；包名改为 com.kugou.music.concept、桌面名称酷狗音乐，可与官方版并存安装",
+        highlights = listOf(
+            "包名与显示名调整：applicationId = com.kugou.music.concept，应用名称「酷狗音乐」，与官方酷狗、旧版微风音乐三方共存，不再互相覆盖",
+            "音效与变速合并：音效弹窗由四页收敛为三页（音效·变速 / 声场调音 / 参量均衡），首屏顶部即紧凑变速变调卡（速度 0.5×–2.0×、音调 ±12 半音、快捷档 + 十字滑杆），下方仍是双列预设宫格",
+            "控播区重排：封面右下角竖列改为「横屏 → 悬浮窗 → 加歌单 → 歌词海报」，底部功能栏改为「红心 → 蝰蛇音效 → 评论 → 更多」，红心与横屏位置互换、悬浮窗下移到原红心下方",
+            "新增流光棱镜（PRISM_FLOW）：三束色散光扇缓慢自转 + 三层同心棱镜环反向错位 + 14 枚螺旋漂移棱镜碎片 + 中心玻璃核高光，节拍驱动转向",
+            "新增熔岩流沙（MAGMA_FLOW）：五团暖色熔融浆泡上浮 + 四道随节拍脉动的熔岩裂纹 + 26 颗上浮火星，暂停时退化为缓慢漂移",
+            "全局玻璃水波皮肤：播放页背景切到「全玻璃水波」时，首页 / 曲库 / 设置等界面自动叠加同族玻璃涟漪覆膜（Canvas 不拦触摸，透明度上限 0.16）"
+        ),
+        moduleGroups = listOf(
+            ChangelogModuleGroup(
+                moduleTitle = "一、包名与品牌调整",
+                points = listOf(
+                    "app/build.gradle.kts：applicationId 由 com.concept.music 改为 com.kugou.music.concept（namespace 与源码包名不变，避免反射与 R8 规则漂移）",
+                    "strings.xml：app_name 改为「酷狗音乐」"
+                )
+            ),
+            ChangelogModuleGroup(
+                moduleTitle = "二、音效与变速同页（酷狗式排布）",
+                points = listOf(
+                    "SoundEffectMainTab 由四项收敛为三项：音效·变速 / 声场调音 / 参量均衡；原独立「变速变调」页取消",
+                    "新增 CompactTempoPitchCard：可横向滚动的速度与音调胶囊快捷档 + 两条 26dp 细滑杆，中性态显示「原生直通」角标",
+                    "预设宫格、分类标签、选中态逻辑保持原样，仅在其上方插入变速卡，滚动统一由同一 LazyColumn 承载（无嵌套滚动）"
+                )
+            ),
+            ChangelogModuleGroup(
+                moduleTitle = "三、控播区重排与悬浮窗下移",
+                points = listOf(
+                    "竖屏两套封面舞台（沉浸渐变 / 经典竖屏）同步调整：封面右下角第 1 格横屏、第 2 格悬浮窗（桌面歌词），后续保持加歌单与歌词海报",
+                    "底部功能栏第 1 格改为红心收藏，保留蝰蛇音效、评论计数与更多，横屏与桌面歌词从该栏移除",
+                    "横屏页与车机页布局未改动"
+                )
+            ),
+            ChangelogModuleGroup(
+                moduleTitle = "四、流动主题与全局玻璃皮肤",
+                points = listOf(
+                    "PlayerBackgroundStyle 由五款扩到七款：新增 PRISM_FLOW / MAGMA_FLOW，配套 FlowThemeVariant 单 Canvas 渲染器",
+                    "引擎侧三处 when（step 旁路 / 双槽色板触发 / 渲染分支）同步接入，新旧背景切换不留离屏资源",
+                    "MainActivity 挂载 GlassSkinOverlay：监听 concept_player_prefs 的 player_bg_style，选中玻璃水波即整机界面套玻璃覆膜"
+                )
+            )
+        )
+    ),
+    ChangelogVersionItem(
         version = "v1.7.0-fork",
         date = "2026-12-24",
         tag = "自编译分支 · 变速变调、八款新音效与「全玻璃水波」播放背景",
