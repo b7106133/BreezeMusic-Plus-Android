@@ -8,7 +8,7 @@
 | 包名 | `com.concept.music` |
 | versionCode / versionName | `28` / `1.7.0-fork` |
 | 体积 | 6,267,734 B（5.98 MB） |
-| SHA-256 | `fa735c40df53be3e8ad1c1ea48cca300755aa76e7863ccf81cb70948ffd8bc2c` |
+| SHA-256 | `37e3395cc47b03f4b33030438251da15e708cb0e9abd35c4fb18f34953147370` |
 | 签名 | `CN=BreezeMusic Fork, O=Concept Music, C=CN`（RSA 4096 / 36500 天） |
 | 密钥库 | `app/keystore/breezemusic-phone.jks`，`keystore.properties` 已放在仓库根 |
 | 原生库 | 仅 `arm64-v8a`（R8 + 资源收缩 + 单 ABI 已开） |
