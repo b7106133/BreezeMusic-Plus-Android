@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v1.6.3-00E5FF?style=flat-square" alt="Version" />
+  <img src="https://img.shields.io/badge/Version-v1.7.0--fork-00E5FF?style=flat-square" alt="Version" />
   <img src="https://img.shields.io/badge/Platform-Android%208.0%2B%20(API%2026--34)-3898FF?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/Language-Kotlin%201.9-7F52FF?style=flat-square" alt="Kotlin" />
   <img src="https://img.shields.io/badge/UI-Jetpack%20Compose%20%2B%20120fps%20Spring-0EA5E9?style=flat-square" alt="Compose" />
@@ -15,6 +15,12 @@
 </p>
 
 ---
+> **本仓库是自编译分支（fork of [reneryi7/BreezeMusic-Android](https://github.com/reneryi7/BreezeMusic-Android) v1.6.3，GPL-3.0）**
+> 相对上游新增：**变速变调**（0.5×–2.0× / ±12 半音，1.0× 原调时 Sonic 整链短路直通）、**音效 38 → 46 款**、**第五款播放背景「全玻璃水波」**。
+> 改动清单见 [FORK_NOTES.md](FORK_NOTES.md)，发布说明见 [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md)。
+> 本地出包：`./build-release.sh`；推送到 GitHub 并建 Release：`GITHUB_TOKEN=xxx ./publish.sh`。
+
+
 
 ## 一、项目简介
 

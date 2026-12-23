@@ -44,3 +44,8 @@ Thumbs.db
 
 # APK binaries
 *.apk
+
+# 发布产物与本地签名
+dist/
+*.jks
+*.keystore
