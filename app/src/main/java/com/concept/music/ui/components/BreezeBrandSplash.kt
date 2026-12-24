@@ -93,7 +93,7 @@ fun resolveAppVersionInfo(context: Context?): AppVersionInfo {
 }
 
 /**
- * 微风音乐 (BreezeMusic) 统一品牌应用图标组件：
+ * 酷狗音乐 (KugouMusic) 统一品牌应用图标组件：
  * 支持明暗两套配色体系：
  * - 深色模式：幽邃微蓝暗夜基底，深海蓝光感图标；
  * - 浅色模式：水彩浸润清透底色，水彩浅色品牌图标配合柔光投影。
@@ -157,7 +157,7 @@ fun BreezeAppLogo(
         ) {
             Image(
                 painter = painterResource(id = iconRes),
-                contentDescription = "BreezeMusic 微风音乐图标",
+                contentDescription = "KugouMusic 酷狗音乐图标",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
@@ -167,7 +167,7 @@ fun BreezeAppLogo(
 
 
 /**
- * 微风音乐 (BreezeMusic) 启动图标开屏视图（向后兼容保留）：
+ * 酷狗音乐 (KugouMusic) 启动图标开屏视图（向后兼容保留）：
  * - 现已由系统级 Starting Window (96dp 小图标) 直接无缝进入主界面，不再在 MainActivity 挂载第二层开屏页；
  * - 严格遵循 SPLASH_ICON_HOLD_DURATION_MS = 0L，移除原 850ms 人为阻塞延时。
  */
@@ -214,7 +214,7 @@ fun PureSplashIconView(
         ) {
             Image(
                 painter = painterResource(id = iconRes),
-                contentDescription = "BreezeMusic 图标",
+                contentDescription = "KugouMusic 图标",
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.size(96.dp)
             )

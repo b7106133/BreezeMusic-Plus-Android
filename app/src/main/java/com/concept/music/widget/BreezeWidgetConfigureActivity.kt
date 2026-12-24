@@ -14,7 +14,7 @@ import com.concept.music.util.SecurityGuards
  * 标准 Android 桌面小组件重配入口（搭配 widgetFeatures="reconfigurable|configuration_optional"）：
  * - 入口首行立即设置 RESULT_CANCELED，仅在 appWidgetId 合法时回传 RESULT_OK 与 EXTRA_APPWIDGET_ID；
  * - Android 8–11（API 26–30）不支持 configuration_optional：首次添加时直接回传 RESULT_OK、触发组件刷新并静默 finish()，
- *   实现零打扰落地桌面，仅在后续桌面长按重配时拉起微风音乐小组件工坊；
+ *   实现零打扰落地桌面，仅在后续桌面长按重配时拉起酷狗音乐小组件工坊；
  * - Android 12+（API 31+）首次添加零打扰直接落地桌面，长按已放置的小组件点击「设置/编辑」时直达工坊并预选对应尺寸。
  */
 class BreezeWidgetConfigureActivity : Activity() {

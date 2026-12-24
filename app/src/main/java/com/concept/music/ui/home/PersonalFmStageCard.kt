@@ -138,7 +138,7 @@ internal fun rememberPersonalFmModePalette(fmSongPoolId: Int, isDark: Boolean): 
 }
 
 /**
- * 猜你喜欢「圆角方形封套 + 右侧半露黑胶唱片」视觉组件（迁移自 BreezeMusic For Windows .fm-sleeve-vinyl-stage）：
+ * 猜你喜欢「圆角方形封套 + 右侧半露黑胶唱片」视觉组件（迁移自 KugouMusic For Windows .fm-sleeve-vinyl-stage）：
  * - 总尺寸 120dp × 82dp：前景 82dp 圆角方形封套（15dp 圆角 + 145° 斜向光泽）+ 后景向右半露 45% 的 76dp 黑胶圆盘；
  * - 黑胶盘面纯 Canvas 渲染深黑径向质感、同心细压纹沟槽、35°/180° 对角丝绸反光、37.5% 圆形封面盘心贴纸与 7dp 银白轴孔；
  * - 物理动效：播放态 9.5s/圈 连续相位旋转（暂停原地定格、后台零唤醒）；切歌触发 480ms 物理换碟仪式（缩回封套 → 封套换图 → 滑出就位）。

@@ -214,7 +214,7 @@ internal fun CarCompactSplitCardStage(
                     label = "splitLyric"
                 ) { activeText ->
                     Text(
-                        text = activeText.ifBlank { "♪ 微风音乐车机 ♪" },
+                        text = activeText.ifBlank { "♪ 酷狗音乐车机 ♪" },
                         fontSize = (if (isShortHeight) layoutSpec.lyricActiveFontSp * 0.88f else layoutSpec.lyricActiveFontSp).sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = accentSecondary.readableOnDarkSurface(0.60f),
@@ -363,7 +363,7 @@ internal fun CarNightEyeCareStage(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
-                text = song?.title?.ifBlank { "微风音乐车机" } ?: "微风音乐车机",
+                text = song?.title?.ifBlank { "酷狗音乐车机" } ?: "酷狗音乐车机",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF8FA4BF)
@@ -465,7 +465,7 @@ internal fun CarWelcomeEmptyStage(
                     Icon(Icons.Rounded.DirectionsCar, contentDescription = null, tint = Color.White, modifier = Modifier.size(38.dp))
                 }
                 Text(
-                    text = "微风音乐车机 · 流光玻璃座舱",
+                    text = "酷狗音乐车机 · 流光玻璃座舱",
                     fontSize = 23.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = Color.White,

@@ -763,7 +763,7 @@ internal suspend fun MusicApiRepository.sceneRecommendSongsImpl(sceneId: String,
         "SLEEP", "深夜助眠", "102", "CH_SLEEP" -> fmSongs("sleep", size = size, forceNextBatch = true)
         "WORKOUT", "燃动运动", "106", "CH_WORKOUT" -> fmSongs("rock", size = size, forceNextBatch = true)
         "DRIVE", "自驾旅行", "105", "CH_DRIVE" -> fmSongs("hot", size = size, forceNextBatch = true)
-        "HEALING", "治愈微风", "103", "CH_HEALING" -> fmSongs("folk", size = size, forceNextBatch = true)
+        "HEALING", "治愈酷狗", "103", "CH_HEALING" -> fmSongs("folk", size = size, forceNextBatch = true)
         "CAFE", "独立爵士", "CH_CAFE" -> fmSongs("rnb", size = size, forceNextBatch = true)
         else -> personalFm(size = size)
     }

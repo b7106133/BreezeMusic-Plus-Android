@@ -45,7 +45,7 @@ object BreezeWidgetActions {
 }
 
 /**
- * 微风音乐桌面小组件全局调度中枢：
+ * 酷狗音乐桌面小组件全局调度中枢：
  * - 管理 4 款独立尺寸卡片（4×2 / 4×1 / 2×2 / 4×4）的统一状态同步与两阶段秒绘（缓存/占位 0ms 直出 + 异步补封面）；
  * - 歌词换行走 AppWidgetManager.partiallyUpdateAppWidget 零闪烁轻量局部刷新，触发 4×4 原生 ViewFlipper 平滑滚动过渡；
  * - 无已添加小组件时 O(1) 短路零开销；熄屏期间挂起 IPC 推送，亮屏恢复时一次性补齐。

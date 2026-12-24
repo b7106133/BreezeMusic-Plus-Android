@@ -45,7 +45,7 @@ class ExtendedFeaturesAndAuditRegressionTest {
         val calledPaths = mutableListOf<String>()
         val store = MemoryStore()
         val session = KugouSession(userId = userId, token = "mock_token_xyz_123", t1 = "mock_t1")
-        val profile = AccountProfile(userId = userId, nickname = "微风测试号")
+        val profile = AccountProfile(userId = userId, nickname = "酷狗测试号")
         store.saveAccounts(listOf(SavedAccount(userId = session.userId, nickname = profile.nickname)))
         store.saveSession(session)
         store.setActive(session.userId)
@@ -276,7 +276,7 @@ class ExtendedFeaturesAndAuditRegressionTest {
         val tokenHex = KugouSigner.rsaNoPadLiteToken("sample_session_token_987654")
         assertTrue("h5 前缀 + 无填充 RSA-1024 hex 输出应合法", tokenHex.startsWith("h5") && tokenHex.length == 258)
 
-        val rawJson = """{"listid":123,"name":"微风歌单","intro":"轻盈纯净"}"""
+        val rawJson = """{"listid":123,"name":"酷狗歌单","intro":"轻盈纯净"}"""
         val (aesKey, cipherBytes) = KugouSigner.playlistAesEncryptBytes(rawJson)
         assertEquals(6, aesKey.length)
         assertTrue(cipherBytes.isNotEmpty())
@@ -363,8 +363,8 @@ class ExtendedFeaturesAndAuditRegressionTest {
                                 "count":18,
                                 "data":{
                                     "childrenid":"776655",
-                                    "childrenname":"微风歌单",
-                                    "list":[{"id":"cmt_99","user_id":"10086","user_name":"微风测试号","content":"歌单太棒了","special_child_id":"776655","addtime":"2026-11-22 10:00:00"}]
+                                    "childrenname":"酷狗歌单",
+                                    "list":[{"id":"cmt_99","user_id":"10086","user_name":"酷狗测试号","content":"歌单太棒了","special_child_id":"776655","addtime":"2026-11-22 10:00:00"}]
                                 }
                             }""".trimIndent()
                         ).asJsonObject
@@ -405,7 +405,7 @@ class ExtendedFeaturesAndAuditRegressionTest {
         val testPl2 = Playlist(id = "15", title = "歌单2", listId = 15L, isCreatedByMe = true)
         val trackWithoutFid1 = Song(id = "t1", hash = "h1h1h1h1h1h1h1h1h1h1h1h1h1h1h1h1", title = "曲1", artist = "A", fileId = 0L)
         val trackWithoutFid2 = Song(id = "t2", hash = "h2h2h2h2h2h2h2h2h2h2h2h2h2h2h2h2", title = "曲2", artist = "B", fileId = 0L)
-        assertTrue(repo.updatePlaylistInfo(playlist = gidOnlyPl, newName = "微风精选", newIntro = "夜间纯音乐"))
+        assertTrue(repo.updatePlaylistInfo(playlist = gidOnlyPl, newName = "酷狗精选", newIntro = "夜间纯音乐"))
         assertTrue(repo.sortPlaylistTracks(playlist = gidOnlyPl, orderedSongs = listOf(trackWithoutFid2, trackWithoutFid1)))
         assertTrue(repo.sortUserPlaylists(orderedPlaylists = listOf(testPl2, gidOnlyPl), isCreatedByMe = true))
         assertTrue(paths.contains("/v1/modify_list"))

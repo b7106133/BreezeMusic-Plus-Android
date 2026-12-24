@@ -507,7 +507,7 @@ object AudioMetadataEmbedder {
                 }
 
                 val vorbisCommentData = buildVorbisCommentBlock(
-                    vendor = "BreezeMusic Kugou Concept",
+                    vendor = "KugouMusic Kugou Concept",
                     comments = existingComments
                 )
                 if (vorbisCommentData.size <= 0xFFFFFF) {

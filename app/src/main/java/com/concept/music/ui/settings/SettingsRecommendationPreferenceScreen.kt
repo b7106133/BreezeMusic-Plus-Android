@@ -740,7 +740,7 @@ private fun PreferenceIntensityRow(
 }
 
 /**
- * 记住并响应式刷新设置页所需的「推荐偏好 + 微风长期画像」状态控制器
+ * 记住并响应式刷新设置页所需的「推荐偏好 + 酷狗长期画像」状态控制器
  */
 @Composable
 internal fun rememberRecommendationPreferenceController(): RecommendationPreferenceController {

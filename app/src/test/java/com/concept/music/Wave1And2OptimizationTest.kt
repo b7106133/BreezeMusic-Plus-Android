@@ -447,20 +447,20 @@ class Wave1And2OptimizationTest {
         val settingsSrc = File(root, "app/src/main/java/com/concept/music/ui/settings/SettingsScreen.kt").readText(Charsets.UTF_8)
         assertTrue(settingsSrc.contains("coverStyle != CoverStyle.IMMERSIVE"))
 
-        // 确认沉浸渐变样式回归微风原创图标与动态取色体系、封面下移居中且彻底删除顶部双页指示点
+        // 确认沉浸渐变样式回归酷狗原创图标与动态取色体系、封面下移居中且彻底删除顶部双页指示点
         val immSrc = File(root, "app/src/main/java/com/concept/music/ui/components/ImmersiveFadeCoverStage.kt").readText(Charsets.UTF_8)
         assertFalse("顶栏不得再出现酷狗双页指示点", immSrc.contains("双页指示"))
-        assertFalse("顶栏不得再使用原生 MoreVert 替代微风手绘三点", immSrc.contains("Icons.Rounded.MoreVert"))
+        assertFalse("顶栏不得再使用原生 MoreVert 替代酷狗手绘三点", immSrc.contains("Icons.Rounded.MoreVert"))
         assertFalse("封面不得再贴顶 Alignment.TopCenter 渲染", immSrc.contains(".align(Alignment.TopCenter)"))
         assertTrue("封面必须按屏幕比例下移居中定位", immSrc.contains(".offset(y = artTop)"))
-        assertTrue("必须接入微风手绘横屏图标", immSrc.contains("PlumpLandscapeModeCanvasIcon("))
-        assertTrue("必须接入微风手绘桌词图标", immSrc.contains("PlumpDesktopLyricCanvasIcon("))
-        assertTrue("必须接入微风手绘音效波纹图标", immSrc.contains("PlumpAudioWaveCanvasIcon("))
-        assertTrue("必须接入微风手绘加歌单图标", immSrc.contains("PlumpPlaylistAddCanvasIcon("))
-        assertTrue("必须接入微风手绘歌词海报图标", immSrc.contains("PlumpPosterSparkleCanvasIcon("))
-        assertTrue("必须接入微风手绘更多三点图标", immSrc.contains("PlumpMoreDotsCanvasIcon("))
-        assertTrue("必须接入微风自然光学彗星拖尾进度条", immSrc.contains("CometTailProgressBar("))
-        assertTrue("居中播放键必须恢复微风动态封面渐变与呼吸光环（softCircleFill = null）", immSrc.contains("softCircleFill = null"))
+        assertTrue("必须接入酷狗手绘横屏图标", immSrc.contains("PlumpLandscapeModeCanvasIcon("))
+        assertTrue("必须接入酷狗手绘桌词图标", immSrc.contains("PlumpDesktopLyricCanvasIcon("))
+        assertTrue("必须接入酷狗手绘音效波纹图标", immSrc.contains("PlumpAudioWaveCanvasIcon("))
+        assertTrue("必须接入酷狗手绘加歌单图标", immSrc.contains("PlumpPlaylistAddCanvasIcon("))
+        assertTrue("必须接入酷狗手绘歌词海报图标", immSrc.contains("PlumpPosterSparkleCanvasIcon("))
+        assertTrue("必须接入酷狗手绘更多三点图标", immSrc.contains("PlumpMoreDotsCanvasIcon("))
+        assertTrue("必须接入酷狗自然光学彗星拖尾进度条", immSrc.contains("CometTailProgressBar("))
+        assertTrue("居中播放键必须恢复酷狗动态封面渐变与呼吸光环（softCircleFill = null）", immSrc.contains("softCircleFill = null"))
     }
 
     @Test

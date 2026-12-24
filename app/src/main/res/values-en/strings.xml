@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">BreezeMusic</string>
+    <string name="app_name">KugouMusic</string>
     <string name="tab_recommend">Discover</string>
     <string name="tab_library">Library</string>
     <string name="daily_recommend_title">Daily Mix</string>

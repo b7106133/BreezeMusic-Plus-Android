@@ -86,6 +86,9 @@ object ThemeManager {
     private val _dynamicColor = MutableStateFlow(false)
     val dynamicColor = _dynamicColor.asStateFlow()
 
+    private val _skin = MutableStateFlow(ThemeSkin.CONCEPT_BLUE)
+    val skin = _skin.asStateFlow()
+
     /**
      * 根据 App 内部主题偏好解析对应的系统级 SplashScreen 样式资源 ID：
      * - DARK_ABYSS_BLUE（幽邃微蓝）：强制使用 Theme.ConceptMusic.Dark（深色底 + 96dp 深色圆角图标，不受系统浅色模式影响）
@@ -182,12 +185,25 @@ object ThemeManager {
         val resolvedMode = runCatching { AppThemeMode.valueOf(savedMode) }.getOrDefault(defaultMode)
         _themeMode.value = resolvedMode
         _dynamicColor.value = p.getBoolean("dynamic_color", false)
+        _skin.value = ThemeSkin.fromKey(p.getString("theme_skin", null))
         syncSystemSplashAndNightMode(context, resolvedMode, forcePersist = false)
     }
 
     fun setThemeMode(mode: AppThemeMode) {
         _themeMode.value = mode
         prefs?.edit()?.putString("theme_mode", mode.name)?.apply()
+    }
+
+    fun setSkin(skin: ThemeSkin) {
+        if (_skin.value == skin) return
+        _skin.value = skin
+        prefs?.edit()?.putString("theme_skin", skin.name)?.apply()
+    }
+
+    fun setSkin(context: Context, skin: ThemeSkin) {
+        init(context)
+        _skin.value = skin
+        prefs?.edit()?.putString("theme_skin", skin.name)?.apply()
     }
 
     fun setThemeMode(context: Context, mode: AppThemeMode) {
@@ -659,6 +675,9 @@ fun SystemBarAppearanceEffect(forceDarkBars: Boolean) {
 internal const val PHONE_REFERENCE_SHORT_SIDE_DP = 416.8f
 internal const val PHONE_MIN_FONT_SCALE = 0.90f
 internal const val PHONE_MAX_FONT_SCALE = 1.15f
+
+/** v3.1 全局界面放大系数：字号与留白统一上调 6% */
+internal const val UI_SCALE_UP = 1.06f
 private const val PHONE_MIN_DENSITY_SCALE_RATIO = 0.65f
 
 /**
@@ -679,7 +698,8 @@ internal fun computeAdaptivePhoneDensity(
     if (!isPhoneFlavor || isInMultiWindowMode || shortSidePx <= 0 || baseDensity.density <= 0f) {
         return baseDensity
     }
-    val clampedFontScale = baseDensity.fontScale.coerceIn(PHONE_MIN_FONT_SCALE, PHONE_MAX_FONT_SCALE)
+    // v3.1：整体 UI 轻微放大 6%（用户反馈字小、界面空），仍受系统字号上下限约束
+    val clampedFontScale = (baseDensity.fontScale * UI_SCALE_UP).coerceIn(PHONE_MIN_FONT_SCALE, PHONE_MAX_FONT_SCALE)
     val logicalShortSideDp = shortSidePx / baseDensity.density
     val targetDensity = if (logicalShortSideDp < PHONE_REFERENCE_SHORT_SIDE_DP) {
         (shortSidePx / PHONE_REFERENCE_SHORT_SIDE_DP)
@@ -767,6 +787,7 @@ fun ConceptMusicTheme(
     val mode by ThemeManager.themeMode.collectAsState()
     val dynColor by ThemeManager.dynamicColor.collectAsState()
 
+    val skin by ThemeManager.skin.collectAsState()
     val sysDark = isSystemInDarkTheme()
     val isDark = darkThemeOverride ?: when (mode) {
         AppThemeMode.DARK_ABYSS_BLUE -> true
@@ -779,8 +800,8 @@ fun ConceptMusicTheme(
         useDynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        isDark -> DarkColorScheme
-        else -> LightColorScheme
+        isDark -> DarkColorScheme.withSkin(true, skin)
+        else -> LightColorScheme.withSkin(false, skin)
     }
 
     val view = LocalView.current
@@ -871,6 +892,7 @@ fun ConceptMusicTheme(
         val adaptiveInfo = currentConceptAdaptiveInfo()
         CompositionLocalProvider(
             LocalIsDarkTheme provides isDark,
+            LocalThemeSkin provides skin,
             com.concept.music.util.LocalIsEnglishUi provides isEnglishUi,
             LocalReducedMotionEnabled provides reducedMotionEnabled,
             LocalSharedScreenActiveAndVisible provides sharedScreenActive,
@@ -892,18 +914,17 @@ fun ConceptMusicTheme(
     }
 }
 
-private val conceptStageBgCache = java.util.concurrent.ConcurrentHashMap<Long, ImageBitmap>()
+private val conceptStageBgCache = java.util.concurrent.ConcurrentHashMap<String, ImageBitmap>()
 
 private fun getOrBakeConceptStageBg(
     isDark: Boolean,
     baseBgArgb: Int,
-    isLandscape: Boolean
+    isLandscape: Boolean,
+    skin: ThemeSkin = ThemeSkin.CONCEPT_BLUE
 ): ImageBitmap {
-    val key = ((baseBgArgb.toLong() and 0xFFFFFFFFL) shl 2) or
-        (if (isDark) 2L else 0L) or
-        (if (isLandscape) 1L else 0L)
+    val key = "${skin.name}|$baseBgArgb|$isDark|$isLandscape" 
     conceptStageBgCache[key]?.let { return it }
-    if (conceptStageBgCache.size > 8) {
+    if (conceptStageBgCache.size > 24) {
         conceptStageBgCache.clear()
     }
     val bmpW = if (isLandscape) 128 else 64
@@ -919,7 +940,7 @@ private fun getOrBakeConceptStageBg(
             w * 0.22f,
             h * 0.10f,
             (w * 0.90f).coerceAtLeast(1f),
-            intArrayOf(AbyssalBlueGlowPrimary.copy(alpha = 0.50f).toArgb(), 0x00000000),
+            intArrayOf(Color(skin.glowA).copy(alpha = 0.46f).toArgb(), 0x00000000),
             null,
             android.graphics.Shader.TileMode.CLAMP
         )
@@ -929,7 +950,7 @@ private fun getOrBakeConceptStageBg(
             w * 0.82f,
             h * 0.78f,
             (w * 1.05f).coerceAtLeast(1f),
-            intArrayOf(AbyssalBlueGlowSecondary.copy(alpha = 0.42f).toArgb(), 0x00000000),
+            intArrayOf(Color(skin.glowB).copy(alpha = 0.40f).toArgb(), 0x00000000),
             null,
             android.graphics.Shader.TileMode.CLAMP
         )
@@ -939,7 +960,7 @@ private fun getOrBakeConceptStageBg(
             w * 0.18f,
             h * 0.10f,
             (w * 0.90f).coerceAtLeast(1f),
-            intArrayOf(WatercolorBlueWash.copy(alpha = 0.28f).toArgb(), 0x00000000),
+            intArrayOf(Color(skin.glowA).copy(alpha = 0.22f).toArgb(), 0x00000000),
             null,
             android.graphics.Shader.TileMode.CLAMP
         )
@@ -949,7 +970,7 @@ private fun getOrBakeConceptStageBg(
             w * 0.88f,
             h * 0.36f,
             (w * 0.80f).coerceAtLeast(1f),
-            intArrayOf(WatercolorLavenderAccent.copy(alpha = 0.22f).toArgb(), 0x00000000),
+            intArrayOf(Color(skin.glowB).copy(alpha = 0.18f).toArgb(), 0x00000000),
             null,
             android.graphics.Shader.TileMode.CLAMP
         )
@@ -960,8 +981,8 @@ private fun getOrBakeConceptStageBg(
             h * 0.78f,
             (w * 1.04f).coerceAtLeast(1f),
             intArrayOf(
-                WatercolorCyanWash.copy(alpha = 0.24f).toArgb(),
-                WatercolorPeachAccent.copy(alpha = 0.16f).toArgb(),
+                Color(skin.glowB).copy(alpha = 0.20f).toArgb(),
+                Color(skin.glowA).copy(alpha = 0.14f).toArgb(),
                 0x00000000
             ),
             floatArrayOf(0f, 0.5f, 1f),
@@ -995,7 +1016,8 @@ internal fun prewarmConceptStageBackground(context: Context) {
     getOrBakeConceptStageBg(
         isDark = isDark,
         baseBgArgb = baseBgArgb,
-        isLandscape = isLandscape
+        isLandscape = isLandscape,
+        skin = ThemeManager.skin.value
     )
 }
 
@@ -1008,6 +1030,7 @@ fun ConceptStageBackground(
     content: @Composable BoxScope.() -> Unit
 ) {
     val isDark = LocalIsDarkTheme.current
+    val skin = LocalThemeSkin.current
     val baseBg = MaterialTheme.colorScheme.background
     val baseBgArgb = baseBg.toArgb()
     Box(
@@ -1019,7 +1042,8 @@ fun ConceptStageBackground(
                 val bakedBg = getOrBakeConceptStageBg(
                     isDark = isDark,
                     baseBgArgb = baseBgArgb,
-                    isLandscape = dstW > dstH
+                    isLandscape = dstW > dstH,
+                    skin = skin
                 )
                 val dstSize = IntSize(dstW, dstH)
                 onDrawBehind {

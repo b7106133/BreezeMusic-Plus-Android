@@ -9,7 +9,7 @@ import com.concept.music.util.SecurityGuards
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * 微风音乐四尺寸桌面小组件统一安全基类：
+ * 酷狗音乐四尺寸桌面小组件统一安全基类：
  * - 仅对外开放系统 APPWIDGET_UPDATE；
  * - 全部自定义控制指令严格经由 SecurityGuards 256-bit 私有能力令牌验权，阻断外部应用伪造广播；
  * - onUpdate / onAppWidgetOptionsChanged 接入 goAsync() + 超时保护协程，避免冷启或系统冻结中断离屏渲染推送。

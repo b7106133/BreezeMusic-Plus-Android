@@ -389,7 +389,7 @@ internal fun MusicDownloadManager.exportFileToTargetDirectoryImpl(
 
     // 3. 最终兜底：应用专属外部 Music 目录（免任何权限 100% 可写，遇 ENOSPC/IO 同样清理残留半截文件）
     val musicRoot = Environment.DIRECTORY_MUSIC ?: "Music"
-    val appExternalDir = File(context.getExternalFilesDir(musicRoot), "BreezeMusic").apply { mkdirs() }
+    val appExternalDir = File(context.getExternalFilesDir(musicRoot), "KugouMusic").apply { mkdirs() }
     val fallbackFile = SecurityGuards.resolveSafeChildFile(appExternalDir, safeLeafFileName)
     copyFileCheckedDeletingPartialOnFailure(sourceFile, fallbackFile)
     return fallbackFile.absolutePath
@@ -412,7 +412,7 @@ internal fun MusicDownloadManager.saveStandaloneLrcFileImpl(
         .replace('\u0000', '_')
         .replace("..", "_")
         .trim()
-        .ifBlank { "BreezeMusic_${System.currentTimeMillis()}" }
+        .ifBlank { "KugouMusic_${System.currentTimeMillis()}" }
     val lrcFileName = "$sanitizedBase.lrc"
     val tempDir = File(context.cacheDir, "music_downloads_staging").apply { mkdirs() }
     val uniqueTaskToken = SecurityGuards.sanitizeStagingToken(
@@ -442,7 +442,7 @@ internal fun MusicDownloadManager.resolveMediaStoreRelativePathImpl(rawPath: Str
     val downloadsRoot = Environment.DIRECTORY_DOWNLOADS ?: "Download"
     val documentsRoot = Environment.DIRECTORY_DOCUMENTS ?: "Documents"
     val podcastsRoot = Environment.DIRECTORY_PODCASTS ?: "Podcasts"
-    val defaultRelative = if (isAudio) "$musicRoot/BreezeMusic" else "$downloadsRoot/BreezeMusic/Lyrics"
+    val defaultRelative = if (isAudio) "$musicRoot/KugouMusic" else "$downloadsRoot/KugouMusic/Lyrics"
 
     if (rawPath.any { it == '\u0000' || it.code < 0x20 }) {
         return defaultRelative
@@ -469,7 +469,7 @@ internal fun MusicDownloadManager.resolveMediaStoreRelativePathImpl(rawPath: Str
     }
 
     val safeSegments = rawSegments.map { seg ->
-        seg.replace(MEDIASTORE_SEGMENT_CLEAN_REGEX, "_").trim().ifBlank { "BreezeMusic" }
+        seg.replace(MEDIASTORE_SEGMENT_CLEAN_REGEX, "_").trim().ifBlank { "KugouMusic" }
     }
     val cleaned = safeSegments.joinToString("/")
 

@@ -1020,9 +1020,9 @@ class UiAlignmentRegressionTest {
         val line1 = LyricLine(
             startTimeMs = 5_000L,
             durationMs = 3_000L,
-            text = "微风掠过星河",
+            text = "酷狗掠过星河",
             words = listOf(
-                com.concept.music.data.model.LyricWord(5_000L, 1_500L, "微风"),
+                com.concept.music.data.model.LyricWord(5_000L, 1_500L, "酷狗"),
                 com.concept.music.data.model.LyricWord(6_500L, 1_500L, "掠过星河")
             )
         )
@@ -1186,13 +1186,13 @@ class UiAlignmentRegressionTest {
         assertFalse(com.concept.music.ui.settings.isRemoteVersionNewer("1.0.1", "v1.0.0"))
 
         // GitHub Issue 标准模板与仓库链接及 v1.0.0 正式版日志验证
-        assertEquals("https://github.com/reneryi7/BreezeMusic-Android", com.concept.music.ui.settings.ProjectLinks.GITHUB_REPO_URL)
-        assertEquals("https://github.com/reneryi7/BreezeMusic-Android/issues", com.concept.music.ui.settings.ProjectLinks.GITHUB_ISSUES_URL)
+        assertEquals("https://github.com/reneryi7/KugouMusic-Android", com.concept.music.ui.settings.ProjectLinks.GITHUB_REPO_URL)
+        assertEquals("https://github.com/reneryi7/KugouMusic-Android/issues", com.concept.music.ui.settings.ProjectLinks.GITHUB_ISSUES_URL)
         val issueTemplate = com.concept.music.ui.settings.buildStandardIssueMarkdownTemplate("1.0.0", 1)
         assertTrue(issueTemplate.contains("### 问题类型 (Issue Type)"))
         assertTrue(issueTemplate.contains("### 运行环境 (Environment)"))
         assertTrue(issueTemplate.contains("### 复现步骤 (Steps to Reproduce)"))
-        assertTrue(issueTemplate.contains("BreezeMusic v1.0.0 (Build 1)"))
+        assertTrue(issueTemplate.contains("KugouMusic v1.0.0 (Build 1)"))
 
         assertEquals(28, com.concept.music.ui.settings.PROJECT_CHANGELOG_HISTORY.size)
         val latestRelease = com.concept.music.ui.settings.PROJECT_CHANGELOG_HISTORY.first()
@@ -1207,7 +1207,7 @@ class UiAlignmentRegressionTest {
             localVersionName = "1.0.1",
             apiHttpCode = 403,
             apiBodyJson = null,
-            redirectFinalUrl = "https://github.com/reneryi7/BreezeMusic-Android/releases/tag/v1.0.1"
+            redirectFinalUrl = "https://github.com/reneryi7/KugouMusic-Android/releases/tag/v1.0.1"
         )
         assertTrue(upToDateOn403 is com.concept.music.ui.settings.UpdateCheckResult.UpToDate)
 
@@ -1215,7 +1215,7 @@ class UiAlignmentRegressionTest {
             localVersionName = "1.0.1",
             apiHttpCode = 403,
             apiBodyJson = null,
-            redirectFinalUrl = "https://github.com/reneryi7/BreezeMusic-Android/releases/tag/v1.0.2"
+            redirectFinalUrl = "https://github.com/reneryi7/KugouMusic-Android/releases/tag/v1.0.2"
         )
         assertTrue(hasUpdateViaRedirect is com.concept.music.ui.settings.UpdateCheckResult.HasUpdate)
     }
@@ -1958,11 +1958,11 @@ class UiAlignmentRegressionTest {
 
         // 3. 验证桌面歌词单行渲染描述预缓存 joinedWordsText（消除 NativeDesktopLyricView.onDraw 每帧 joinToString 分配）
         val renderRow = com.concept.music.service.DesktopLyricRenderRow(
-            text = "微风音乐",
-            words = listOf(LyricWord(0L, 300L, "微风"), LyricWord(300L, 300L, "音乐")),
+            text = "酷狗音乐",
+            words = listOf(LyricWord(0L, 300L, "酷狗"), LyricWord(300L, 300L, "音乐")),
             isActiveKaraoke = true
         )
-        assertEquals("微风音乐", renderRow.joinedWordsText)
+        assertEquals("酷狗音乐", renderRow.joinedWordsText)
 
         // 4. 验证关键源码架构约束（后台节流、熄屏暂停、LibraryScreen 绘制期顶栏、CommentsScreen 滑动防抖）
         val projectRoot = java.io.File(".").canonicalFile.let { dir ->
@@ -2065,7 +2065,7 @@ class UiAlignmentRegressionTest {
                 "{\"tags\":{},\"versions\":[{\"version\":\"1.2.0\"},{\"version\":\"1.1.0\"}]}"
             )
         )
-        val releaseListJson = "[{\"tag_name\":\"BreezeMusic-v1.2.0\",\"name\":\"BreezeMusic v1.2.0 正式版\",\"draft\":false,\"prerelease\":false,\"body\":\"新增平板适配与高清封面保存\",\"html_url\":\"https://github.com/reneryi7/BreezeMusic-Android/releases/tag/v1.2.0\",\"published_at\":\"2026-10-30T10:00:00Z\",\"assets\":[{\"name\":\"BreezeMusic-phone-v1.2.0.apk\",\"browser_download_url\":\"https://github.com/reneryi7/BreezeMusic-Android/releases/download/v1.2.0/BreezeMusic-phone-v1.2.0.apk\"}]}]"
+        val releaseListJson = "[{\"tag_name\":\"KugouMusic-v1.2.0\",\"name\":\"KugouMusic v1.2.0 正式版\",\"draft\":false,\"prerelease\":false,\"body\":\"新增平板适配与高清封面保存\",\"html_url\":\"https://github.com/reneryi7/KugouMusic-Android/releases/tag/v1.2.0\",\"published_at\":\"2026-10-30T10:00:00Z\",\"assets\":[{\"name\":\"KugouMusic-phone-v1.2.0.apk\",\"browser_download_url\":\"https://github.com/reneryi7/KugouMusic-Android/releases/download/v1.2.0/KugouMusic-phone-v1.2.0.apk\"}]}]"
         val checkRes = com.concept.music.ui.settings.resolveUpdateCheckFromApiOrRedirect(
             localVersionName = "1.1.0",
             apiHttpCode = 200,
@@ -2303,7 +2303,7 @@ class UiAlignmentRegressionTest {
         val aboutCode = java.io.File(projectRoot, "app/src/main/java/com/concept/music/ui/settings/SettingsChangelogAndAbout.kt").readModuleSourceText(Charsets.UTF_8)
         assertFalse("AboutAppSectionContent 在发现新版本时不应直接输出 updateState.releaseNotes Markdown 内容", aboutCode.contains("text = updateState.releaseNotes"))
 
-        val markdownReleaseJson = "{\"tag_name\":\"v1.3.3\",\"name\":\"BreezeMusic v1.3.3\",\"draft\":false,\"body\":\"## Markdown Heading\\n- item 1\",\"html_url\":\"https://github.com/reneryi7/BreezeMusic-Android/releases/tag/v1.3.3\"}"
+        val markdownReleaseJson = "{\"tag_name\":\"v1.3.3\",\"name\":\"KugouMusic v1.3.3\",\"draft\":false,\"body\":\"## Markdown Heading\\n- item 1\",\"html_url\":\"https://github.com/reneryi7/KugouMusic-Android/releases/tag/v1.3.3\"}"
         val updateRes = com.concept.music.ui.settings.resolveUpdateCheckFromApiOrRedirect(
             localVersionName = "1.3.2",
             apiHttpCode = 200,

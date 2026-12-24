@@ -72,7 +72,7 @@ internal object BreezeWidgetPreviewPublisher {
                 isPlaying = true,
                 isFavorite = true,
                 prevLyric = "海面微光轻轻拍打夜色海岸",
-                currentLyric = "在微风里听见无损原声的层次",
+                currentLyric = "在酷狗里听见无损原声的层次",
                 nextLyric = "每一帧流光都与旋律同频呼吸",
                 lyricTranslation = "Hear the lossless breeze along the shore",
                 positionMs = 94_000L,

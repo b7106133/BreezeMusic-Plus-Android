@@ -107,7 +107,7 @@ import kotlin.math.roundToInt
  * 全屏「沉浸渐变」封面自适应前景与动态取色语义色板（上下分区独立判定 WCAG AA 对比度）：
  * - 顶栏依据封面上缘主色亮度自动切换浅白 / 深黛前景，并融合项目动态取色生成高对比音质/状态胶囊；
  * - 下半区依据封面下缘融色渐变亮度，通过 `CoverTonalPalette` 将封面动态取色（主/副色）锁定在
- *   浅底深浓（Tone 22~36）或深底清亮（Tone 78~90）区间，全面驱动微风圆润双色手绘图标、
+ *   浅底深浓（Tone 22~36）或深底清亮（Tone 78~90）区间，全面驱动酷狗圆润双色手绘图标、
  *   逐字流光歌词、彗星拖尾进度条与渐变呼吸播放键，让新样式深度融入项目自身视觉语言。
  */
 @Immutable
@@ -211,7 +211,7 @@ internal fun resolveImmersiveInkPalette(
     val topGoldAccent = if (useDarkTopInk) Color(0xFF8C5A00) else VipGold
     val topGoldBg = if (useDarkTopInk) Color(0xFF8C5A00).copy(alpha = 0.15f) else VipGold.copy(alpha = 0.20f)
 
-    // 下半区微风特色双色动态取色（驱动手绘双色图标、评论角标、逐字流光歌词与彗星进度条）
+    // 下半区酷狗特色双色动态取色（驱动手绘双色图标、评论角标、逐字流光歌词与彗星进度条）
     val bottomAccentPrimary = ensureWcagAccentContrast(
         seed = accentPrimary,
         background = bottomRef,
@@ -225,7 +225,7 @@ internal fun resolveImmersiveInkPalette(
         minRatio = 4.2f
     )
 
-    // 核心播放/暂停流光渐变圆键配色：保留微风标志性动态封面渐变与呼吸光环，同时保证键内播放/暂停符号 WCAG AA+ 高对比
+    // 核心播放/暂停流光渐变圆键配色：保留酷狗标志性动态封面渐变与呼吸光环，同时保证键内播放/暂停符号 WCAG AA+ 高对比
     val playButtonPrimary: Color
     val playButtonSecondary: Color
     val playButtonIconTint: Color
@@ -291,7 +291,7 @@ private val ImmersiveBackgroundOklabEasing = CubicBezierEasing(0.22f, 0.0f, 0.18
  * 全屏「沉浸渐变」融合背景 + 居中下移满宽羽化专辑封面宿主（独立隔离颜色动画，0 FPS 循环唤醒，零重组泄露）：
  * - 封面居中下移布局：不再贴死屏幕顶端，而是下移至顶栏与歌词区之间的黄金中轴（约 40%~42% 屏高处），
  *   按 1:1 比例克制裁切，完整保留专辑主体构图，并通过 `CompositingStrategy.Offscreen + BlendMode.DstIn`
- *   上下双端宽幅 S 曲线柔雾羽化，零接缝融入上下提取主色与微风动态取色柔光画布；
+ *   上下双端宽幅 S 曲线柔雾羽化，零接缝融入上下提取主色与酷狗动态取色柔光画布；
  * - 切入专属歌词页或横屏页时：自动柔滑淡出封面并叠加深色阅读暗幕，确保纯白歌词流光高可读性。
  */
 @Composable
@@ -421,7 +421,7 @@ internal fun IsolatedImmersiveGradientBackgroundHost(
                             1.00f to bottomDeepColor
                         )
                     )
-                    // 微风双色动态取色氛围漫射（开启/关闭智能取色平滑缓动，0 FPS 静态零唤醒）
+                    // 酷狗双色动态取色氛围漫射（开启/关闭智能取色平滑缓动，0 FPS 静态零唤醒）
                     drawRect(
                         brush = Brush.radialGradient(
                             colors = listOf(
@@ -546,7 +546,7 @@ internal fun IsolatedImmersiveGradientBackgroundHost(
 }
 
 /**
- * 「沉浸渐变」微风原味顶栏（彻底移除酷狗式双圆点翻页指示，与黑胶/圆角方形样式共享统一空间锚点）：
+ * 「沉浸渐变」酷狗原味顶栏（彻底移除酷狗式双圆点翻页指示，与黑胶/圆角方形样式共享统一空间锚点）：
  * - 左：收起箭头；
  * - 中：大号跑马灯歌名 + 歌手 + 音频输出路由/车载胶囊 + 动态取色音质胶囊 (+ 副歌速刷/睡眠定时胶囊)；
  * - 右：分享歌曲；
@@ -872,12 +872,12 @@ internal fun ImmersivePortraitTopBar(
 }
 
 /**
- * 「沉浸渐变」竖屏封面页前景布局（融合全屏融色沉浸美学 + 微风音乐原创圆润双色手绘图标与动态取色精华）：
+ * 「沉浸渐变」竖屏封面页前景布局（融合全屏融色沉浸美学 + 酷狗音乐原创圆润双色手绘图标与动态取色精华）：
  * - 上中部：居中无界全宽羽化封面触控舞台（单击进歌词 / 双击红心 / 长按 1000P 原图 / 左右横滑切歌，绝不做左右滑切歌词）；
- *   舞台下缘柔雾带右下角精致排布微风三枚圆润手绘图标（收藏 / 加入歌单 / 歌词海报），零遮挡专辑主体；
+ *   舞台下缘柔雾带右下角精致排布酷狗三枚圆润手绘图标（收藏 / 加入歌单 / 歌词海报），零遮挡专辑主体；
  * - 中下部：全宽沉浸式逐字流光歌词预览区（支持 1/2/≥3 行超长平滑滚动、间奏三点、封面动态双色扫光）；
- * - 进度条上方：微风标志性五键圆润双色手绘功能栏（横屏 / 桌面歌词 / 蝰蛇音效 / 动态取色评论角标 / 圆润三点更多）；
- * - 底部：深浅自适应微风自然光学彗星拖尾进度条（`CometTailProgressBar`）+ 五大动态取色播控按钮（渐变流光呼吸播放键）。
+ * - 进度条上方：酷狗标志性五键圆润双色手绘功能栏（横屏 / 桌面歌词 / 蝰蛇音效 / 动态取色评论角标 / 圆润三点更多）；
+ * - 底部：深浅自适应酷狗自然光学彗星拖尾进度条（`CometTailProgressBar`）+ 五大动态取色播控按钮（渐变流光呼吸播放键）。
  */
 @Composable
 internal fun ImmersivePortraitCoverContent(
@@ -1075,7 +1075,7 @@ internal fun ImmersivePortraitCoverContent(
                 )
             }
 
-            // 微风特色三枚圆润手绘快捷图标（收藏 / 加入歌单 / 歌词海报）：
+            // 酷狗特色三枚圆润手绘快捷图标（收藏 / 加入歌单 / 歌词海报）：
             // 横向紧凑锚定在封面下缘羽化柔雾带右下角，仅占单行 44dp 高度，绝不侵入全宽专辑封面主体
             val sideBtnBoxSize = if (isLargeScreen) 48.dp else 44.dp
             Row(
@@ -1204,7 +1204,7 @@ internal fun ImmersivePortraitCoverContent(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // 3. 微风标志性五键圆润双色功能栏：「横屏播放、桌面歌词、蝰蛇音效、带动态取色角标评论、圆润三点更多」
+        // 3. 酷狗标志性五键圆润双色功能栏：「横屏播放、桌面歌词、蝰蛇音效、带动态取色角标评论、圆润三点更多」
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1261,7 +1261,7 @@ internal fun ImmersivePortraitCoverContent(
 
         Spacer(modifier = Modifier.height(6.dp))
 
-        // 4. 微风自然光学彗星拖尾进度条（深浅双底自适应）+ 等宽时间轴
+        // 4. 酷狗自然光学彗星拖尾进度条（深浅双底自适应）+ 等宽时间轴
         ImmersiveCometProgressSection(
             currentPositionMs = currentPositionMs,
             durationMs = durationMs,
@@ -1283,7 +1283,7 @@ internal fun ImmersivePortraitCoverContent(
 
         Spacer(modifier = Modifier.height(if (isLargeScreen) 14.dp else 10.dp))
 
-        // 5. 底部五大微风圆润饱满播控按钮（居中恢复动态封面流光渐变 + 呼吸光环播放/暂停键）
+        // 5. 底部五大酷狗圆润饱满播控按钮（居中恢复动态封面流光渐变 + 呼吸光环播放/暂停键）
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1382,7 +1382,7 @@ private fun ImmersiveLyricPreviewSection(
     val density = LocalDensity.current
     val isLargeScreen = LocalConceptAdaptiveInfo.current.isLargeScreenDevice
 
-    // 充分展现封面动态取色与微风六大歌词配色：所有配色在浅底/深底均按色相锁定自动满足 WCAG AA 对比度，并统一 480ms OKLab 平滑过渡
+    // 充分展现封面动态取色与酷狗六大歌词配色：所有配色在浅底/深底均按色相锁定自动满足 WCAG AA 对比度，并统一 480ms OKLab 平滑过渡
     val fixedThemeTargetPrimary = remember(ink.useDarkBottomInk, ink.bottomColorRef, ink.bottomPrimaryInk, lyricHighlightTheme) {
         when (lyricHighlightTheme) {
             LyricHighlightTheme.DYNAMIC_COVER -> null

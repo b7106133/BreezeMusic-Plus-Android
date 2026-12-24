@@ -416,11 +416,11 @@ object BreezeWidgetPinAdapter {
                 manualSteps = listOf(
                     "点击下方「一键前往桌面放置」，双指在桌面空白处向内捏合（或长按空白处）进入编辑模式",
                     "点击底部「卡片」，向下滑动到页面最底部进入「插件」分区",
-                    "找到「微风音乐」，点击「$spec」即可一步放到桌面",
-                    "放好后，长按桌面上的微风小组件点击「设置/编辑」，可随时一键直达本工坊换肤"
+                    "找到「酷狗音乐」，点击「$spec」即可一步放到桌面",
+                    "放好后，长按桌面上的酷狗小组件点击「设置/编辑」，可随时一键直达本工坊换肤"
                 ),
                 supportsDirectPermissionJump = true,
-                desktopToastHint = "已返回桌面：双指捏合 → 底部「卡片」→ 滑到底部「插件」→ 微风音乐（${sizeClass.gridSpec}）"
+                desktopToastHint = "已返回桌面：双指捏合 → 底部「卡片」→ 滑到底部「插件」→ 酷狗音乐（${sizeClass.gridSpec}）"
             )
             WidgetHostRom.HYPER_OS_MIUI -> OemWidgetPinGuidance(
                 rom = rom,
@@ -430,11 +430,11 @@ object BreezeWidgetPinAdapter {
                 manualSteps = listOf(
                     "返回桌面双指捏合，点击底部「添加小部件」",
                     "下拉至页面最底部进入「Android 小部件」分区",
-                    "找到「微风音乐」，拖放「$spec」到桌面",
+                    "找到「酷狗音乐」，拖放「$spec」到桌面",
                     "放好后，长按小组件可随时点击编辑直达本工坊调样式（已适配澎湃无字模式圆角）"
                 ),
                 supportsDirectPermissionJump = true,
-                desktopToastHint = "已返回桌面：双指捏合 → 「添加小部件」→ 底部「Android 小部件」→ 微风音乐（${sizeClass.gridSpec}）"
+                desktopToastHint = "已返回桌面：双指捏合 → 「添加小部件」→ 底部「Android 小部件」→ 酷狗音乐（${sizeClass.gridSpec}）"
             )
             WidgetHostRom.ORIGIN_OS -> OemWidgetPinGuidance(
                 rom = rom,
@@ -444,11 +444,11 @@ object BreezeWidgetPinAdapter {
                 manualSteps = listOf(
                     "点击下方「一键前往桌面放置」，双指捏合（或从底部上滑进入原子组件库）",
                     "滑至页面最底部展开「Android 经典小组件」分区",
-                    "找到「微风音乐」，将「$spec」拖放至桌面",
+                    "找到「酷狗音乐」，将「$spec」拖放至桌面",
                     "放好后，长按桌面小组件点击编辑可随时直达工坊切换黑胶/流光/水彩风格"
                 ),
                 supportsDirectPermissionJump = true,
-                desktopToastHint = "已返回桌面：双指捏合/上滑 → 底部「Android 经典小组件」→ 微风音乐（${sizeClass.gridSpec}）"
+                desktopToastHint = "已返回桌面：双指捏合/上滑 → 底部「Android 经典小组件」→ 酷狗音乐（${sizeClass.gridSpec}）"
             )
             WidgetHostRom.HARMONY_EMUI, WidgetHostRom.MAGIC_OS -> OemWidgetPinGuidance(
                 rom = rom,
@@ -458,11 +458,11 @@ object BreezeWidgetPinAdapter {
                 manualSteps = listOf(
                     "返回桌面并滑动到有足够空位的页面，双指捏合进入编辑模式",
                     "点击底部「服务卡片 / 桌面卡片」，拉至最底部进入「经典小工具 / 窗口小工具」",
-                    "找到「微风音乐」，选择「$spec」添加到桌面",
+                    "找到「酷狗音乐」，选择「$spec」添加到桌面",
                     "放好后，长按小组件可随时打开编辑直达本工坊定制透明度与歌词"
                 ),
                 supportsDirectPermissionJump = true,
-                desktopToastHint = "已返回桌面：选有空位的页面双指捏合 → 卡片底部「经典小工具」→ 微风音乐（${sizeClass.gridSpec}）"
+                desktopToastHint = "已返回桌面：选有空位的页面双指捏合 → 卡片底部「经典小工具」→ 酷狗音乐（${sizeClass.gridSpec}）"
             )
             WidgetHostRom.ONE_UI -> OemWidgetPinGuidance(
                 rom = rom,
@@ -471,12 +471,12 @@ object BreezeWidgetPinAdapter {
                 permissionTip = "请确认主屏幕设置中未开启「锁定主屏幕布局」，或按下方步骤手动添加。",
                 manualSteps = listOf(
                     "长按桌面空白处，点击底部「小组件」",
-                    "在列表中展开「微风音乐」",
+                    "在列表中展开「酷狗音乐」",
                     "选择「$spec」并点击「添加」",
                     "支持长按小组件点击「设置」直达工坊，或拖动同尺寸组件创建 Smart Stack 叠放"
                 ),
                 supportsDirectPermissionJump = true,
-                desktopToastHint = "已返回桌面：长按空白处 → 「小组件」→ 微风音乐（${sizeClass.gridSpec}）"
+                desktopToastHint = "已返回桌面：长按空白处 → 「小组件」→ 酷狗音乐（${sizeClass.gridSpec}）"
             )
             WidgetHostRom.FLYME, WidgetHostRom.AOSP_OTHER -> OemWidgetPinGuidance(
                 rom = rom,
@@ -486,11 +486,11 @@ object BreezeWidgetPinAdapter {
                 manualSteps = listOf(
                     "返回手机或平板桌面，长按空白区域",
                     "点击「小组件 / 窗口小工具」面板",
-                    "找到「微风音乐」，选择「$spec」拖放至桌面",
+                    "找到「酷狗音乐」，选择「$spec」拖放至桌面",
                     "放好后，长按小组件点击「设置/编辑」即可随时回到本工坊调整外观"
                 ),
                 supportsDirectPermissionJump = true,
-                desktopToastHint = "已返回桌面：长按空白处 → 「小组件」→ 微风音乐（${sizeClass.gridSpec}）"
+                desktopToastHint = "已返回桌面：长按空白处 → 「小组件」→ 酷狗音乐（${sizeClass.gridSpec}）"
             )
         }
     }

@@ -460,7 +460,7 @@ data class RecommendationPreferenceUiState(
 }
 
 /**
- * 设置页展示的微风本地长期画像摘要
+ * 设置页展示的酷狗本地长期画像摘要
  */
 @Immutable
 data class TasteProfileSummary(

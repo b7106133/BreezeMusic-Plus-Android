@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * 微风音乐桌面小组件两大差异化重做视觉风格（Wave 5）：
+ * 酷狗音乐桌面小组件两大差异化重做视觉风格（Wave 5）：
  * - [LIQUID_EDITORIAL]（方向 A · 默认）：全出血海报 + 流体柔雾玻璃 + 4×4 纯音乐自动居中大封面；
  * - [WATERCOLOR_GALLERY]（方向 C）：宣纸水彩云团 + 真实倾角明信片叠卡 + 4×4 大字引号诗意歌词。
  *
@@ -149,7 +149,7 @@ enum class BreezeWidgetThemeMode(
     val label: String,
     val subtitle: String
 ) {
-    FOLLOW_APP("跟随应用", "随微风主题在幽邃微蓝与水彩浸润间自动切换"),
+    FOLLOW_APP("跟随应用", "随酷狗主题在幽邃微蓝与水彩浸润间自动切换"),
     FOLLOW_SYSTEM("跟随系统", "自动随手机系统深浅色切换，无缝融入系统桌面卡片"),
     DARK_ABYSS("幽邃微蓝", "深海暗夜基底，透出克制微蓝光感"),
     LIGHT_WATERCOLOR("清透浅雾", "洁净宣纸/冰雾悬浮卡配柔和水彩微晕");
@@ -322,8 +322,8 @@ data class BreezeWidgetPlaybackSnapshot(
         }
 
     companion object {
-        const val DEFAULT_IDLE_TITLE = "微风音乐"
-        const val DEFAULT_IDLE_SUBTITLE = "耳畔微风起 · 轻点开启无损听歌"
+        const val DEFAULT_IDLE_TITLE = "酷狗音乐"
+        const val DEFAULT_IDLE_SUBTITLE = "耳畔酷狗起 · 轻点开启无损听歌"
         const val DEFAULT_IDLE_LYRIC = "轻触封面进入全屏沉浸播放"
 
         fun fromSong(

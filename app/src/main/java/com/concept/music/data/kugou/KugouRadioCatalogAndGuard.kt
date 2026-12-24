@@ -845,7 +845,7 @@ internal val CURATED_FM_STATION_SPECS: List<CuratedFmStationSpec> = listOf(
     CuratedFmStationSpec(
         id = "relax",
         name = "轻松减压时刻",
-        desc = "卸下白日紧绷，随微风律动轻轻松松",
+        desc = "卸下白日紧绷，随酷狗律动轻轻松松",
         category = "心情氛围",
         primaryFmid = "223",
         secondaryFmids = listOf("541", "1310"),
@@ -898,7 +898,7 @@ internal val CURATED_FM_STATION_SPECS: List<CuratedFmStationSpec> = listOf(
     CuratedFmStationSpec(
         id = "light_music",
         name = "纯音乐疗愈",
-        desc = "新世纪器乐与自然微风，洗去城市浮躁",
+        desc = "新世纪器乐与自然酷狗，洗去城市浮躁",
         category = "生活场景",
         primaryFmid = "11",
         secondaryFmids = listOf("496", "1142", "1128"),
@@ -967,7 +967,7 @@ internal val CURATED_FM_STATION_SPECS: List<CuratedFmStationSpec> = listOf(
         secondaryFmids = listOf("46", "1574"),
         playlistCategoryId = 585,
         listenerCountText = "32.1k 正在漫游",
-        fallbackKeywords = listOf("散步音乐 傍晚微风 轻快", "清吧 民谣 落日漫游", "城市散步 惬意歌单"),
+        fallbackKeywords = listOf("散步音乐 傍晚酷狗 轻快", "清吧 民谣 落日漫游", "城市散步 惬意歌单"),
         purityRule = RULE_GENTLE_SCENE
     ),
     CuratedFmStationSpec(

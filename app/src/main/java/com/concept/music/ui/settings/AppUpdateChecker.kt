@@ -29,7 +29,7 @@ import java.util.Locale
  */
 object ProjectLinks {
     const val GITHUB_REPO_OWNER = "reneryi7"
-    const val GITHUB_REPO_NAME = "BreezeMusic-Android"
+    const val GITHUB_REPO_NAME = "KugouMusic-Android"
     const val GITHUB_REPO_URL = "https://github.com/$GITHUB_REPO_OWNER/$GITHUB_REPO_NAME"
     const val GITHUB_ISSUES_URL = "$GITHUB_REPO_URL/issues"
     const val GITHUB_NEW_ISSUE_URL = "$GITHUB_REPO_URL/issues/new"
@@ -64,7 +64,7 @@ sealed class UpdateCheckResult {
 }
 
 /**
- * 从任意格式的版本字符串或 Tag（如 "v1.2.0"、"BreezeMusic-v1.2.0"、"1.2.0-tablet"、"release_1.2.0"）中提取核心语义化版本号
+ * 从任意格式的版本字符串或 Tag（如 "v1.2.0"、"KugouMusic-v1.2.0"、"1.2.0-tablet"、"release_1.2.0"）中提取核心语义化版本号
  */
 internal fun extractCleanSemverString(raw: String): String {
     val trimmed = raw.trim()
@@ -314,7 +314,7 @@ internal fun resolveUpdateCheckFromApiOrRedirect(
             )
             return UpdateCheckResult.HasUpdate(
                 latestVersion = normalizedTag,
-                title = "BreezeMusic $normalizedTag",
+                title = "KugouMusic $normalizedTag",
                 releaseNotes = "",
                 downloadUrl = pinnedRedirectUrl,
                 publishedAt = ""
@@ -461,7 +461,7 @@ internal suspend fun checkGitHubLatestRelease(
             "Accept" to "application/vnd.github+json, application/json",
             "Cache-Control" to "no-cache, no-store, max-age=0",
             "Pragma" to "no-cache",
-            "User-Agent" to "BreezeMusic-Android/${BuildConfig.VERSION_NAME}"
+            "User-Agent" to "KugouMusic-Android/${BuildConfig.VERSION_NAME}"
         )
         SecurityGuards.executeSafeHttpsUpdateGet(
             baseClient = fastClient,
@@ -498,7 +498,7 @@ internal suspend fun checkGitHubLatestRelease(
             .url(requestUrl)
             .header("Accept", "text/html,application/xhtml+xml")
             .header("Cache-Control", "no-cache")
-            .header("User-Agent", "Mozilla/5.0 (Linux; Android 15) BreezeMusic/${BuildConfig.VERSION_NAME}")
+            .header("User-Agent", "Mozilla/5.0 (Linux; Android 15) KugouMusic/${BuildConfig.VERSION_NAME}")
             .get()
             .build()
         val call = noRedirectClient.newCall(webReq)

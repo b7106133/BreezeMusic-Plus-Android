@@ -31,7 +31,7 @@ import com.concept.music.ui.theme.conceptFloatingCardColor
 import com.concept.music.ui.theme.softCardClickable
 
 /**
- * 原创「微风声纹音符 (Breeze Sonic Note)」纯 UI 矢量图标：
+ * 原创「酷狗声纹音符 (Breeze Sonic Note)」纯 UI 矢量图标：
  * - 中心为圆润饱满的微斜实心八分音符（象征音乐旋律），两侧环绕对称双弧声波（象征声纹拾音）；
  * - 避免普通麦克风图标在搜索栏旁被误解为“语音输入”；
  * - 支持静态入口态与实时分贝律动态（通过 pulseLevelProvider 在 Draw-Phase 延迟读取，零重组）。
@@ -119,7 +119,7 @@ fun BreezeAudioMatchIcon(
             style = Stroke(width = outerArcStroke, cap = StrokeCap.Round)
         )
 
-        // 3. 中心圆润微斜实心音符（符头 + 符干 + 微风弧尾）
+        // 3. 中心圆润微斜实心音符（符头 + 符干 + 酷狗弧尾）
         val headCenter = Offset(cx - minDim * 0.055f, cy + minDim * 0.145f)
         val headW = minDim * 0.215f
         val headH = minDim * 0.165f

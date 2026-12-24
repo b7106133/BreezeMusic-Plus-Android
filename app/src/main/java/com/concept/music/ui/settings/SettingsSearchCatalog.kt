@@ -394,7 +394,7 @@ internal object SettingsSearchCatalog {
         ),
         SettingsSearchEntry(
             id = "about_update",
-            title = "检查更新与关于微风音乐",
+            title = "检查更新与关于酷狗音乐",
             subtitle = "版本号、GitHub 开源仓库、项目简介与免责声明",
             breadcrumb = "关于与反馈",
             keywords = listOf("关于", "版本", "检查更新", "更新", "github", "开源", "免责", "声明", "about", "update", "version"),

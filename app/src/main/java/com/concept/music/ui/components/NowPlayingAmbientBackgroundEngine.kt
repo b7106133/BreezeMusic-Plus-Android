@@ -281,7 +281,7 @@ internal class RhythmOrbitalParticle(
 /**
  * 无限持续演化、永不首尾重置的动态背景纯数值仿真引擎：
  * 1. 使用 Double 精度单调递增演化时间 [elapsedSec]，完全取消 `% twoPi` 周期归零，彻底消除 ~11.5s / ~18s 画面瞬跳与重播感；
- * 2. 星尘背景采用真实连续物理粒子系统 + 无理数倍频缓慢旋转的深空涡流微风 + 独立随机错开的生命周期自然淡入淡出重生；
+ * 2. 星尘背景采用真实连续物理粒子系统 + 无理数倍频缓慢旋转的深空涡流酷狗 + 独立随机错开的生命周期自然淡入淡出重生；
  * 3. 流体极光（液态丝绸）采用「2 主 1 辅」3 气团非线性流体动力学：低共享洋流 + 独立无理频局部涡旋 + 群体质心防偏角锚点 + 22–36s 舒缓错相成对偶遇交融与抗扎堆舒展机制，在竖屏/横屏下持续无规则流动、自然交融又徐徐分开；
  * 4. 播放 <-> 暂停具备平滑物理动量阻尼（~880ms 柔顺停稳），静止后彻底停止推进以实现 0 FPS 零功耗。
  */
@@ -838,7 +838,7 @@ internal class AmbientBackgroundSimulation(
 
     private fun stepStarfield(effectiveDt: Float) {
         val t = elapsedSec
-        // 全局深空星际微风：风向以无理频超慢演变，彻底打破线性单调循环
+        // 全局深空星际酷狗：风向以无理频超慢演变，彻底打破线性单调循环
         val windAngle = t * 0.0431 + 0.72 * sin(t * 0.0269)
         val windX = (cos(windAngle) * 0.0078).toFloat()
         val windY = (-0.0105 + sin(windAngle) * 0.0048).toFloat()
@@ -884,7 +884,7 @@ internal class AmbientBackgroundSimulation(
     }
 
     /**
-     * 「2 主 1 辅」3 气团液态丝绸物理仿真（迁移学习自 BreezeMusic Desktop `fluid_aurora` 三核架构，专为移动端竖/横屏深度调优）：
+     * 「2 主 1 辅」3 气团液态丝绸物理仿真（迁移学习自 KugouMusic Desktop `fluid_aurora` 三核架构，专为移动端竖/横屏深度调优）：
      * - 低共享洋流 + 独立非对称无理频局部涡旋，避免靠拢气团被同向吹进同一角落；
      * - 群体质心居中回拉力（Centroid Anchor），令整体构图重心稳居中腹，绝不出现集体逃往一角导致半屏空黑；
      * - 22–36s 舒缓错相成对偶遇交融 + 抗三体同时扎堆护栏：同一时刻至多 1 对进入柔和交融窗，第 3 团在对侧自然平衡；
@@ -1334,7 +1334,7 @@ private class FluidAuroraCanvasBank(
 )
 
 /**
- * Android 13+ (API 33+) 硬件降采样「2 主 1 辅」3 气团液态丝绸 AGSL 渲染器（迁移学习自 BreezeMusic Desktop `fluid_aurora`）：
+ * Android 13+ (API 33+) 硬件降采样「2 主 1 辅」3 气团液态丝绸 AGSL 渲染器（迁移学习自 KugouMusic Desktop `fluid_aurora`）：
  * - 3 个物理气团（主/副饱满双核 + 轻柔第三辅团）共享同一份双层 2/3-octave Value Noise FBM 域扭曲 + 多项式平滑并集 `smin` 液态交融；
  * - 全程运行于固定复用的低分辨率离屏 `RenderNode`（短边 224px / 低功耗档 160px，像素量仅为 2K 屏的 ~3.2%，显存 < 0.45 MB），
  *   经硬件双线性放大 + 屏幕级抖动绘制至主画布，120Hz 全程极低 GPU 负载且零对象分配；

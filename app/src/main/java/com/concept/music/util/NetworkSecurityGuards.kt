@@ -480,7 +480,7 @@ internal object NetworkSecurityGuards {
         candidateUrl: String?,
         normalizedTag: String,
         repoOwner: String = "reneryi7",
-        repoName: String = "BreezeMusic-Android"
+        repoName: String = "KugouMusic-Android"
     ): String {
         val safeTag = normalizedTag.trim()
             .replace(SAFE_TAG_CLEAN_REGEX, "")

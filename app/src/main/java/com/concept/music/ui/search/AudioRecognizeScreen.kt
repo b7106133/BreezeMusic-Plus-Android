@@ -108,7 +108,7 @@ import java.util.Locale
 
 /**
  * 沉浸式「听歌识曲」独立页面：
- * - 无边框微风通透视觉，复用原创「微风声纹音符」作为实时分贝响应主舞台；
+ * - 无边框酷狗通透视觉，复用原创「酷狗声纹音符」作为实时分贝响应主舞台；
  * - 严格遵守 Draw-Phase 零重组规范、减弱动画门控、前后台停帧与麦克风即时释放铁律；
  * - 支持自动暂停当前音乐、3.5s 起流式递进识曲、最佳匹配大卡 + 多版本候选列表与本地最近识曲记录。
  */
@@ -279,7 +279,7 @@ fun AudioRecognizeScreen(
                             )
                         )
                         Text(
-                            text = "微风声纹直连 · 瞬时捕捉周围旋律",
+                            text = "酷狗声纹直连 · 瞬时捕捉周围旋律",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 11.5.sp
@@ -598,7 +598,7 @@ private fun RecognizePrimaryStageSection(
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // 中央声波涟漪 + 进度弧 + 微风声纹音符核心球
+        // 中央声波涟漪 + 进度弧 + 酷狗声纹音符核心球
         Box(
             modifier = Modifier.size(236.dp),
             contentAlignment = Alignment.Center

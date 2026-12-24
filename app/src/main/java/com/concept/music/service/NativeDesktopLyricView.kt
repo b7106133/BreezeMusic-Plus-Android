@@ -650,7 +650,7 @@ internal class NativeDesktopLyricView(
         val currentLine = lines.getOrNull(safeIdx)
         val nextLine = lines.getOrNull(safeIdx + 1)
         val fallbackTitle = if (currentLine == null) {
-            if (song != null) "${song.title} - ${song.artist}" else "微风音乐 · 酷狗概念版"
+            if (song != null) "${song.title} - ${song.artist}" else "酷狗音乐 · 酷狗概念版"
         } else {
             ""
         }

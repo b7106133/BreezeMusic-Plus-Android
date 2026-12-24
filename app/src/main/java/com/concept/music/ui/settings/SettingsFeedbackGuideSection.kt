@@ -39,14 +39,14 @@ internal fun buildStandardIssueMarkdownTemplate(
         - [ ] 音效 / 歌词 / 界面显示异常
 
         ### 运行环境 (Environment)
-        - **应用版本**：BreezeMusic v$appVersionName (Build $appVersionCode)
+        - **应用版本**：KugouMusic v$appVersionName (Build $appVersionCode)
         - **设备型号**：$deviceBrand $deviceModel
         - **系统版本**：Android $androidRelease (API $sdkInt)
         - **音频设备**：例如 手机扬声器 / Type-C 有线耳机 / 蓝牙耳机
         - **网络与状态**：例如 Wi-Fi / 已登录酷狗 VIP
 
         ### 复现步骤 (Steps to Reproduce)
-        1. 打开微风音乐，进入「...」页面
+        1. 打开酷狗音乐，进入「...」页面
         2. 点击「...」按钮或播放歌曲「...」
         3. 观察到「...」异常
 
@@ -203,7 +203,7 @@ internal fun FeedbackGuideSectionContent(context: Context) {
                                     fontFamily = FontFamily.Monospace
                                 )
                                 Text(
-                                    text = "• 版本: BreezeMusic v${BuildConfig.VERSION_NAME} | 系统: Android 14 (HyperOS)\n• 机型: Redmi K70 | 输出: Type-C 有线耳机 | VIP: 已激活",
+                                    text = "• 版本: KugouMusic v${BuildConfig.VERSION_NAME} | 系统: Android 14 (HyperOS)\n• 机型: Redmi K70 | 输出: Type-C 有线耳机 | VIP: 已激活",
                                     fontSize = 10.5.sp,
                                     color = Color(0xFFC9D1D9),
                                     lineHeight = 15.sp

@@ -480,7 +480,7 @@ internal suspend fun renderAndSavePosterToGallery(
                 typeface = serifBold
                 textAlign = Paint.Align.CENTER
             }
-            canvas.drawText("微风", sealRect.centerX(), sealRect.centerY() + 10f, sealTextPaint)
+            canvas.drawText("酷狗", sealRect.centerX(), sealRect.centerY() + 10f, sealTextPaint)
 
             val footTextPaint = newHiResPaint().apply {
                 color = template.secondaryTextColor

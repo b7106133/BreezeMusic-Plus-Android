@@ -277,12 +277,12 @@ class LocalMusicAndMarqueeRegressionTest {
 
     @Test
     fun testSmartLyricEncodingAndExternalKeyMatching() {
-        val sampleLrc = "[00:01.00]风吹过耳边\n[00:05.00]微风轻轻吹"
+        val sampleLrc = "[00:01.00]风吹过耳边\n[00:05.00]酷狗轻轻吹"
         val gbBytes = sampleLrc.toByteArray(Charset.forName("GB18030"))
         val decodedGb = LocalMusicRepository.parseLyricBytes(gbBytes, "demo.lrc")
         assertEquals(2, decodedGb.lines.size)
         assertEquals("风吹过耳边", decodedGb.lines[0].text)
-        assertEquals("微风轻轻吹", decodedGb.lines[1].text)
+        assertEquals("酷狗轻轻吹", decodedGb.lines[1].text)
 
         val utf8BomBytes = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()) + sampleLrc.toByteArray(Charsets.UTF_8)
         val decodedBom = LocalMusicRepository.parseLyricBytes(utf8BomBytes, "demo.lrc")

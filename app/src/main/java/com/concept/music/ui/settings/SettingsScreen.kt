@@ -23,6 +23,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -902,6 +903,93 @@ fun SettingsScreen(
                                                 }
                                             }
                                         }
+                                    }
+                                }
+
+                                item {
+                                    SettingsSectionCard(
+                                        title = if (isEn) "Theme Skins · 40" else "主题皮肤 · 40 款",
+                                        icon = Icons.Rounded.Palette
+                                    ) {
+                                        val currentSkin = ThemeManager.skin.collectAsState().value
+                                        val isDarkSkin = LocalIsDarkTheme.current
+                                        Text(
+                                            text = if (isEn) "Solid colors + glass cards, one tap to switch the whole stage"
+                                            else "固态主色 + 玻璃卡面，一点切换全局舞台配色",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        ThemeSkin.entries.chunked(2).forEach { pair ->
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                pair.forEach { skin ->
+                                                    val skinSelected = currentSkin == skin
+                                                    Row(
+                                                        modifier = Modifier
+                                                            .weight(1f)
+                                                            .clip(RoundedCornerShape(14.dp))
+                                                            .background(
+                                                                Brush.linearGradient(
+                                                                    listOf(
+                                                                        skin.primaryColor.copy(alpha = if (isDarkSkin) 0.26f else 0.18f),
+                                                                        skin.secondaryColor.copy(alpha = if (isDarkSkin) 0.14f else 0.10f)
+                                                                    )
+                                                                )
+                                                            )
+                                                            .concept3DCard(
+                                                                cornerRadius = 14.dp,
+                                                                isDark = isDarkSkin,
+                                                                accent = skin.primaryColor,
+                                                                elevation = if (skinSelected) 1.3f else 0.8f,
+                                                                glow = skinSelected
+                                                            )
+                                                            .softCardClickable(shape = RoundedCornerShape(14.dp)) {
+                                                                ThemeManager.setSkin(context, skin)
+                                                                Toast.makeText(
+                                                                    context,
+                                                                    if (isEn) "Skin: ${skin.label}" else "已切换皮肤：${skin.label}",
+                                                                    Toast.LENGTH_SHORT
+                                                                ).show()
+                                                            }
+                                                            .padding(horizontal = 9.dp, vertical = 9.dp),
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
+                                                        Box(
+                                                            modifier = Modifier
+                                                                .size(20.dp)
+                                                                .clip(CircleShape)
+                                                                .background(
+                                                                    Brush.linearGradient(
+                                                                        listOf(skin.primaryColor, skin.secondaryColor)
+                                                                    )
+                                                                )
+                                                        )
+                                                        Spacer(modifier = Modifier.width(8.dp))
+                                                        Text(
+                                                            text = skin.label,
+                                                            fontSize = 12.sp,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis,
+                                                            fontWeight = if (skinSelected) FontWeight.Bold else FontWeight.Medium,
+                                                            color = if (skinSelected) skin.primaryColor else MaterialTheme.colorScheme.onSurface
+                                                        )
+                                                    }
+                                                }
+                                                if (pair.size == 1) {
+                                                    Spacer(modifier = Modifier.weight(1f))
+                                                }
+                                            }
+                                            Spacer(modifier = Modifier.height(8.dp))
+                                        }
+                                        Text(
+                                            text = if (isEn) "Tip: skins apply instantly to background, cards and accents; long-press is not needed."
+                                            else "提示：皮肤即时生效于舞台背景、卡面与强调色，无需重启 App。",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
+                                        )
                                     }
                                 }
 

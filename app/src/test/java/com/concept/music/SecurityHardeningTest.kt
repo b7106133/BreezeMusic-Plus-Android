@@ -205,11 +205,11 @@ class SecurityHardeningTest {
         val tamperedJson = """
             {
               "tag_name": "v9.9.9",
-              "name": "BreezeMusic v9.9.9",
+              "name": "KugouMusic v9.9.9",
               "html_url": "https://evil-mirror.example/fake-release",
               "assets": [
                 {
-                  "name": "BreezeMusic-phone-v9.9.9.apk",
+                  "name": "KugouMusic-phone-v9.9.9.apk",
                   "browser_download_url": "https://evil-mirror.example/malware.apk"
                 }
               ]
@@ -223,7 +223,7 @@ class SecurityHardeningTest {
         )
         assertTrue(tamperedResult is UpdateCheckResult.HasUpdate)
         assertEquals(
-            "https://github.com/reneryi7/BreezeMusic-Android/releases/tag/v9.9.9",
+            "https://github.com/reneryi7/KugouMusic-Android/releases/tag/v9.9.9",
             (tamperedResult as UpdateCheckResult.HasUpdate).downloadUrl
         )
 
@@ -231,11 +231,11 @@ class SecurityHardeningTest {
         val wrongRepoJson = """
             {
               "tag_name": "v9.9.9",
-              "html_url": "https://github.com/attacker/BreezeMusic-Android/releases/tag/v9.9.9",
+              "html_url": "https://github.com/attacker/KugouMusic-Android/releases/tag/v9.9.9",
               "assets": [
                 {
-                  "name": "BreezeMusic-phone-v9.9.9.apk",
-                  "browser_download_url": "https://github.com/attacker/BreezeMusic-Android/releases/download/v9.9.9/BreezeMusic-phone.apk"
+                  "name": "KugouMusic-phone-v9.9.9.apk",
+                  "browser_download_url": "https://github.com/attacker/KugouMusic-Android/releases/download/v9.9.9/KugouMusic-phone.apk"
                 }
               ]
             }
@@ -246,19 +246,19 @@ class SecurityHardeningTest {
             apiBodyJson = wrongRepoJson
         ) as UpdateCheckResult.HasUpdate
         assertEquals(
-            "https://github.com/reneryi7/BreezeMusic-Android/releases/tag/v9.9.9",
+            "https://github.com/reneryi7/KugouMusic-Android/releases/tag/v9.9.9",
             wrongRepoResult.downloadUrl
         )
 
         // 合法的本仓库官方 GitHub Release APK 下载地址应原样保留
-        val officialApkUrl = "https://github.com/reneryi7/BreezeMusic-Android/releases/download/v9.9.9/BreezeMusic-phone-v9.9.9.apk"
+        val officialApkUrl = "https://github.com/reneryi7/KugouMusic-Android/releases/download/v9.9.9/KugouMusic-phone-v9.9.9.apk"
         val legitimateJson = """
             {
               "tag_name": "v9.9.9",
-              "html_url": "https://github.com/reneryi7/BreezeMusic-Android/releases/tag/v9.9.9",
+              "html_url": "https://github.com/reneryi7/KugouMusic-Android/releases/tag/v9.9.9",
               "assets": [
                 {
-                  "name": "BreezeMusic-phone-v9.9.9.apk",
+                  "name": "KugouMusic-phone-v9.9.9.apk",
                   "browser_download_url": "$officialApkUrl"
                 }
               ]
@@ -280,8 +280,8 @@ class SecurityHardeningTest {
         assertFalse(SecurityGuards.isSafeBrowserHttpUrl("file:///data/data/com.concept.music/shared_prefs/secret.xml"))
         assertFalse(SecurityGuards.isSafeBrowserHttpUrl("content://com.concept.music.provider/files/1"))
         assertFalse(SecurityGuards.isSafeBrowserHttpUrl("http://127.0.0.1:8080/admin"))
-        assertFalse(SecurityGuards.isSafeBrowserHttpUrl("https://user:pass@github.com/reneryi7/BreezeMusic-Android"))
-        assertTrue(SecurityGuards.isSafeBrowserHttpUrl("https://github.com/reneryi7/BreezeMusic-Android/releases"))
+        assertFalse(SecurityGuards.isSafeBrowserHttpUrl("https://user:pass@github.com/reneryi7/KugouMusic-Android"))
+        assertTrue(SecurityGuards.isSafeBrowserHttpUrl("https://github.com/reneryi7/KugouMusic-Android/releases"))
     }
 
     // -------------------------------------------------------------------------
@@ -433,14 +433,14 @@ class SecurityHardeningTest {
 
         // 验证 MediaStore RELATIVE_PATH 防穿越
         assertEquals(
-            "Music/BreezeMusic",
+            "Music/KugouMusic",
             MusicDownloadManager.resolveMediaStoreRelativePath(
                 "/storage/emulated/0/Music/../../Android/data/com.other.app",
                 isAudio = true
             )
         )
         assertEquals(
-            "Download/BreezeMusic/Lyrics",
+            "Download/KugouMusic/Lyrics",
             MusicDownloadManager.resolveMediaStoreRelativePath(
                 "/storage/emulated/0/data/local/tmp",
                 isAudio = false
@@ -718,7 +718,7 @@ class SecurityHardeningTest {
 
     @Test
     fun `sanitizeUpdateDownloadUrl rejects multi-tenant githubusercontent assets and evaluateUpdateProbeConsensus prevents single-mirror poisoning`() {
-        val fallbackPinned = "https://github.com/reneryi7/BreezeMusic-Android/releases/tag/v9.9.9"
+        val fallbackPinned = "https://github.com/reneryi7/KugouMusic-Android/releases/tag/v9.9.9"
 
         // 攻击者将木马上传至任意 GitHub Release/Issue 获取的多租户 objects.githubusercontent.com 链接必须被拒绝并钉扎回本仓库！
         assertEquals(
@@ -738,7 +738,7 @@ class SecurityHardeningTest {
         assertEquals(
             fallbackPinned,
             SecurityGuards.sanitizeUpdateDownloadUrl(
-                "https://github.com/reneryi7/BreezeMusic-Android/issues/999",
+                "https://github.com/reneryi7/KugouMusic-Android/issues/999",
                 "v9.9.9"
             )
         )
@@ -897,9 +897,9 @@ class SecurityHardeningTest {
         assertEquals("0", SecurityGuards.encodeSafeNavSegment("   ", fallback = "0"))
 
         // 2. 在线更新探测逐跳校验：禁止非 HTTPS 与非官方 GitHub 主机跳转
-        assertTrue(SecurityGuards.isSafeUpdateProbeHopUrl("https://api.github.com/repos/reneryi7/BreezeMusic-Android/releases/latest", requireGitHubOfficialHost = true))
-        assertFalse(SecurityGuards.isSafeUpdateProbeHopUrl("http://api.github.com/repos/reneryi7/BreezeMusic-Android/releases/latest", requireGitHubOfficialHost = true))
-        assertFalse(SecurityGuards.isSafeUpdateProbeHopUrl("https://evil.example/repos/reneryi7/BreezeMusic-Android/releases/latest", requireGitHubOfficialHost = true))
+        assertTrue(SecurityGuards.isSafeUpdateProbeHopUrl("https://api.github.com/repos/reneryi7/KugouMusic-Android/releases/latest", requireGitHubOfficialHost = true))
+        assertFalse(SecurityGuards.isSafeUpdateProbeHopUrl("http://api.github.com/repos/reneryi7/KugouMusic-Android/releases/latest", requireGitHubOfficialHost = true))
+        assertFalse(SecurityGuards.isSafeUpdateProbeHopUrl("https://evil.example/repos/reneryi7/KugouMusic-Android/releases/latest", requireGitHubOfficialHost = true))
         assertFalse(SecurityGuards.isSafeUpdateProbeHopUrl("https://127.0.0.1/releases/latest", requireGitHubOfficialHost = false))
 
         // 3. 307 Temporary Redirect 保持 POST Body 时的登录接口凭据防泄露校验
@@ -950,7 +950,7 @@ class SecurityHardeningTest {
                 tempFlac,
                 com.concept.music.service.AudioTagMetadata(
                     title = "安全流式内嵌测试",
-                    artist = "BreezeMusic",
+                    artist = "KugouMusic",
                     album = "Security Album",
                     lrcText = "[00:00.00]Safe streaming"
                 )
@@ -958,7 +958,7 @@ class SecurityHardeningTest {
             assertTrue(embeddedOk)
             val tags = com.concept.music.service.AudioMetadataEmbedder.readEmbeddedTagsForVerification(tempFlac)
             assertEquals("安全流式内嵌测试", tags["TITLE"])
-            assertEquals("BreezeMusic", tags["ARTIST"])
+            assertEquals("KugouMusic", tags["ARTIST"])
             val finalBytes = tempFlac.readBytes()
             val tailSlice = finalBytes.copyOfRange(finalBytes.size - audioTail.size, finalBytes.size)
             assertArrayEquals("流式内嵌后尾部音频帧必须原样保留", audioTail, tailSlice)
@@ -1121,14 +1121,14 @@ class SecurityHardeningTest {
         val prereleaseSingleJson = """
             {
               "tag_name": "v1.5.7",
-              "name": "BreezeMusic v1.5.7",
+              "name": "KugouMusic v1.5.7",
               "draft": false,
               "prerelease": true,
-              "html_url": "https://github.com/reneryi7/BreezeMusic-Android/releases/tag/v1.5.7",
+              "html_url": "https://github.com/reneryi7/KugouMusic-Android/releases/tag/v1.5.7",
               "assets": [
                 {
-                  "name": "BreezeMusic-phone-v1.5.7.apk",
-                  "browser_download_url": "https://github.com/reneryi7/BreezeMusic-Android/releases/download/v1.5.7/BreezeMusic-phone-v1.5.7.apk"
+                  "name": "KugouMusic-phone-v1.5.7.apk",
+                  "browser_download_url": "https://github.com/reneryi7/KugouMusic-Android/releases/download/v1.5.7/KugouMusic-phone-v1.5.7.apk"
                 }
               ]
             }
@@ -1144,27 +1144,27 @@ class SecurityHardeningTest {
             [
               {
                 "tag_name": "v1.5.7",
-                "name": "BreezeMusic v1.5.7 (Pre-release)",
+                "name": "KugouMusic v1.5.7 (Pre-release)",
                 "draft": false,
                 "prerelease": true,
-                "html_url": "https://github.com/reneryi7/BreezeMusic-Android/releases/tag/v1.5.7",
+                "html_url": "https://github.com/reneryi7/KugouMusic-Android/releases/tag/v1.5.7",
                 "assets": [
                   {
-                    "name": "BreezeMusic-phone-v1.5.7.apk",
-                    "browser_download_url": "https://github.com/reneryi7/BreezeMusic-Android/releases/download/v1.5.7/BreezeMusic-phone-v1.5.7.apk"
+                    "name": "KugouMusic-phone-v1.5.7.apk",
+                    "browser_download_url": "https://github.com/reneryi7/KugouMusic-Android/releases/download/v1.5.7/KugouMusic-phone-v1.5.7.apk"
                   }
                 ]
               },
               {
                 "tag_name": "v1.5.6",
-                "name": "BreezeMusic v1.5.6",
+                "name": "KugouMusic v1.5.6",
                 "draft": false,
                 "prerelease": false,
-                "html_url": "https://github.com/reneryi7/BreezeMusic-Android/releases/tag/v1.5.6",
+                "html_url": "https://github.com/reneryi7/KugouMusic-Android/releases/tag/v1.5.6",
                 "assets": [
                   {
-                    "name": "BreezeMusic-phone-v1.5.6.apk",
-                    "browser_download_url": "https://github.com/reneryi7/BreezeMusic-Android/releases/download/v1.5.6/BreezeMusic-phone-v1.5.6.apk"
+                    "name": "KugouMusic-phone-v1.5.6.apk",
+                    "browser_download_url": "https://github.com/reneryi7/KugouMusic-Android/releases/download/v1.5.6/KugouMusic-phone-v1.5.6.apk"
                   }
                 ]
               }

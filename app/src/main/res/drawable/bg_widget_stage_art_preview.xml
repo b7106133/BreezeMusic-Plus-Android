@@ -24,7 +24,7 @@
     <path
         android:fillColor="#131926"
         android:pathData="M64,38m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
-    <!-- 22% 大圆角丝绸微风专辑封套预览 -->
+    <!-- 22% 大圆角丝绸酷狗专辑封套预览 -->
     <path
         android:fillColor="#3A56A8"
         android:pathData="M20,6 L54,6 Q68,6 68,20 L68,56 Q68,70 54,70 L20,70 Q6,70 6,56 L6,20 Q6,6 20,6 Z" />

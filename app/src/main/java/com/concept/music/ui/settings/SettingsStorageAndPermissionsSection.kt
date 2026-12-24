@@ -598,7 +598,7 @@ internal fun PermissionsSectionContent(
                         }
 
                         Text(
-                            text = "微风音乐仅在需要时申请对应权限，所有请求均直接连接官方服务，不经过任何第三方中转。点击下方卡片可展开说明，您可随时自由开关各项功能。",
+                            text = "酷狗音乐仅在需要时申请对应权限，所有请求均直接连接官方服务，不经过任何第三方中转。点击下方卡片可展开说明，您可随时自由开关各项功能。",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 13.sp,

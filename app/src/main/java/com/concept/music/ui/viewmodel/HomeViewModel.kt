@@ -51,7 +51,7 @@ data class PersonalFmDislikeUndoToken(
 )
 
 class HomeViewModel : ViewModel() {
-    // 每日推荐（保持酷狗官方下发的完整 30 首原貌，与桌面端 BreezeMusic For Windows 完全一致；历史日推快照同样原貌留存）
+    // 每日推荐（保持酷狗官方下发的完整 30 首原貌，与桌面端 KugouMusic For Windows 完全一致；历史日推快照同样原貌留存）
     private val _songs = MutableStateFlow<List<Song>>(emptyList())
     val dailyRecommendSongs: StateFlow<List<Song>> = _songs.asStateFlow()
 
@@ -621,7 +621,7 @@ class HomeViewModel : ViewModel() {
                 val dailyJob = launch {
                     val daily = runCatching { VipManager.music.dailyRecommend() }.getOrDefault(emptyList())
                     if (accountState.value.currentId == currentUserId && daily.isNotEmpty()) {
-                        // 原始日推完整展示（与桌面端 BreezeMusic For Windows 保持 30 首完全一致），并存档供历史日推回溯
+                        // 原始日推完整展示（与桌面端 KugouMusic For Windows 保持 30 首完全一致），并存档供历史日推回溯
                         VipManager.discoverCache.saveDailyRecommend(currentUserId, daily)
                         val todayCompact = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")).let { d ->
                             String.format(java.util.Locale.US, "%04d%02d%02d", d.year, d.monthValue, d.dayOfMonth)

@@ -141,7 +141,7 @@ class LibraryViewModel(
     val localCloudDefaultTab = VipManager.localMusic.defaultTab
     val localOnlineLyricFallback = VipManager.localMusic.onlineLyricFallbackEnabled
 
-    // 微风本机听歌排行（近一周 0 / 近一月 2 / 总排行 1，纯微风使用记录 + 歌手榜与累计时长）
+    // 酷狗本机听歌排行（近一周 0 / 近一月 2 / 总排行 1，纯酷狗使用记录 + 歌手榜与累计时长）
     internal val _listenRankWeek = MutableStateFlow<List<ListenRankItem>>(emptyList())
     val listenRankWeek = _listenRankWeek.asStateFlow()
 

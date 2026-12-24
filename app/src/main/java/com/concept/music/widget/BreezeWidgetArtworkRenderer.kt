@@ -71,7 +71,7 @@ internal fun BreezeWidgetRenderer.renderArtworkStageImpl(
 /**
  * 生成直角 `RGB_565` (2 B/px) 高清 1:1 封面图：
  * - 专供 API 31+ `LIQUID_EDITORIAL` 硬件 `clipToOutline`（`system_app_widget_inner_radius`）同心圆角容器与 2×2 全出血海报；
- * - 相比 `ARGB_8888` 节省 **50%** Binder IPC 内存，且零缩放锯齿；无封面时绘制现代极简微风流体渐变，告别 2010s 粗描边双音符。
+ * - 相比 `ARGB_8888` 节省 **50%** Binder IPC 内存，且零缩放锯齿；无封面时绘制现代极简酷狗流体渐变，告别 2010s 粗描边双音符。
  */
 internal fun BreezeWidgetRenderer.renderRgb565SquareCover(
     sizePx: Int,
@@ -91,7 +91,7 @@ internal fun BreezeWidgetRenderer.renderRgb565SquareCover(
         val src = android.graphics.Rect(left, top, left + crop, top + crop)
         canvas.drawBitmap(primaryCover, src, dst, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG))
     } else {
-        // 极简现代微风渐变占位（低饱和三色流体 + 精致细线单音律圆环）
+        // 极简现代酷狗渐变占位（低饱和三色流体 + 精致细线单音律圆环）
         val bg = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
             shader = LinearGradient(
                 0f, 0f, s.toFloat(), s.toFloat(),
@@ -548,7 +548,7 @@ internal fun BreezeWidgetRenderer.drawCircularArtwork(
 }
 
 /**
- * 现代艺术级微风默认专辑封套（空态与无封面时呈现丝绸极光海浪渐变与精雕圆润双音符徽记）。
+ * 现代艺术级酷狗默认专辑封套（空态与无封面时呈现丝绸极光海浪渐变与精雕圆润双音符徽记）。
  */
 internal fun BreezeWidgetRenderer.drawPlaceholderArtwork(
     canvas: Canvas,
@@ -596,7 +596,7 @@ internal fun BreezeWidgetRenderer.drawPlaceholderArtwork(
     canvas.drawRect(rect, orb1)
     canvas.drawRect(rect, orb2)
 
-    // 柔和丝绸微风波浪剪影
+    // 柔和丝绸酷狗波浪剪影
     val wavePath = Path().apply {
         moveTo(rect.left, rect.bottom - rect.height() * 0.24f)
         cubicTo(

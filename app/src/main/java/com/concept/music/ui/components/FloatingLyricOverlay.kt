@@ -208,7 +208,7 @@ fun FloatingLyricOverlay(
         val currentLine = lines.getOrNull(safeIdx)
         val nextLine = lines.getOrNull(safeIdx + 1)
         val fallbackTitle = "${song?.title.orEmpty()} - ${song?.artist.orEmpty()}".trim(' ', '-')
-            .ifBlank { "微风音乐 · 酷狗概念版" }
+            .ifBlank { "酷狗音乐 · 酷狗概念版" }
 
         Box(
             modifier = Modifier.fillMaxSize(),

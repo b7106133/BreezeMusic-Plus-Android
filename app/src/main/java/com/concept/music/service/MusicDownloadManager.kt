@@ -64,8 +64,8 @@ object MusicDownloadManager {
     private const val KEY_SKIP_EXISTING = "download_skip_existing"
     private const val KEY_HISTORY_JSON = "download_tasks_history_json"
 
-    const val DEFAULT_AUDIO_DOWNLOAD_PATH = "/storage/emulated/0/Music/BreezeMusic"
-    const val DEFAULT_LYRIC_DOWNLOAD_PATH = "/storage/emulated/0/Music/BreezeMusic/Lyrics"
+    const val DEFAULT_AUDIO_DOWNLOAD_PATH = "/storage/emulated/0/Music/KugouMusic"
+    const val DEFAULT_LYRIC_DOWNLOAD_PATH = "/storage/emulated/0/Music/KugouMusic/Lyrics"
 
     private const val INVALID_PATH_SENTINEL = "__BREEZE_INVALID_EXPORT_PATH_SENTINEL__"
 
@@ -199,8 +199,8 @@ object MusicDownloadManager {
         val p = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs = p
 
-        val defaultAudioPath = resolveDefaultPublicMusicDir("BreezeMusic")
-        val defaultLyricPath = resolveDefaultPublicMusicDir("BreezeMusic/Lyrics")
+        val defaultAudioPath = resolveDefaultPublicMusicDir("KugouMusic")
+        val defaultLyricPath = resolveDefaultPublicMusicDir("KugouMusic/Lyrics")
         val appDataDir = runCatching { ctx.dataDir?.absolutePath }.getOrNull()
 
         val savedAudioDir = SecurityGuards.sanitizeSafeExportDirectoryPath(
@@ -450,8 +450,8 @@ object MusicDownloadManager {
     }
 
     fun resetDirectoriesToDefault() {
-        val defaultAudio = resolveDefaultPublicMusicDir("BreezeMusic")
-        val defaultLyric = resolveDefaultPublicMusicDir("BreezeMusic/Lyrics")
+        val defaultAudio = resolveDefaultPublicMusicDir("KugouMusic")
+        val defaultLyric = resolveDefaultPublicMusicDir("KugouMusic/Lyrics")
         _config.update {
             it.copy(
                 downloadDirectoryPath = defaultAudio,
@@ -529,7 +529,7 @@ object MusicDownloadManager {
             .trim()
             .trimEnd('.')
             .take(80)
-            .ifBlank { "BreezeMusic_Track_${System.currentTimeMillis()}" }
+            .ifBlank { "KugouMusic_Track_${System.currentTimeMillis()}" }
     }
 
     private val KUGOU_THUMB_SIZE_REGEX = Regex("""/(100|120|150|200|240|300|400|480)/""")

@@ -88,7 +88,7 @@ object SecurityGuards {
         candidateUrl: String?,
         normalizedTag: String,
         repoOwner: String = "reneryi7",
-        repoName: String = "BreezeMusic-Android"
+        repoName: String = "KugouMusic-Android"
     ): String = NetworkSecurityGuards.sanitizeUpdateDownloadUrl(
         candidateUrl = candidateUrl,
         normalizedTag = normalizedTag,

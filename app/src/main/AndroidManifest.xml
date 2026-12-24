@@ -99,7 +99,7 @@
             </intent-filter>
         </activity>
 
-        <!-- 微风音乐四尺寸桌面小组件（仅暴露系统 APPWIDGET_UPDATE，自定义控制动作通过显式组件 256-bit 令牌签名 PendingIntent 派发） -->
+        <!-- 酷狗音乐四尺寸桌面小组件（仅暴露系统 APPWIDGET_UPDATE，自定义控制动作通过显式组件 256-bit 令牌签名 PendingIntent 派发） -->
         <receiver
             android:name=".service.ConceptMusicWidgetProvider"
             android:exported="true"

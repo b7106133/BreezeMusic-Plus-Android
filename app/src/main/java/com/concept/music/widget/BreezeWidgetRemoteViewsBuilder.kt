@@ -208,7 +208,7 @@ internal object BreezeWidgetRemoteViewsBuilder {
         // 2. 封面 / 明信片舞台图（LIQUID_EDITORIAL 直角 RGB_565 交由系统同心圆角 clipToOutline；WATERCOLOR 倾角三叠卡）
         val isEnWidget = com.concept.music.util.AppLanguageManager.isEnglishUi(context)
         val displayTitle = snapshot.title.ifBlank {
-            if (isEnWidget) "BreezeMusic" else BreezeWidgetPlaybackSnapshot.DEFAULT_IDLE_TITLE
+            if (isEnWidget) "KugouMusic" else BreezeWidgetPlaybackSnapshot.DEFAULT_IDLE_TITLE
         }
         val displayArtist = snapshot.artist.ifBlank {
             if (isEnWidget) "Tap to play" else BreezeWidgetPlaybackSnapshot.DEFAULT_IDLE_SUBTITLE

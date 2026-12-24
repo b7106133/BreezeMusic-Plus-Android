@@ -187,7 +187,7 @@ class UserFeedbackFixesRegressionTest {
             LoginDeviceItem(
                 mid = "self_1",
                 deviceName = "Phone",
-                platform = "微风音乐 · 手机版",
+                platform = "酷狗音乐 · 手机版",
                 loginTime = "当前在线",
                 loginTimestampSec = 1764651000L,
                 isCurrentDevice = true
@@ -436,7 +436,7 @@ class UserFeedbackFixesRegressionTest {
         assertTrue(fromEmpty.first().isCurrentDevice)
         assertFalse(fromEmpty.first().canKickOut)
         assertEquals("Pixel 9 Pro", fromEmpty.first().deviceName)
-        assertEquals("微风音乐 · 手机版", fromEmpty.first().platform)
+        assertEquals("酷狗音乐 · 手机版", fromEmpty.first().platform)
         assertEquals("当前在线", fromEmpty.first().loginTime)
 
         // 2. 云端仅返回 Windows 电脑端（未包含本机）-> 前置补齐本机卡片并保留远程设备
@@ -457,7 +457,7 @@ class UserFeedbackFixesRegressionTest {
         )
         assertEquals(2, withPc.size)
         assertTrue(withPc[0].isCurrentDevice)
-        assertEquals("微风音乐 · 平板版", withPc[0].platform)
+        assertEquals("酷狗音乐 · 平板版", withPc[0].platform)
         assertEquals("pc_mid_01", withPc[1].mid)
 
         // 3. 云端已返回本机设备 -> 不重复追加

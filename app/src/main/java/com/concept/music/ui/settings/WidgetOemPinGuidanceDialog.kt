@@ -75,7 +75,7 @@ internal fun OemWidgetPinGuidanceDialog(
                     color = ConceptPrimary.copy(alpha = 0.12f)
                 ) {
                     Text(
-                        text = "目标卡片：微风音乐 · ${targetSize.gridSpec} ${targetSize.label}（${currentStyle.label}）",
+                        text = "目标卡片：酷狗音乐 · ${targetSize.gridSpec} ${targetSize.label}（${currentStyle.label}）",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = ConceptPrimary,

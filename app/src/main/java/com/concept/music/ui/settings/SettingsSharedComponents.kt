@@ -908,12 +908,28 @@ internal fun SettingsSectionCard(
         title.contains("反馈") || title.contains("Issue") || title.contains("规范") -> ConceptRoseAccent
         else -> ConceptPrimary
     }
+    val sectionIsDark = LocalIsDarkTheme.current
     Surface(
         shape = RoundedCornerShape(24.dp),
-        color = conceptFloatingCardColor(),
+        color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
         shadowElevation = 0.dp,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .colorOsFrostedGlass(
+                backdropState = null,
+                shape = RoundedCornerShape(24.dp),
+                isDark = sectionIsDark,
+                variant = FrostedGlassVariant.DOCKED_BOTTOM_BAR,
+                blurRadiusDp = 26.dp,
+                showRimBorder = true
+            )
+            .concept3DCard(
+                cornerRadius = 24.dp,
+                isDark = sectionIsDark,
+                accent = sectionAccent,
+                elevation = 0.9f
+            )
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

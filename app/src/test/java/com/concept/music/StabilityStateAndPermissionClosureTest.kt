@@ -318,10 +318,10 @@ class StabilityStateAndPermissionClosureTest {
         val formalReleaseJson = """
             {
               "tag_name": "v1.5.6",
-              "name": "BreezeMusic v1.5.6",
+              "name": "KugouMusic v1.5.6",
               "draft": false,
               "prerelease": false,
-              "html_url": "https://github.com/reneryi7/BreezeMusic-Android/releases/tag/v1.5.6",
+              "html_url": "https://github.com/reneryi7/KugouMusic-Android/releases/tag/v1.5.6",
               "assets": []
             }
         """.trimIndent()
@@ -347,7 +347,7 @@ class StabilityStateAndPermissionClosureTest {
             localVersionName = "1.5.6",
             apiHttpCode = 403,
             apiBodyJson = null,
-            redirectFinalUrl = "https://github.com/reneryi7/BreezeMusic-Android/releases"
+            redirectFinalUrl = "https://github.com/reneryi7/KugouMusic-Android/releases"
         )
         assertTrue("HTTP 403 且重定向不含 /releases/tag/ 必须返回 Error 而非 UpToDate", res403NoTagRedirect is UpdateCheckResult.Error)
 
@@ -364,7 +364,7 @@ class StabilityStateAndPermissionClosureTest {
             localVersionName = "1.5.6",
             apiHttpCode = 429,
             apiBodyJson = "",
-            redirectFinalUrl = "https://github.com/reneryi7/BreezeMusic-Android/releases"
+            redirectFinalUrl = "https://github.com/reneryi7/KugouMusic-Android/releases"
         )
         assertTrue("HTTP 429 且重定向不含 /releases/tag/ 必须返回 Error 而非 UpToDate", res429NoTagRedirect is UpdateCheckResult.Error)
     }
@@ -498,7 +498,7 @@ class StabilityStateAndPermissionClosureTest {
             "\uD83C\uDFB5\uD83C\uDFB6\uD83C\uDFB8",                                           // 3 emoji
             "\uD83C\uDFB5\uD83C\uDFB6\uD83C\uDFB8\uD83C\uDFB9\uD83C\uDFBA",                   // 5 emoji
             "\uD83D\uDE00\uD83D\uDE01\uD83D\uDE02\uD83D\uDE03\uD83D\uDE04\uD83D\uDE05\uD83D\uDE06\uD83D\uDE07", // 8 emoji
-            "微风音乐\uD83C\uDFB5旋律流光\uD83D\uDE80心动瞬间\uD83C\uDFA7不停歇\uD83C\uDFB6"
+            "酷狗音乐\uD83C\uDFB5旋律流光\uD83D\uDE80心动瞬间\uD83C\uDFA7不停歇\uD83C\uDFB6"
         )
         for (input in multiEmojiInputs) {
             val (part1, part2) = splitLongLyricLineIntoTwoRows(
@@ -514,7 +514,7 @@ class StabilityStateAndPermissionClosureTest {
 
         // 5. 带逐字时间戳（words）且含 emoji 代理对的长句切分
         val words = listOf(
-            LyricWord(1000L, 400L, "微风"),
+            LyricWord(1000L, 400L, "酷狗"),
             LyricWord(1400L, 400L, "\uD83C\uDFB5"),
             LyricWord(1800L, 400L, "吹过"),
             LyricWord(2200L, 400L, "盛夏"),

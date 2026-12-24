@@ -820,7 +820,7 @@ private fun LibraryViewModel.ensureCloudUploadQueueRunning(
     }
 }
 
-// ==================== 微风本机听歌排行（近一周 0 / 近一月 2 / 总排行 1 + 歌手榜与头像补全） ====================
+// ==================== 酷狗本机听歌排行（近一周 0 / 近一月 2 / 总排行 1 + 歌手榜与头像补全） ====================
 
 internal fun LibraryViewModel.refreshLocalListenRanksInternal(
     uid: String?,

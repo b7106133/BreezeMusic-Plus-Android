@@ -22,7 +22,7 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * 微风本地单次有效收听事件（预留 deviceId / syncSource / eventId 以备未来跨设备续播合并记录）
+ * 酷狗本地单次有效收听事件（预留 deviceId / syncSource / eventId 以备未来跨设备续播合并记录）
  */
 data class LocalListenEvent(
     val eventId: String = UUID.randomUUID().toString(),
@@ -64,7 +64,7 @@ data class LocalListenTrackRecord(
 }
 
 /**
- * 账号级微风本地听歌统计存储结构
+ * 账号级酷狗本地听歌统计存储结构
  */
 data class LocalListenStatsStore(
     val version: Int = LocalListenStatsRepository.CURRENT_SCHEMA_VERSION,
@@ -112,10 +112,10 @@ data class LocalListenRankSnapshot(
 )
 
 /**
- * 微风本机听歌排行与收听记录仓库：
- * - 完全基于微风客户端真实播放行为本地统计，不依赖酷狗云端听歌排行接口，未登录亦可直接查看；
+ * 酷狗本机听歌排行与收听记录仓库：
+ * - 完全基于酷狗客户端真实播放行为本地统计，不依赖酷狗云端听歌排行接口，未登录亦可直接查看；
  * - 永久保留累计曲目总次数/总时长（支撑「总排行」），同时维护近 35 天明细事件日志（精准支撑「近一周 / 近一月」）；
- * - 模型内预留 `deviceId`、`syncSource`、`eventId` 字段，便于日后打通跨设备续播后统一微风播放记录。
+ * - 模型内预留 `deviceId`、`syncSource`、`eventId` 字段，便于日后打通跨设备续播后统一酷狗播放记录。
  */
 open class LocalListenStatsRepository(
     private val context: Context?,

@@ -503,7 +503,7 @@ internal fun PosterLivePreviewCard(
                                 .padding(vertical = 6.dp)
                         )
 
-                        // 底部：朱砂红印章「微风」+ 宣纸题跋
+                        // 底部：朱砂红印章「酷狗」+ 宣纸题跋
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -520,7 +520,7 @@ internal fun PosterLivePreviewCard(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = "微风",
+                                        text = "酷狗",
                                         color = Color.White,
                                         fontSize = 8.5.sp,
                                         fontWeight = FontWeight.Black,

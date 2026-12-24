@@ -62,8 +62,8 @@ private fun formatListenDurationLabel(totalMs: Long): String {
 }
 
 /**
- * 微风本机「听歌排行」全新无边框音乐数据画报页：
- * - 数据完全源于微风本机真实播放记录（单曲有效收听满 50% 或 4 分钟自动记次，短曲播满 80% 或完播记次），未登录亦可直接浏览；
+ * 酷狗本机「听歌排行」全新无边框音乐数据画报页：
+ * - 数据完全源于酷狗本机真实播放记录（单曲有效收听满 50% 或 4 分钟自动记次，短曲播满 80% 或完播记次），未登录亦可直接浏览；
  * - 顶部沉浸式成就画报头 + 精致 Top 3 错落领奖台 + No.4 及以后通透开放式排行列表，深浅双主题与手机/平板全面适配。
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -165,7 +165,7 @@ fun ListenRankScreen(
                                 )
                             )
                             Text(
-                                text = "微风本机听歌记录",
+                                text = "酷狗本机听歌记录",
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     color = subText,
                                     fontSize = 11.sp
@@ -384,8 +384,8 @@ fun ListenRankScreen(
     if (showClearConfirm) {
         AlertDialog(
             onDismissRequest = { showClearConfirm = false },
-            title = { Text("清空微风本机听歌排行？", fontWeight = FontWeight.ExtraBold) },
-            text = { Text("将清除当前账号在微风本机累计的周榜、月榜与总榜收听频次统计，清除后不可恢复。") },
+            title = { Text("清空酷狗本机听歌排行？", fontWeight = FontWeight.ExtraBold) },
+            text = { Text("将清除当前账号在酷狗本机累计的周榜、月榜与总榜收听频次统计，清除后不可恢复。") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -454,7 +454,7 @@ private fun ListenRankHeroCard(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "${scope.periodDesc}微风收听统计",
+                        text = "${scope.periodDesc}酷狗收听统计",
                         color = goldAccent,
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.Bold

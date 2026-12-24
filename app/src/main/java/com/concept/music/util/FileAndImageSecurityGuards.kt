@@ -124,10 +124,10 @@ internal object FileAndImageSecurityGuards {
         }
         val wsTrimmed = cleanedChars.trim()
         val safeLeafName = when {
-            wsTrimmed.isEmpty() -> "BreezeMusic_${System.currentTimeMillis()}"
+            wsTrimmed.isEmpty() -> "KugouMusic_${System.currentTimeMillis()}"
             wsTrimmed.all { it == '.' || it.isWhitespace() } -> "_track_"
             else -> wsTrimmed.trimEnd { it == '.' || it.isWhitespace() }
-                .ifBlank { "BreezeMusic_${System.currentTimeMillis()}" }
+                .ifBlank { "KugouMusic_${System.currentTimeMillis()}" }
         }
         val candidate = File(parentDir, safeLeafName)
         val parentCanonical = runCatching { parentDir.canonicalFile }.getOrElse { parentDir.absoluteFile }

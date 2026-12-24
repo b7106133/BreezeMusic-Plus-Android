@@ -320,7 +320,7 @@ internal fun splitLongLyricLineIntoTwoRows(
 internal fun resolveDesktopLyricLayoutPlan(
     currentLine: LyricLine?,
     nextLine: LyricLine?,
-    fallbackTitle: String = "微风音乐",
+    fallbackTitle: String = "酷狗音乐",
     showTranslation: Boolean = true,
     maxVisualUnitsPerLine: Float = 16f,
     singleRowSlotHeightPx: Float = 36f,

@@ -647,7 +647,7 @@ class KugouProtocolTest {
             qqServer.enqueue(
                 okhttp3.mockwebserver.MockResponse()
                     .setResponseCode(200)
-                    .setBody("ptuiCB('0','0','$baseUrl/check_sig?ptsigx=abc','0','登录成功！','微风测试')")
+                    .setBody("ptuiCB('0','0','$baseUrl/check_sig?ptsigx=abc','0','登录成功！','酷狗测试')")
             )
             // 7. check_sig 第一跳：下发会话 Cookie 并 302 跳转到 login_jump
             qqServer.enqueue(
@@ -691,7 +691,7 @@ class KugouProtocolTest {
                     assertFalse(body?.text("pk").isNullOrBlank())
                     return ApiResponse(
                         com.google.gson.JsonParser.parseString(
-                            """{"status":1,"error_code":0,"data":{"userid":"99887766","token":"kugou_qq_token_ok","t1":"kugou_t1_qq","vip_token":"kugou_vip_tok","nickname":"QQ微风用户","pic":"https://imge.kugou.com/avatar.jpg"}}"""
+                            """{"status":1,"error_code":0,"data":{"userid":"99887766","token":"kugou_qq_token_ok","t1":"kugou_t1_qq","vip_token":"kugou_vip_tok","nickname":"QQ酷狗用户","pic":"https://imge.kugou.com/avatar.jpg"}}"""
                         ).asJsonObject
                     )
                 }
@@ -742,7 +742,7 @@ class KugouProtocolTest {
             assertEquals("kugou_t1_qq", loginSuccess.session.t1)
             assertEquals("kugou_vip_tok", loginSuccess.session.vipToken)
             assertEquals(LoginChannel.QQ, loginSuccess.session.resolvedLoginChannel())
-            assertEquals("QQ微风用户", loginSuccess.profile.nickname)
+            assertEquals("QQ酷狗用户", loginSuccess.profile.nickname)
         }
     }
 
@@ -1126,7 +1126,7 @@ class KugouProtocolTest {
                         if (myInfoAttempt <= 2) {
                             ApiResponse(
                                 com.google.gson.JsonParser.parseString(
-                                    """{"status":1,"data":{"userid":"123","nickname":"微风乐迷","pic":""}}"""
+                                    """{"status":1,"data":{"userid":"123","nickname":"酷狗乐迷","pic":""}}"""
                                 ).asJsonObject
                             )
                         } else {
@@ -1150,12 +1150,12 @@ class KugouProtocolTest {
         // 2. 本地已有账号资料快照时，后续静默刷新遭遇 503 抖动不向 UI 暴露报错文案
         val ctx = accounts.context()!!
         accounts.refreshProfile(ctx)
-        assertEquals("微风乐迷", accounts.state.value.profile?.nickname)
+        assertEquals("酷狗乐迷", accounts.state.value.profile?.nickname)
         assertNull(accounts.state.value.message)
 
         myInfoAttempt = 10 // 后续调用全部模拟 503
         accounts.refreshProfile(ctx)
-        assertEquals("微风乐迷", accounts.state.value.profile?.nickname)
+        assertEquals("酷狗乐迷", accounts.state.value.profile?.nickname)
         assertNull("已有本地资料快照时后台刷新抖动应静默降级", accounts.state.value.message)
     }
 }

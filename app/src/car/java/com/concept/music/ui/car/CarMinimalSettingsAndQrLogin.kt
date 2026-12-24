@@ -652,7 +652,7 @@ internal fun CarMinimalSettingsOverlay(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "微风音乐车机 · v${BuildConfig.VERSION_NAME}",
+                                    text = "酷狗音乐车机 · v${BuildConfig.VERSION_NAME}",
                                     fontSize = 13.5.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = Color.White.copy(alpha = 0.78f)

@@ -35,11 +35,11 @@
         android:strokeWidth="2.6"
         android:strokeLineCap="round"
         android:pathData="M32.4,19.6 A9.8,9.8 0 0,1 32.4,28.4" />
-    <!-- 中心实心微风音符符头 -->
+    <!-- 中心实心酷狗音符符头 -->
     <path
         android:fillColor="#2B8CFF"
         android:pathData="M22.2,29.8m-3.6,0a3.6,3.1 -18,1 1,7.2 0a3.6,3.1 -18,1 1,-7.2 0" />
-    <!-- 音符符干与轻扬微风符尾 -->
+    <!-- 音符符干与轻扬酷狗符尾 -->
     <path
         android:fillColor="@android:color/transparent"
         android:strokeColor="#2B8CFF"

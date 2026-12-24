@@ -367,7 +367,7 @@ class StabilityPhase1CriticalGuardsTest {
         try {
             val pngCover = buildMinimalPngHeaderBytes(512, 512)
             val meta = AudioTagMetadata(
-                title = "晴天·微风母带",
+                title = "晴天·酷狗母带",
                 artist = "周杰伦",
                 album = "叶惠美",
                 publishDate = "2003-07-31",
@@ -393,7 +393,7 @@ class StabilityPhase1CriticalGuardsTest {
             )
             assertTrue("合法 FLAC 内嵌写入应成功", AudioMetadataEmbedder.embedMetadata(flacFile, meta))
             val flacTags = AudioMetadataEmbedder.readEmbeddedTagsForVerification(flacFile)
-            assertEquals("晴天·微风母带", flacTags["TITLE"])
+            assertEquals("晴天·酷狗母带", flacTags["TITLE"])
             assertEquals("周杰伦", flacTags["ARTIST"])
             assertEquals("叶惠美", flacTags["ALBUM"])
             assertEquals("true", flacTags["HAS_PICTURE"])
@@ -420,7 +420,7 @@ class StabilityPhase1CriticalGuardsTest {
             mp3File.writeBytes(mp3AudioFrames)
             assertTrue("合法 MP3 内嵌写入应成功", AudioMetadataEmbedder.embedMetadata(mp3File, meta))
             val mp3Tags = AudioMetadataEmbedder.readEmbeddedTagsForVerification(mp3File)
-            assertEquals("晴天·微风母带", mp3Tags["TIT2"])
+            assertEquals("晴天·酷狗母带", mp3Tags["TIT2"])
             assertEquals("周杰伦", mp3Tags["TPE1"])
             assertEquals("叶惠美", mp3Tags["TALB"])
             assertEquals("true", mp3Tags["HAS_APIC"])
@@ -482,7 +482,7 @@ class StabilityPhase1CriticalGuardsTest {
             corruptCommentFlac.writeBytes(corruptFlacBytes)
             assertNotNull(AudioMetadataEmbedder.readEmbeddedTagsForVerification(corruptCommentFlac))
             assertTrue(AudioMetadataEmbedder.embedMetadata(corruptCommentFlac, meta))
-            assertEquals("晴天·微风母带", AudioMetadataEmbedder.readEmbeddedTagsForVerification(corruptCommentFlac)["TITLE"])
+            assertEquals("晴天·酷狗母带", AudioMetadataEmbedder.readEmbeddedTagsForVerification(corruptCommentFlac)["TITLE"])
         } finally {
             tempDir.deleteRecursively()
         }
@@ -1412,7 +1412,7 @@ class StabilityPhase1CriticalGuardsTest {
             "Proxy-Authorization" to "Basic xyz",
             "X-Api-Key" to "api_secret",
             "X-Auth-Token" to "auth_secret",
-            "User-Agent" to "BreezeMusic-Test",
+            "User-Agent" to "KugouMusic-Test",
             "Range" to "bytes=0-1023"
         )
         val sameOrigin = NetworkSecurityGuards.stripSensitiveHeadersOnRedirect(
@@ -1432,7 +1432,7 @@ class StabilityPhase1CriticalGuardsTest {
         assertNull(crossHost["Proxy-Authorization"])
         assertNull(crossHost["X-Api-Key"])
         assertNull(crossHost["X-Auth-Token"])
-        assertEquals("BreezeMusic-Test", crossHost["User-Agent"])
+        assertEquals("KugouMusic-Test", crossHost["User-Agent"])
         assertEquals("bytes=0-1023", crossHost["Range"])
 
         val httpsDowngrade = NetworkSecurityGuards.stripSensitiveHeadersOnRedirect(
@@ -1442,7 +1442,7 @@ class StabilityPhase1CriticalGuardsTest {
         )
         assertNull("HTTPS 降级 HTTP 必须剥离 Authorization", httpsDowngrade["Authorization"])
         assertNull("HTTPS 降级 HTTP 必须剥离 Cookie", httpsDowngrade["Cookie"])
-        assertEquals("BreezeMusic-Test", httpsDowngrade["User-Agent"])
+        assertEquals("KugouMusic-Test", httpsDowngrade["User-Agent"])
 
         // 3. MockWebServer 端到端验证 executeSafeExternalMediaGet 跨源 302 重定向自动剥离敏感头
         MockWebServer().use { originServer ->

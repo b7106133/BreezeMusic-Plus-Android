@@ -819,13 +819,13 @@ private fun ListenRankEmptyPlaceholder(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "${scope.label}暂无微风听歌记录",
+                text = "${scope.label}暂无酷狗听歌记录",
                 color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.ExtraBold
             )
             Text(
-                text = "在微风音乐有效收听单曲满 50% 或 4 分钟（短曲播完），即可自动统计到本机周榜、月榜与总排行",
+                text = "在酷狗音乐有效收听单曲满 50% 或 4 分钟（短曲播完），即可自动统计到本机周榜、月榜与总排行",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 12.5.sp,
                 textAlign = TextAlign.Center,

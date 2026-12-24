@@ -462,7 +462,7 @@ fun LibraryScreen(
                             subtitle = if (isEn) {
                                 if (localListenTotalCount > 0) "$localListenTotalCount plays" else ""
                             } else {
-                                if (localListenTotalCount > 0) "累计播放 $localListenTotalCount 次" else "微风本机听歌统计"
+                                if (localListenTotalCount > 0) "累计播放 $localListenTotalCount 次" else "酷狗本机听歌统计"
                             },
                             glyph = LibraryShortcutGlyph.LISTEN_RANK,
                             iconTint = goldAccent,

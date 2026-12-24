@@ -110,7 +110,7 @@ class StartupAndSerializationOptimizationTest {
             coverUrl = "https://imge.kugou.com/test.jpg",
             trackCount = 42,
             description = "测试简介",
-            creatorName = "微风",
+            creatorName = "酷狗",
             isCreatedByMe = true,
             listId = 55L,
             globalCollectionId = "collection_3_55"
@@ -188,7 +188,7 @@ class StartupAndSerializationOptimizationTest {
         assertEquals(sampleLyric, fastGson.fromJson(bareGson.toJson(sampleLyric), LyricData::class.java))
 
         val accounts = listOf(
-            SavedAccount(userId = "2019726419", nickname = "微风用户", avatarUrl = "https://imge.kugou.com/a.jpg", autoClaim = true, completedDay = "2026-12-08", needsLogin = false)
+            SavedAccount(userId = "2019726419", nickname = "酷狗用户", avatarUrl = "https://imge.kugou.com/a.jpg", autoClaim = true, completedDay = "2026-12-08", needsLogin = false)
         )
         val accountsJson = bareGson.toJson(accounts)
         assertEquals(accounts, FastModelTypeAdapters.parseSavedAccountsJson(accountsJson))
@@ -278,7 +278,7 @@ class StartupAndSerializationOptimizationTest {
         val decryptCalls = AtomicInteger(0)
         val fakeStore = object : SessionStore {
             private var active: String? = "2019726419"
-            private var savedAccounts = listOf(SavedAccount("2019726419", "微风用户"))
+            private var savedAccounts = listOf(SavedAccount("2019726419", "酷狗用户"))
             private var cached: KugouSession? = null
             private val diskSession = KugouSession("2019726419", "real_token_123")
             private val dev = DeviceIdentity("guid1", "mid1", "PH12345678", dfid = "dfid_ok")

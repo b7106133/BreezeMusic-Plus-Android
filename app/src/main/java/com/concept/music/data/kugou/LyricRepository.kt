@@ -365,7 +365,7 @@ class LyricRepository(
         if (song.title.isNotBlank()) sb.append("[ti:").append(song.title).append("]\n")
         if (song.artist.isNotBlank()) sb.append("[ar:").append(song.artist).append("]\n")
         if (song.album.isNotBlank()) sb.append("[al:").append(song.album).append("]\n")
-        sb.append("[by:BreezeMusic]\n")
+        sb.append("[by:KugouMusic]\n")
 
         for (line in lyricData.lines) {
             val totalMs = line.startTimeMs.coerceAtLeast(0L)

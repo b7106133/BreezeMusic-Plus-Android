@@ -176,11 +176,11 @@ object CarAvrcpLyricFormatter {
         lyricData: LyricData,
         adjustedPositionMs: Long,
         isPlaying: Boolean,
-        fallbackTitle: String = "微风音乐",
+        fallbackTitle: String = "酷狗音乐",
         fallbackArtist: String = "未知歌手"
     ): CarAvrcpMetadataSnapshot {
         val origTitle = song?.title?.trim()?.takeIf { it.isNotBlank() }
-            ?: fallbackTitle.trim().ifBlank { "微风音乐" }
+            ?: fallbackTitle.trim().ifBlank { "酷狗音乐" }
         val origArtist = song?.artist?.trim()?.takeIf { it.isNotBlank() }
             ?: fallbackArtist.trim().ifBlank { "未知歌手" }
 
@@ -436,7 +436,7 @@ object CarAvrcpLyricFormatter {
         interludeStyle: CarInterludeStyle = CarInterludeStyle.BREATHING_NOTES,
         showLyricInNotification: Boolean = false
     ): CarAvrcpMetadataSnapshot {
-        val origTitle = song?.title?.trim()?.ifBlank { "微风音乐" } ?: "微风音乐"
+        val origTitle = song?.title?.trim()?.ifBlank { "酷狗音乐" } ?: "酷狗音乐"
         val origArtist = song?.artist?.trim()?.ifBlank { "未知歌手" } ?: "未知歌手"
 
         if (!enableCarLyric || song == null || lyricData.lines.isEmpty()) {
@@ -614,7 +614,7 @@ object CarMediaLibraryHelper {
      * - 返回空串时代表“随便放点音乐”，上层将自动切入猜你喜欢私人 FM 或恢复上次播放队列。
      */
     private val VOICE_SEARCH_PREFIX_REGEX = Regex(
-        "^(?:请|帮我|给我)*\\s*(?:打开微风音乐(?:车机)?|用微风音乐(?:车机)?)?\\s*(?:播放|放一首|放首|放点|来一首|来首|我想听|听一下|听一首|搜一下|搜索)\\s*"
+        "^(?:请|帮我|给我)*\\s*(?:打开酷狗音乐(?:车机)?|用酷狗音乐(?:车机)?)?\\s*(?:播放|放一首|放首|放点|来一首|来首|我想听|听一下|听一首|搜一下|搜索)\\s*"
     )
     private val VOICE_SEARCH_SUFFIX_REGEX = Regex("(?:的歌|这首歌|的音乐)$")
     private val GENERIC_MUSIC_QUERIES = setOf("音乐", "歌曲", "歌", "好听的歌", "随便听听", "music", "songs", "play music")
@@ -816,7 +816,7 @@ object CarMediaLibraryHelper {
             .setMediaId(ROOT_ID)
             .setMediaMetadata(
                 MediaMetadata.Builder()
-                    .setTitle("微风音乐 · 车载曲库")
+                    .setTitle("酷狗音乐 · 车载曲库")
                     .setIsBrowsable(true)
                     .setIsPlayable(false)
                     .setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_MIXED)

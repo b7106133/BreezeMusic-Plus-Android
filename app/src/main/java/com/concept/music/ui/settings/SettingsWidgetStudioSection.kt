@@ -60,7 +60,7 @@ import kotlin.math.roundToInt
  * 设置页独立「桌面小组件」工坊：
  * - 实时复用 BreezeWidgetRenderer 离屏引擎呈现与手机/平板桌面 1:1 像素同源预览；
  * - 支持切换黑胶封套 / 流光封面 / 水彩叠层三风格、四尺寸形态、明暗壁纸模拟与透明度调节；
- * - 任意配置改动实时同步到桌面全部微风小组件，并支持一键固定到桌面。
+ * - 任意配置改动实时同步到桌面全部酷狗小组件，并支持一键固定到桌面。
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -92,7 +92,7 @@ internal fun SettingsWidgetStudioSection(
                 playMode = st.playMode,
                 durationMs = st.durationMs,
                 prevLyric = lines.getOrNull(lIdx - 1)?.text?.trim().orEmpty(),
-                currentLyric = lines.getOrNull(lIdx)?.text?.trim().orEmpty().ifBlank { "耳畔微风起 · 帧享真无损" },
+                currentLyric = lines.getOrNull(lIdx)?.text?.trim().orEmpty().ifBlank { "耳畔酷狗起 · 帧享真无损" },
                 nextLyric = lines.getOrNull(lIdx + 1)?.text?.trim().orEmpty()
             )
         }.distinctUntilChanged()
@@ -109,7 +109,7 @@ internal fun SettingsWidgetStudioSection(
             playMode = st.playMode,
             durationMs = st.durationMs,
             prevLyric = lines.getOrNull(lIdx - 1)?.text?.trim().orEmpty(),
-            currentLyric = lines.getOrNull(lIdx)?.text?.trim().orEmpty().ifBlank { "耳畔微风起 · 帧享真无损" },
+            currentLyric = lines.getOrNull(lIdx)?.text?.trim().orEmpty().ifBlank { "耳畔酷狗起 · 帧享真无损" },
             nextLyric = lines.getOrNull(lIdx + 1)?.text?.trim().orEmpty()
         )
     })
@@ -193,7 +193,7 @@ internal fun SettingsWidgetStudioSection(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    // 构造实时预览快照：优先展示当前播放曲目与真实歌词，空闲态展示优雅的微风演示样例
+    // 构造实时预览快照：优先展示当前播放曲目与真实歌词，空闲态展示优雅的酷狗演示样例
     val previewSnapshot = remember(playerSlice) {
         val current = playerSlice.currentSong
         if (current != null) {
@@ -221,7 +221,7 @@ internal fun SettingsWidgetStudioSection(
                 isFavorite = true,
                 playMode = PlayMode.REPEAT_ALL,
                 prevLyric = "海面微光轻轻拍打夜色海岸",
-                currentLyric = "在微风里听见无损原声的层次",
+                currentLyric = "在酷狗里听见无损原声的层次",
                 nextLyric = "每一帧流光都与旋律同频呼吸",
                 positionMs = 94_000L,
                 durationMs = 246_000L
@@ -388,7 +388,7 @@ internal fun SettingsWidgetStudioSection(
         ) {
             Text(
                 text = if (activeWidgetCount > 0) {
-                    "桌面已放置 $activeWidgetCount 个微风小组件 · 修改实时生效"
+                    "桌面已放置 $activeWidgetCount 个酷狗小组件 · 修改实时生效"
                 } else {
                     "实时定制样式并一键固定至桌面"
                 },
@@ -761,7 +761,7 @@ internal fun SettingsWidgetStudioSection(
             onOpenPermissionSettings = { activeRom ->
                 val opened = BreezeWidgetPinAdapter.openOemWidgetPermissionSettings(context, activeRom)
                 if (!opened) {
-                    Toast.makeText(context, "请手动前往系统设置 → 应用管理 → 微风音乐 → 权限管理检查桌面快捷方式", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, "请手动前往系统设置 → 应用管理 → 酷狗音乐 → 权限管理检查桌面快捷方式", Toast.LENGTH_LONG).show()
                 }
             },
             onRetryPin = {

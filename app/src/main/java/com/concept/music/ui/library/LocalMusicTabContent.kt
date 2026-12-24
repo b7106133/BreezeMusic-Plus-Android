@@ -1047,7 +1047,7 @@ internal fun LocalMusicTabContent(
             onDismissRequest = { showBatchRemoveTracksDialog = false },
             title = { Text("移出本地曲库列表？", fontWeight = FontWeight.ExtraBold) },
             text = {
-                Text("将选中的 ${idsToRemove.size} 首歌曲从微风本地曲库列表中移除。此操作不会删除您手机中的原始音频文件。")
+                Text("将选中的 ${idsToRemove.size} 首歌曲从酷狗本地曲库列表中移除。此操作不会删除您手机中的原始音频文件。")
             },
             confirmButton = {
                 TextButton(
@@ -1073,7 +1073,7 @@ internal fun LocalMusicTabContent(
             onDismissRequest = { pendingRemoveFolder = null },
             title = { Text("移除本地音乐目录？", fontWeight = FontWeight.ExtraBold) },
             text = {
-                Text("将「${folder.displayName}」及其下的 ${folder.trackCount} 首歌曲从微风本地曲库中移除。此操作不会删除您手机中的原始音频文件。")
+                Text("将「${folder.displayName}」及其下的 ${folder.trackCount} 首歌曲从酷狗本地曲库中移除。此操作不会删除您手机中的原始音频文件。")
             },
             confirmButton = {
                 TextButton(

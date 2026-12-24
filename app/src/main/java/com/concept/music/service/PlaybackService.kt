@@ -2359,7 +2359,7 @@ class PlaybackService : MediaLibraryService() {
         }
         val fallbackTitle = baseMeta.title?.toString()?.takeIf { it.isNotBlank() }
             ?: baseMeta.displayTitle?.toString()?.takeIf { it.isNotBlank() }
-            ?: "微风音乐"
+            ?: "酷狗音乐"
         val fallbackArtist = baseMeta.artist?.toString()?.takeIf { it.isNotBlank() }
             ?: baseMeta.subtitle?.toString()?.takeIf { it.isNotBlank() }
             ?: "未知歌手"

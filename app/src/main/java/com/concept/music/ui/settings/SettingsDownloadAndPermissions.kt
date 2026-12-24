@@ -666,8 +666,8 @@ internal fun DownloadSettingsSectionContent(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         listOf(
-                            "/storage/emulated/0/Music/BreezeMusic",
-                            "/storage/emulated/0/Download/BreezeMusic",
+                            "/storage/emulated/0/Music/KugouMusic",
+                            "/storage/emulated/0/Download/KugouMusic",
                             "/storage/emulated/0/Music"
                         ).forEach { preset ->
                             ConceptBorderlessChoicePill(
@@ -730,8 +730,8 @@ internal fun DownloadSettingsSectionContent(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         listOf(
-                            "/storage/emulated/0/Music/BreezeMusic/Lyrics",
-                            "/storage/emulated/0/Download/BreezeMusic/Lyrics",
+                            "/storage/emulated/0/Music/KugouMusic/Lyrics",
+                            "/storage/emulated/0/Download/KugouMusic/Lyrics",
                             config.downloadDirectoryPath
                         ).distinct().forEach { preset ->
                             ConceptBorderlessChoicePill(

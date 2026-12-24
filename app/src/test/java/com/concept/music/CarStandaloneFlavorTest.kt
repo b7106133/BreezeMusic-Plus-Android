@@ -211,12 +211,12 @@ class CarStandaloneFlavorTest {
         val json = """
             {
               "tag_name": "v9.9.9",
-              "name": "BreezeMusic v9.9.9",
-              "html_url": "https://github.com/reneryi7/BreezeMusic-Android/releases/tag/v9.9.9",
+              "name": "KugouMusic v9.9.9",
+              "html_url": "https://github.com/reneryi7/KugouMusic-Android/releases/tag/v9.9.9",
               "assets": [
-                {"name": "BreezeMusic-phone-v9.9.9.apk", "browser_download_url": "https://github.com/reneryi7/BreezeMusic-Android/releases/download/v9.9.9/BreezeMusic-phone-v9.9.9.apk"},
-                {"name": "BreezeMusic-tablet-v9.9.9.apk", "browser_download_url": "https://github.com/reneryi7/BreezeMusic-Android/releases/download/v9.9.9/BreezeMusic-tablet-v9.9.9.apk"},
-                {"name": "BreezeMusic-car-v9.9.9.apk", "browser_download_url": "https://github.com/reneryi7/BreezeMusic-Android/releases/download/v9.9.9/BreezeMusic-car-v9.9.9.apk"}
+                {"name": "KugouMusic-phone-v9.9.9.apk", "browser_download_url": "https://github.com/reneryi7/KugouMusic-Android/releases/download/v9.9.9/KugouMusic-phone-v9.9.9.apk"},
+                {"name": "KugouMusic-tablet-v9.9.9.apk", "browser_download_url": "https://github.com/reneryi7/KugouMusic-Android/releases/download/v9.9.9/KugouMusic-tablet-v9.9.9.apk"},
+                {"name": "KugouMusic-car-v9.9.9.apk", "browser_download_url": "https://github.com/reneryi7/KugouMusic-Android/releases/download/v9.9.9/KugouMusic-car-v9.9.9.apk"}
               ]
             }
         """.trimIndent()
@@ -227,7 +227,7 @@ class CarStandaloneFlavorTest {
         )
         assertTrue(res is UpdateCheckResult.HasUpdate)
         val upd = res as UpdateCheckResult.HasUpdate
-        assertTrue("car 变体应精准匹配 car APK 资产", upd.downloadUrl.contains("BreezeMusic-car-v9.9.9.apk"))
+        assertTrue("car 变体应精准匹配 car APK 资产", upd.downloadUrl.contains("KugouMusic-car-v9.9.9.apk"))
     }
 
     @Test

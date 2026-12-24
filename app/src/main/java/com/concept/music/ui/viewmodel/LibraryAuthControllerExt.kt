@@ -353,7 +353,7 @@ internal fun mergeWithCurrentLocalDeviceFallback(
             "tablet" -> "当前平板设备"
             else -> "当前 Android 设备"
         },
-        platform = "微风音乐 · $flavorLabel",
+        platform = "酷狗音乐 · $flavorLabel",
         deviceType = deviceType,
         appId = KugouSigner.APP_ID.toString(),
         clientVer = KugouSigner.CLIENT_VERSION.toString(),

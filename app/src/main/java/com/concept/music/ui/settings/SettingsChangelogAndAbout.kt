@@ -30,7 +30,7 @@ import com.concept.music.BuildConfig
 import com.concept.music.ui.theme.*
 
 /**
- * 关于微风音乐二级页面：
+ * 关于酷狗音乐二级页面：
  * 1. 大气居中的品牌版本 Hero 卡片 + 简洁无冗余的仓库入口、更新日志二级入口与检查更新按钮
  * 2. 凝练简洁的项目介绍（几句话概括核心定位与特性标签）
  * 3. 精简正式的免责与版权声明（保留第一点研究用途声明 + 知识产权归属与正版倡导 + 精简免责条款）
@@ -47,7 +47,7 @@ internal fun AboutAppSectionContent(
 ) {
     val isEn = com.concept.music.util.LocalIsEnglishUi.current
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        // 1. 大气居中的品牌版本与核心入口卡片（同步使用全新设计的微风音乐应用图标与动态真实版本号）
+        // 1. 大气居中的品牌版本与核心入口卡片（同步使用全新设计的酷狗音乐应用图标与动态真实版本号）
         Surface(
             shape = RoundedCornerShape(26.dp),
             color = conceptFloatingCardColor(),
@@ -85,7 +85,7 @@ internal fun AboutAppSectionContent(
                         Spacer(modifier = Modifier.height(2.dp))
 
                         Text(
-                            text = if (isEn) "BreezeMusic" else "BreezeMusic · 微风音乐",
+                            text = if (isEn) "KugouMusic" else "KugouMusic · 酷狗音乐",
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 20.sp
@@ -543,7 +543,7 @@ internal fun AboutAppSectionContent(
             icon = Icons.Rounded.AutoAwesome
         ) {
             Text(
-                text = "BreezeMusic（微风音乐）是一款面向个人听歌体验打造的第三方「酷狗概念版」原生安卓客户端。项目参考开源方案 MakcRe/KuGouMusicApi 直接连接官方音乐接口，无需任何中间服务器；支持每日 VIP 畅听、Hi-Res 无损音质、蝰蛇音效调音、逐字同步与桌面悬浮歌词、流畅动效、桌面小组件、车载互联与耳机线控，致力于带来纯净、轻盈的听歌体验。",
+                text = "KugouMusic（酷狗音乐）是一款面向个人听歌体验打造的第三方「酷狗概念版」原生安卓客户端。项目参考开源方案 MakcRe/KuGouMusicApi 直接连接官方音乐接口，无需任何中间服务器；支持每日 VIP 畅听、Hi-Res 无损音质、蝰蛇音效调音、逐字同步与桌面悬浮歌词、流畅动效、桌面小组件、车载互联与耳机线控，致力于带来纯净、轻盈的听歌体验。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 12.5.sp,
@@ -597,7 +597,7 @@ internal fun AboutAppSectionContent(
                 ) {
                     DisclaimerClauseBlock(
                         title = "一、项目性质与技术研究用途声明",
-                        content = "本软件（BreezeMusic / 微风音乐）系完全开源、非营利性质的个人计算机软件工程与移动开发技术学习项目，旨在探索 Kotlin 协程并发、Jetpack Compose 声明式 UI、AndroidX Media3 实时音频数字信号处理（DSP）及网络协议架构设计。本项目仅供个人学习、技术交流与编程研究使用，严禁任何组织或个人将本项目及其编译产物用于商业牟利、付费售卖、捆绑分发或任何违反中华人民共和国及相关国家/地区法律法规的用途。"
+                        content = "本软件（KugouMusic / 酷狗音乐）系完全开源、非营利性质的个人计算机软件工程与移动开发技术学习项目，旨在探索 Kotlin 协程并发、Jetpack Compose 声明式 UI、AndroidX Media3 实时音频数字信号处理（DSP）及网络协议架构设计。本项目仅供个人学习、技术交流与编程研究使用，严禁任何组织或个人将本项目及其编译产物用于商业牟利、付费售卖、捆绑分发或任何违反中华人民共和国及相关国家/地区法律法规的用途。"
                     )
                     DisclaimerClauseBlock(
                         title = "二、知识产权归属与正版倡导",

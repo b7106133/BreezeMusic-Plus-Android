@@ -506,9 +506,17 @@ private fun ViperEffectPresetCard(
 
     Surface(
         shape = RoundedCornerShape(18.dp),
-        color = if (isSelected) catAccent.copy(alpha = if (isDark) 0.22f else 0.15f) else cardBg,
+        color = if (isSelected) catAccent.copy(alpha = if (isDark) 0.20f else 0.14f) else Color.Transparent,
         contentColor = primaryText,
         modifier = modifier
+            .colorOsFrostedGlass(
+                backdropState = null,
+                shape = RoundedCornerShape(18.dp),
+                isDark = isDark,
+                variant = FrostedGlassVariant.FLOATING_CAPSULE,
+                blurRadiusDp = 20.dp,
+                showRimBorder = true
+            )
             .concept3DCard(
                 cornerRadius = 18.dp,
                 isDark = isDark,
