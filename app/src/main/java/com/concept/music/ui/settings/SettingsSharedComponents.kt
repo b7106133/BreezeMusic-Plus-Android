@@ -930,6 +930,14 @@ internal fun SettingsSectionCard(
                 accent = sectionAccent,
                 elevation = 0.9f
             )
+            .conceptFlowingBorder(
+                cornerRadius = 24.dp,
+                isDark = sectionIsDark,
+                accent = sectionAccent,
+                accent2 = MaterialTheme.colorScheme.secondary,
+                strokeWidth = 1.4.dp,
+                durationMs = 9000
+            )
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

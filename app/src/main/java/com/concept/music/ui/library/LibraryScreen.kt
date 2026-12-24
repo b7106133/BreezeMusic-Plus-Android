@@ -70,6 +70,11 @@ import com.concept.music.ui.components.PlaylistGridItem
 import com.concept.music.ui.components.PlaylistListItem
 import com.concept.music.ui.components.VipBannerCard
 import com.concept.music.ui.components.VipCenterBottomSheet
+import com.concept.music.ui.theme.colorOsFrostedGlass
+import com.concept.music.ui.theme.QuickSkinStrip
+import com.concept.music.ui.theme.ConceptCyanAccent
+import com.concept.music.ui.theme.conceptFlowingBorder
+import com.concept.music.ui.theme.concept3DCard
 import com.concept.music.ui.theme.ConceptCoralAccent
 import com.concept.music.ui.theme.ConceptMintAccent
 import com.concept.music.ui.theme.ConceptPrimary
@@ -361,6 +366,38 @@ fun LibraryScreen(
                 Spacer(modifier = Modifier.height(14.dp))
             }
 
+            // 1.5 主题皮肤速切条（40 款横滑即点即换，无需进设置）
+            item(key = "lib_skin_strip", contentType = "lib_skin_strip") {
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = Color.Transparent,
+                    shadowElevation = 0.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .concept3DCard(
+                            cornerRadius = 18.dp,
+                            isDark = isDark,
+                            accent = ConceptPrimary,
+                            elevation = 0.95f
+                        )
+                        .colorOsFrostedGlass(
+                            backdropState = null,
+                            shape = RoundedCornerShape(18.dp),
+                            isDark = isDark,
+                            variant = com.concept.music.ui.theme.FrostedGlassVariant.FLOATING_CAPSULE,
+                            blurRadiusDp = 20.dp,
+                            showRimBorder = true
+                        )
+                ) {
+                    QuickSkinStrip(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 10.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.height(14.dp))
+            }
+
             // 2. VIP 概念版领取入口
             item(key = "lib_vip_banner", contentType = "lib_vip_banner") {
                 VipBannerCard(
@@ -492,6 +529,20 @@ fun LibraryScreen(
                     shadowElevation = 0.dp,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .concept3DCard(
+                            cornerRadius = 20.dp,
+                            isDark = isDark,
+                            accent = ConceptVioletAccent,
+                            elevation = 1.1f
+                        )
+                        .conceptFlowingBorder(
+                            cornerRadius = 20.dp,
+                            isDark = isDark,
+                            accent = ConceptVioletAccent,
+                            accent2 = ConceptCyanAccent,
+                            strokeWidth = 1.6.dp,
+                            durationMs = 5200
+                        )
                         .softCardClickable(shape = RoundedCornerShape(20.dp)) { showFocusPodSheet = true }
                 ) {
                     Row(

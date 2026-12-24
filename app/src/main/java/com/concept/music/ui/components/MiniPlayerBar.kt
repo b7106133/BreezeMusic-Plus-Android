@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.concept.music.data.model.Song
 import com.concept.music.ui.theme.concept3DCard
+import com.concept.music.ui.theme.conceptFlowingBorder
 import com.concept.music.ui.theme.ConceptCyanAccent
 import com.concept.music.ui.theme.ConceptMotion
 import com.concept.music.ui.theme.FrostedGlassVariant
@@ -226,12 +227,21 @@ fun MiniPlayerBar(
                 .height(58.dp)
                 .then(
                     if (isLegacyGpu) Modifier
-                    else Modifier.concept3DCard(
-                        cornerRadius = 37.dp,
-                        isDark = isDark,
-                        accent = ConceptPrimary,
-                        elevation = if (isDark) 0.96f else 0.72f
-                    )
+                    else Modifier
+                        .concept3DCard(
+                            cornerRadius = 37.dp,
+                            isDark = isDark,
+                            accent = ConceptPrimary,
+                            elevation = if (isDark) 0.96f else 0.72f
+                        )
+                        .conceptFlowingBorder(
+                            cornerRadius = 37.dp,
+                            isDark = isDark,
+                            accent = ConceptPrimary,
+                            accent2 = ConceptCyanAccent,
+                            strokeWidth = 1.7.dp,
+                            durationMs = 5600
+                        )
                 )
         ) {
         Surface(

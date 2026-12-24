@@ -9,15 +9,33 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.drawscope.Stroke as DrawStroke
+import androidx.compose.ui.graphics.drawscope.rotate as drawRotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.concept.music.ui.components.conceptSoftPopupShadow
@@ -180,4 +198,118 @@ fun ConceptAuroraHalo(
                 )
             )
     )
+}
+
+
+/**
+ * v3.2 流动光边：沿卡片圆角外沿跑一圈扫光（sweep 渐变 + 旋转），叠加常驻顶光/底暗描边。
+ * 纯 draw 阶段，无离屏图层；@param durationMs 越小跑得越快。
+ */
+@Composable
+fun Modifier.conceptFlowingBorder(
+    cornerRadius: Dp = 20.dp,
+    isDark: Boolean = true,
+    accent: Color = Color(0xFF3898FF),
+    accent2: Color = accent,
+    strokeWidth: Dp = 1.6.dp,
+    durationMs: Int = 5200,
+    enabled: Boolean = true
+): Modifier {
+    if (!enabled) return this
+    val transition = rememberInfiniteTransition(label = "v3FlowBorder")
+    val angle by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = durationMs, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "v3FlowBorderAngle"
+    )
+    val sweepAlpha = if (isDark) 0.95f else 0.80f
+    return this.drawWithContent {
+        drawContent()
+        val r = cornerRadius.toPx()
+        val w = size.width
+        val h = size.height
+        if (w <= 2f || h <= 2f) return@drawWithContent
+        val stroke = strokeWidth.toPx()
+
+        // 常驻立体轮廓：顶亮底暗
+        drawRoundRect(
+            brush = Brush.verticalGradient(
+                listOf(
+                    Color.White.copy(alpha = if (isDark) 0.22f else 0.62f),
+                    Color.Transparent,
+                    Color.Black.copy(alpha = if (isDark) 0.26f else 0.09f)
+                )
+            ),
+            topLeft = Offset(stroke * 0.35f, stroke * 0.35f),
+            size = Size(w - stroke * 0.7f, h - stroke * 0.7f),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r),
+            style = Stroke(width = stroke * 0.55f)
+        )
+
+        // 流动扫光（绕中心旋转的 sweep 渐变，仅描边可见）
+        drawRotate(degrees = angle) {
+            drawRoundRect(
+                brush = Brush.sweepGradient(
+                    0.00f to Color.Transparent,
+                    0.16f to accent.copy(alpha = 0f),
+                    0.33f to accent.copy(alpha = sweepAlpha),
+                    0.44f to accent2.copy(alpha = sweepAlpha * 0.9f),
+                    0.58f to accent.copy(alpha = 0f),
+                    1.00f to Color.Transparent
+                ),
+                topLeft = Offset(stroke * 0.5f, stroke * 0.5f),
+                size = Size(w - stroke, h - stroke),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r),
+                style = Stroke(width = stroke)
+            )
+        }
+    }
+}
+
+/**
+ * 我的页顶部「主题皮肤」速切条：40 款皮肤横滑点选，即时生效，无需进设置。
+ */
+@Composable
+fun QuickSkinStrip(modifier: Modifier = Modifier) {
+    val current = LocalThemeSkin.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(9.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+    ) {
+        Text(
+            text = "主题",
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        ThemeSkin.entries.forEach { skin ->
+            val selected = skin == current
+            Box(
+                modifier = Modifier
+                    .size(if (selected) 30.dp else 24.dp)
+                    .clip(CircleShape)
+                    .background(Brush.linearGradient(listOf(skin.primaryColor, skin.secondaryColor)))
+                    .then(
+                        if (selected) Modifier.conceptFlowingBorder(
+                            cornerRadius = 15.dp,
+                            isDark = MaterialTheme.colorScheme.background.luminance() < 0.4f,
+                            accent = skin.primaryColor,
+                            accent2 = skin.secondaryColor,
+                            strokeWidth = 1.4.dp,
+                            durationMs = 3200
+                        ) else Modifier
+                    )
+                    .clickable { ThemeManager.setSkin(ctx, skin) }
+            )
+        }
+    }
 }

@@ -1,6 +1,7 @@
 package com.concept.music.ui.library
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,6 +26,8 @@ import com.concept.music.data.model.*
 import com.concept.music.ui.components.LibraryShortcutGlyph
 import com.concept.music.ui.components.RefinedShortcutBadge
 import com.concept.music.ui.components.rememberOptimizedAsyncImageModel
+import com.concept.music.ui.theme.concept3DCard
+import com.concept.music.ui.theme.conceptFlowingBorder
 import com.concept.music.ui.theme.ConceptMintAccent
 import com.concept.music.ui.theme.ConceptPrimary
 import com.concept.music.ui.theme.LocalIsDarkTheme
@@ -69,17 +72,32 @@ internal fun UnifiedProfileAndGradeCard(
     }
 
     Surface(
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(22.dp),
         color = cardColor,
         shadowElevation = if (isDark) 0.dp else 5.dp,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .concept3DCard(
+                cornerRadius = 22.dp,
+                isDark = isDark,
+                accent = ConceptPrimary,
+                elevation = 1.1f
+            )
+            .conceptFlowingBorder(
+                cornerRadius = 22.dp,
+                isDark = isDark,
+                accent = ConceptPrimary,
+                accent2 = mintAccent,
+                strokeWidth = 1.8.dp,
+                durationMs = 4600
+            )
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(cardBrush)
-                .padding(horizontal = 18.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(horizontal = 15.dp, vertical = 13.dp),
+            verticalArrangement = Arrangement.spacedBy(11.dp)
         ) {
             // 上层：头像 + 昵称与 VIP 标识 + 极简文字链入口（去除胶囊按钮堆叠）
             Row(
@@ -87,7 +105,7 @@ internal fun UnifiedProfileAndGradeCard(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(modifier = Modifier.size(62.dp)) {
+                Box(modifier = Modifier.size(54.dp)) {
                     if (profile?.avatarUrl.isNullOrEmpty()) {
                         Surface(
                             modifier = Modifier.fillMaxSize(),
@@ -301,19 +319,34 @@ internal fun MediaShortcutCard(
         color = Color.Transparent,
         shadowElevation = 0.dp,
         modifier = modifier
+            .heightIn(min = 92.dp)
+            .concept3DCard(
+                cornerRadius = 20.dp,
+                isDark = isDark,
+                accent = iconTint,
+                elevation = 1.05f
+            )
+            .conceptFlowingBorder(
+                cornerRadius = 20.dp,
+                isDark = isDark,
+                accent = iconTint,
+                accent2 = iconTint.copy(alpha = 0.55f),
+                strokeWidth = 1.5.dp,
+                durationMs = 6200
+            )
             .softCardClickable(shape = RoundedCornerShape(20.dp), onClick = onClick)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Brush.linearGradient(gradientColors))
-                .padding(horizontal = 13.dp, vertical = 12.dp),
+                .padding(horizontal = 14.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             RefinedShortcutBadge(
                 glyph = glyph,
                 accentColor = iconTint,
-                size = 40.dp
+                size = 44.dp
             )
             Spacer(modifier = Modifier.width(11.dp))
             Column(modifier = Modifier.weight(1f)) {

@@ -1,5 +1,7 @@
 package com.concept.music.ui.components
 
+import com.concept.music.ui.theme.conceptFlowingBorder
+import com.concept.music.ui.theme.concept3DCard
 import com.concept.music.ui.theme.softCardClickable
 
 import androidx.compose.foundation.Canvas
@@ -82,9 +84,24 @@ fun VipBannerCard(
         else -> if (isDark) Color(0xFFFFD54F) else Color(0xFFB87900)
     }
 
+    val vipIsDark = LocalIsDarkTheme.current
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .concept3DCard(
+                cornerRadius = 24.dp,
+                isDark = vipIsDark,
+                accent = Color(0xFFFFC857),
+                elevation = 1.2f
+            )
+            .conceptFlowingBorder(
+                cornerRadius = 24.dp,
+                isDark = vipIsDark,
+                accent = Color(0xFFFFD54F),
+                accent2 = Color(0xFFFF9F1C),
+                strokeWidth = 1.9.dp,
+                durationMs = 4200
+            )
             .softCardClickable(onClick = onClick),
         shape = RoundedCornerShape(24.dp),
         color = Color.Transparent,
