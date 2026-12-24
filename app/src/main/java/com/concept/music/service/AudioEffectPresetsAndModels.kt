@@ -560,6 +560,352 @@ enum class EffectPreset(
         acousticTags = listOf("磁带暖底", "高频滚降", "久听不累"),
         modeId = "3108"
     ),
+    // ===================== v2.0 批量扩充音效库（44 款） =====================
+    V2_HOLOGRAM_360(
+        label = "全息360声场",
+        desc = "四维球面结像与相位错位铺展，声音从前后左右包住双耳",
+        category = ViperEffectCategory.SPATIAL_3D,
+        usageBadge = "全息新引擎",
+        acousticTags = listOf("球面结像", "相位铺展", "四维包裹"),
+        modeId = "2001"
+    ),
+    V2_ORBIT_8D(
+        label = "8D轨道环绕",
+        desc = "声源沿 8 字轨迹持续游走，沉浸到头皮发麻的动态环绕",
+        category = ViperEffectCategory.SPATIAL_3D,
+        usageBadge = "全息新引擎",
+        acousticTags = listOf("8字轨迹", "颅周游走", "动态环绕"),
+        modeId = "2002"
+    ),
+    V2_BINAURAL_FOCUS(
+        label = "双耳专注",
+        desc = "双耳交叉馈送与低频锁定，构建降噪式专注声场",
+        category = ViperEffectCategory.SPATIAL_3D,
+        usageBadge = "专注场景",
+        acousticTags = listOf("交叉馈送", "低频锁定", "久听不累"),
+        modeId = "2003"
+    ),
+    V2_DOME_THEATER(
+        label = "穹顶剧院",
+        desc = "穹顶式顶置反射与垂直声场加高，像坐在球幕影院正中",
+        category = ViperEffectCategory.SPATIAL_3D,
+        usageBadge = "影院级",
+        acousticTags = listOf("穹顶反射", "垂直加高", "包围感"),
+        modeId = "2004"
+    ),
+    V2_CAVE_ECHO(
+        label = "洞穴回声",
+        desc = "石壁多次回弹与超长摇尾，空旷洞穴里的自然残响",
+        category = ViperEffectCategory.SPATIAL_3D,
+        usageBadge = "氛围特调",
+        acousticTags = listOf("长尾反射", "石壁回弹", "空旷"),
+        modeId = "2005"
+    ),
+    V2_CATHEDRAL_CHOIR(
+        label = "教堂圣咏",
+        desc = "高穹顶圣殿混响与合唱扩散，庄严神圣的空间裹挟感",
+        category = ViperEffectCategory.SPATIAL_3D,
+        usageBadge = "氛围特调",
+        acousticTags = listOf("圣殿混响", "合唱扩散", "神圣"),
+        modeId = "2006"
+    ),
+    V2_HELI_FLYOVER(
+        label = "直升机掠过",
+        desc = "低频轰鸣配合声像极速横掠，用来测试耳机声场极限",
+        category = ViperEffectCategory.SPATIAL_3D,
+        usageBadge = "体感测试",
+        acousticTags = listOf("极速掠过", "低频轰鸣", "方位剧变"),
+        modeId = "2007"
+    ),
+    V2_MOVING_SOURCE(
+        label = "移动声源",
+        desc = "声源忽远忽近绕头移动，听觉空间被反复拉扯",
+        category = ViperEffectCategory.SPATIAL_3D,
+        usageBadge = "体感测试",
+        acousticTags = listOf("轨迹环绕", "近远交替", "空间拉锯"),
+        modeId = "2008"
+    ),
+    V2_DEEP_SUB(
+        label = "地心超低频",
+        desc = "35Hz 极深下潜配瞬态硬冲击，胸口共振的物理级低频",
+        category = ViperEffectCategory.FLAGSHIP,
+        usageBadge = "低频党",
+        acousticTags = listOf("35Hz下潜", "瞬态硬冲", "胸腔共振"),
+        modeId = "2009"
+    ),
+    V2_SUB_CANNON(
+        label = "超级低音炮",
+        desc = "低音炮级重炮冲击与低频延展，鼓点像敲在胸口",
+        category = ViperEffectCategory.FLAGSHIP,
+        usageBadge = "低频党",
+        acousticTags = listOf("重炮冲击", "低频延展", "轰鸣"),
+        modeId = "2010"
+    ),
+    V2_CLUB_SUB(
+        label = "夜店重低音",
+        desc = "夜店四拍低频轰鸣与舞池地板感，低频不糊不轰头",
+        category = ViperEffectCategory.FLAGSHIP,
+        usageBadge = "低频党",
+        acousticTags = listOf("四拍冲击", "低频轰鸣", "舞池"),
+        modeId = "2011"
+    ),
+    V2_CHEST_RESONANCE(
+        label = "胸腔共振",
+        desc = "低频谐波填充带来的真实胸腔体感，不是单纯加量",
+        category = ViperEffectCategory.FLAGSHIP,
+        usageBadge = "低频党",
+        acousticTags = listOf("体感低频", "谐波填充", "厚重"),
+        modeId = "2012"
+    ),
+    V2_IMAX_GIANT(
+        label = "巨幕IMAX",
+        desc = "巨幕纵深与水平加宽，家里也有影厅最后三排的爆棚感",
+        category = ViperEffectCategory.FLAGSHIP,
+        usageBadge = "影院级",
+        acousticTags = listOf("巨幕纵深", "水平加宽", "爆棚"),
+        modeId = "2013"
+    ),
+    V2_ARENA_LIVE(
+        label = "体育场现场",
+        desc = "超大容积混响与远场反射，万人合唱的体育场包裹",
+        category = ViperEffectCategory.FLAGSHIP,
+        usageBadge = "现场感",
+        acousticTags = listOf("超大容积", "远场反射", "万人合唱"),
+        modeId = "2014"
+    ),
+    V2_NIGHT_WHISPER(
+        label = "夜语轻声",
+        desc = "响度自适应抬升与齿音压制，深夜小音量也字字清晰",
+        category = ViperEffectCategory.FLAGSHIP,
+        usageBadge = "深夜模式",
+        acousticTags = listOf("响度抬升", "齿音压制", "小音量清晰"),
+        modeId = "2015"
+    ),
+    V2_SAFE_HEARING(
+        label = "护耳均衡",
+        desc = "限幅削峰与能量均衡，长时间大音量也不易疲劳刺痛",
+        category = ViperEffectCategory.FLAGSHIP,
+        usageBadge = "健康听音",
+        acousticTags = listOf("限幅削峰", "能量均衡", "久听护耳"),
+        modeId = "2016"
+    ),
+    V2_VOCAL_DOUBLE(
+        label = "双耳人声",
+        desc = "人声居中前推并做微延迟双耳复制，耳机里像贴脸在唱",
+        category = ViperEffectCategory.GENRE_VOCAL,
+        usageBadge = "人声控",
+        acousticTags = listOf("人声前推", "双耳复制", "贴耳"),
+        modeId = "2017"
+    ),
+    V2_ANCHOR_RADIO(
+        label = "主播电台",
+        desc = "近讲收音质感与低频收敛，主持人声音立体又耐听",
+        category = ViperEffectCategory.GENRE_VOCAL,
+        usageBadge = "人声控",
+        acousticTags = listOf("近讲效应", "低频收敛", "齿音柔化"),
+        modeId = "2018"
+    ),
+    V2_FEMALE_SOFT(
+        label = "女声柔化",
+        desc = "女声高频柔化与齿音抑制，尖利感全消只留空气感",
+        category = ViperEffectCategory.GENRE_VOCAL,
+        usageBadge = "人声控",
+        acousticTags = listOf("高频柔化", "齿音抑制", "空气感"),
+        modeId = "2019"
+    ),
+    V2_MALE_THICK(
+        label = "男声厚度",
+        desc = "男声中低频加厚与胸腔支撑，沉稳不闷、不糊",
+        category = ViperEffectCategory.GENRE_VOCAL,
+        usageBadge = "人声控",
+        acousticTags = listOf("中低频加厚", "胸腔感", "沉稳"),
+        modeId = "2020"
+    ),
+    V2_CHOIR_SPREAD(
+        label = "合唱扩散",
+        desc = "多点声源宽声像铺开，独唱听出几十人合唱的规模",
+        category = ViperEffectCategory.GENRE_VOCAL,
+        usageBadge = "人声控",
+        acousticTags = listOf("多点声源", "宽声像", "堂响"),
+        modeId = "2021"
+    ),
+    V2_RAP_ARTICULATION(
+        label = "说唱咬字",
+        desc = "咬字瞬态加强并做低频分离，快嘴每个字都卡在拍上",
+        category = ViperEffectCategory.GENRE_VOCAL,
+        usageBadge = "曲风特调",
+        acousticTags = listOf("咬字加强", "低频分离", "律动"),
+        modeId = "2022"
+    ),
+    V2_SYMPHONY_HALL(
+        label = "交响大厅",
+        desc = "长混响尾与宽阔堂响，音乐厅第十排黄金座位的听感",
+        category = ViperEffectCategory.GENRE_VOCAL,
+        usageBadge = "古典专属",
+        acousticTags = listOf("长混响尾", "堂响", "黄金位"),
+        modeId = "2023"
+    ),
+    V2_JAZZ_CLUB(
+        label = "爵士小厅",
+        desc = "木质小厅近场反射与铜管光泽，深夜酒馆的慵懒",
+        category = ViperEffectCategory.GENRE_VOCAL,
+        usageBadge = "曲风特调",
+        acousticTags = listOf("木质反射", "近场", "铜管光泽"),
+        modeId = "2024"
+    ),
+    V2_METAL_CORE(
+        label = "金属核爆",
+        desc = "双踩冲击与失真锐化，高频切割感强但不过刺",
+        category = ViperEffectCategory.GENRE_VOCAL,
+        usageBadge = "曲风特调",
+        acousticTags = listOf("双踩冲击", "失真锐化", "高频切割"),
+        modeId = "2025"
+    ),
+    V2_POSTROCK_SPACE(
+        label = "后摇空间",
+        desc = "巨大空间与超长摇尾，渐强段落在脑内缓慢铺满",
+        category = ViperEffectCategory.GENRE_VOCAL,
+        usageBadge = "曲风特调",
+        acousticTags = listOf("巨大空间", "长摇尾", "渐强"),
+        modeId = "2026"
+    ),
+    V2_CITY_POP(
+        label = "城市流行",
+        desc = "干净中频与甜美人声，贴合当下城市流行编曲",
+        category = ViperEffectCategory.GENRE_VOCAL,
+        usageBadge = "曲风特调",
+        acousticTags = listOf("干净中频", "甜美人声", "现代"),
+        modeId = "2027"
+    ),
+    V2_FOLK_HUT(
+        label = "民谣小馆",
+        desc = "木箱共鸣与指弹细节放大，小馆里的近场原声",
+        category = ViperEffectCategory.GENRE_VOCAL,
+        usageBadge = "曲风特调",
+        acousticTags = listOf("木箱共鸣", "指弹细节", "近场"),
+        modeId = "2028"
+    ),
+    V2_GUZHENG_CHIME(
+        label = "古筝编钟",
+        desc = "泛音延展与金石质感，古筝编钟的余韵更长更亮",
+        category = ViperEffectCategory.GENRE_VOCAL,
+        usageBadge = "国风专属",
+        acousticTags = listOf("泛音延展", "金石质感", "清亮"),
+        modeId = "2029"
+    ),
+    V2_SYNTH_NEON(
+        label = "霓虹赛博",
+        desc = "合成器锐化与霓虹高频光晕，夜行城市的电子脉冲",
+        category = ViperEffectCategory.GENRE_VOCAL,
+        usageBadge = "电音特调",
+        acousticTags = listOf("合成器锐化", "霓虹光晕", "脉冲"),
+        modeId = "2030"
+    ),
+    V2_CAR_SILENT(
+        label = "静谧车厢",
+        desc = "路噪掩蔽补偿与中频前推，车厢里小声也清楚不刺耳",
+        category = ViperEffectCategory.DEVICE_CAR,
+        usageBadge = "车载定制",
+        acousticTags = listOf("路噪掩蔽", "中频前推", "不刺耳"),
+        modeId = "2031"
+    ),
+    V2_OPEN_BACK(
+        label = "开放式耳机",
+        desc = "针对开放式耳机漏音的补偿，低频补足且声场外扩",
+        category = ViperEffectCategory.DEVICE_CAR,
+        usageBadge = "耳机特调",
+        acousticTags = listOf("漏音补偿", "低频补足", "声场外扩"),
+        modeId = "2032"
+    ),
+    V2_LAPTOP_SPK(
+        label = "笔记本外放",
+        desc = "小尺寸单元补偿与中频前推，笔电外放也能听清人声",
+        category = ViperEffectCategory.DEVICE_CAR,
+        usageBadge = "外放特调",
+        acousticTags = listOf("小单元补偿", "中频前推", "响度"),
+        modeId = "2033"
+    ),
+    V2_PHONE_SPK(
+        label = "手机外放",
+        desc = "手机喇叭极限响度与低频收敛，外放不破音不刺耳",
+        category = ViperEffectCategory.DEVICE_CAR,
+        usageBadge = "外放特调",
+        acousticTags = listOf("极限响度", "低频收敛", "齿音压制"),
+        modeId = "2034"
+    ),
+    V2_BONE_CONDUCTION(
+        label = "骨传导",
+        desc = "骨传导低频天生缺失的补偿，中频锁定更清楚",
+        category = ViperEffectCategory.DEVICE_CAR,
+        usageBadge = "耳机特调",
+        acousticTags = listOf("低频补偿", "中频锁定", "震动感"),
+        modeId = "2035"
+    ),
+    V2_IN_EAR_MONITOR_PRO(
+        label = "舞台耳返",
+        desc = "舞台耳返级分离度与精准定位，长时间演出不疲劳",
+        category = ViperEffectCategory.DEVICE_CAR,
+        usageBadge = "专业监听",
+        acousticTags = listOf("极高分离", "定位精准", "抗疲劳"),
+        modeId = "2036"
+    ),
+    V2_SLEEP_WHITE(
+        label = "睡眠白噪",
+        desc = "极柔高频与低频收敛，睡前小声听不炸耳、不惊梦",
+        category = ViperEffectCategory.FLAGSHIP,
+        usageBadge = "睡眠场景",
+        acousticTags = listOf("极柔高频", "低频收敛", "渐弱"),
+        modeId = "2037"
+    ),
+    V2_SPORT_DRIVE(
+        label = "运动激励",
+        desc = "节奏强化与瞬态提亮，跑步时每一下都推着你往前",
+        category = ViperEffectCategory.FLAGSHIP,
+        usageBadge = "运动场景",
+        acousticTags = listOf("节奏强化", "瞬态提亮", "肾上腺素"),
+        modeId = "2038"
+    ),
+    V2_MOVIE_DIALOG(
+        label = "电影对白",
+        desc = "对白频段锁定与爆点抑制，爆炸场面下人话照样清楚",
+        category = ViperEffectCategory.FLAGSHIP,
+        usageBadge = "影院级",
+        acousticTags = listOf("对白锁定", "爆点抑制", "清晰"),
+        modeId = "2039"
+    ),
+    V2_GAME_FOOTSTEP(
+        label = "游戏脚步",
+        desc = "脚步频段突出与方位精准，枪声同时做柔化不刺耳",
+        category = ViperEffectCategory.FLAGSHIP,
+        usageBadge = "电竞特调",
+        acousticTags = listOf("脚步突出", "方位精准", "枪声柔化"),
+        modeId = "2040"
+    ),
+    V2_RETRO_RADIO(
+        label = "昭和收音机",
+        desc = "AM 带宽限制与中频凸起，老收音机里的昭和味道",
+        category = ViperEffectCategory.RETRO_ANALOG,
+        usageBadge = "复古介质",
+        acousticTags = listOf("AM带宽", "中频凸起", "底噪暖化"),
+        modeId = "2041"
+    ),
+    V2_8TRACK_TAPE(
+        label = "八轨磁带",
+        desc = "八轨带速抖动与高频滚降，磁带饱和的颗粒质感",
+        category = ViperEffectCategory.RETRO_ANALOG,
+        usageBadge = "复古介质",
+        acousticTags = listOf("带速抖动", "高频滚降", "饱和"),
+        modeId = "2042"
+    ),
+    V2_VINYL_WARM(
+        label = "黑胶暖化",
+        desc = "黑胶暖底噪与低频弹性，模拟味的温润包裹",
+        category = ViperEffectCategory.RETRO_ANALOG,
+        usageBadge = "复古介质",
+        acousticTags = listOf("暖底噪", "低频弹性", "模拟味"),
+        modeId = "2043"
+    ),
+
     CUSTOM(
         label = "自定义调节",
         desc = "自由精调详细声学参数与多频段均衡推杆",
@@ -691,6 +1037,49 @@ data class CarCabinDspOverlay(
         EffectPreset.VIPER_ASMR -> listOf(40, 60, 80, -20, -110)
         EffectPreset.VIPER_LOUDNESS -> listOf(70, 30, 20, 40, 60)
         EffectPreset.VIPER_LOFI_CHILL -> listOf(90, 60, 20, -60, -160)
+        EffectPreset.V2_HOLOGRAM_360 -> listOf(36, 10, 7, 11, 16)
+        EffectPreset.V2_ORBIT_8D -> listOf(25, 6, 0, 5, 8)
+        EffectPreset.V2_BINAURAL_FOCUS -> listOf(-3, -6, -2, -25, -36)
+        EffectPreset.V2_DOME_THEATER -> listOf(39, 14, 4, 5, 8)
+        EffectPreset.V2_CAVE_ECHO -> listOf(21, 4, -4, -16, -24)
+        EffectPreset.V2_CATHEDRAL_CHOIR -> listOf(7, 0, 2, 0, 0)
+        EffectPreset.V2_HELI_FLYOVER -> listOf(90, 32, -12, -8, -12)
+        EffectPreset.V2_MOVING_SOURCE -> listOf(28, 8, 2, 2, 4)
+        EffectPreset.V2_DEEP_SUB -> listOf(126, 58, -16, -14, -20)
+        EffectPreset.V2_SUB_CANNON -> listOf(136, 70, -12, -16, -24)
+        EffectPreset.V2_CLUB_SUB -> listOf(122, 62, -2, 8, 12)
+        EffectPreset.V2_CHEST_RESONANCE -> listOf(111, 46, -9, -8, -12)
+        EffectPreset.V2_IMAX_GIANT -> listOf(57, 22, 9, 2, 4)
+        EffectPreset.V2_ARENA_LIVE -> listOf(50, 20, 4, 2, 4)
+        EffectPreset.V2_NIGHT_WHISPER -> listOf(-14, -12, 19, -14, -20)
+        EffectPreset.V2_SAFE_HEARING -> listOf(-7, -8, -2, -50, -72)
+        EffectPreset.V2_VOCAL_DOUBLE -> listOf(-18, -4, 50, -5, -8)
+        EffectPreset.V2_ANCHOR_RADIO -> listOf(-25, -10, 52, -16, -24)
+        EffectPreset.V2_FEMALE_SOFT -> listOf(-21, -8, 43, 11, 16)
+        EffectPreset.V2_MALE_THICK -> listOf(39, 10, 26, -19, -28)
+        EffectPreset.V2_CHOIR_SPREAD -> listOf(7, 0, 14, 5, 8)
+        EffectPreset.V2_RAP_ARTICULATION -> listOf(57, 26, 45, 0, 0)
+        EffectPreset.V2_SYMPHONY_HALL -> listOf(7, 0, 2, 11, 16)
+        EffectPreset.V2_JAZZ_CLUB -> listOf(18, 6, 2, -5, -8)
+        EffectPreset.V2_METAL_CORE -> listOf(90, 56, 14, 36, 52)
+        EffectPreset.V2_POSTROCK_SPACE -> listOf(18, 4, -2, 2, 4)
+        EffectPreset.V2_CITY_POP -> listOf(18, 8, 26, 2, 4)
+        EffectPreset.V2_FOLK_HUT -> listOf(10, 4, 16, 0, 0)
+        EffectPreset.V2_GUZHENG_CHIME -> listOf(0, 2, 33, 30, 44)
+        EffectPreset.V2_SYNTH_NEON -> listOf(86, 32, 14, 56, 80)
+        EffectPreset.V2_CAR_SILENT -> listOf(21, 6, 33, -8, -12)
+        EffectPreset.V2_OPEN_BACK -> listOf(57, 18, 2, 5, 8)
+        EffectPreset.V2_LAPTOP_SPK -> listOf(39, 10, 36, -16, -24)
+        EffectPreset.V2_PHONE_SPK -> listOf(18, 4, 43, -14, -20)
+        EffectPreset.V2_BONE_CONDUCTION -> listOf(75, 22, 45, -25, -36)
+        EffectPreset.V2_IN_EAR_MONITOR_PRO -> listOf(0, 2, 24, -2, -4)
+        EffectPreset.V2_SLEEP_WHITE -> listOf(-21, -14, -19, -64, -92)
+        EffectPreset.V2_SPORT_DRIVE -> listOf(75, 50, 9, 16, 24)
+        EffectPreset.V2_MOVIE_DIALOG -> listOf(28, 10, 50, -8, -12)
+        EffectPreset.V2_GAME_FOOTSTEP -> listOf(-7, 6, 36, 22, 32)
+        EffectPreset.V2_RETRO_RADIO -> listOf(-36, -8, 14, -42, -60)
+        EffectPreset.V2_8TRACK_TAPE -> listOf(21, 4, -24, -36, -52)
+        EffectPreset.V2_VINYL_WARM -> listOf(25, 6, -21, -30, -44)
         EffectPreset.CUSTOM -> listOf(0, 0, 0, 0, 0)
     }
 
@@ -742,6 +1131,49 @@ data class CarCabinDspOverlay(
         EffectPreset.VIPER_ASMR -> listOf(180, 240, 300, 260, 200, 120, -160, -420, -620, -760)
         EffectPreset.VIPER_LOUDNESS -> listOf(320, 260, 160, 80, 60, 120, 240, 320, 360, 340)
         EffectPreset.VIPER_LOFI_CHILL -> listOf(360, 300, 200, 120, 60, -100, -320, -520, -680, -820)
+        EffectPreset.V2_HOLOGRAM_360 -> listOf(55, 45, 30, 0, 2, 3, 3, 24, 33, 36)
+        EffectPreset.V2_ORBIT_8D -> listOf(22, 18, 12, -8, -12, -17, -15, 8, 11, 12)
+        EffectPreset.V2_BINAURAL_FOCUS -> listOf(-66, -54, -36, -32, -17, -24, -21, -80, -110, -120)
+        EffectPreset.V2_DOME_THEATER -> listOf(66, 54, 36, 8, -2, -3, -3, 8, 11, 12)
+        EffectPreset.V2_CAVE_ECHO -> listOf(11, 9, 6, -12, -22, -31, -27, -56, -77, -84)
+        EffectPreset.V2_CATHEDRAL_CHOIR -> listOf(-33, -27, -18, -20, -7, -10, -9, -8, -11, -12)
+        EffectPreset.V2_HELI_FLYOVER -> listOf(220, 180, 120, 44, -37, -52, -45, -32, -44, -48)
+        EffectPreset.V2_MOVING_SOURCE -> listOf(33, 27, 18, -4, -7, -10, -9, 0, 0, 0)
+        EffectPreset.V2_DEEP_SUB -> listOf(330, 270, 180, 96, -47, -66, -57, -48, -66, -72)
+        EffectPreset.V2_SUB_CANNON -> listOf(363, 297, 198, 120, -37, -52, -45, -56, -77, -84)
+        EffectPreset.V2_CLUB_SUB -> listOf(319, 261, 174, 104, -17, -24, -21, 16, 22, 24)
+        EffectPreset.V2_CHEST_RESONANCE -> listOf(286, 234, 156, 72, -32, -45, -39, -32, -44, -48)
+        EffectPreset.V2_IMAX_GIANT -> listOf(121, 99, 66, 24, 7, 10, 9, 0, 0, 0)
+        EffectPreset.V2_ARENA_LIVE -> listOf(99, 81, 54, 20, -2, -3, -3, 0, 0, 0)
+        EffectPreset.V2_NIGHT_WHISPER -> listOf(-99, -81, -54, -44, 27, 38, 33, -48, -66, -72)
+        EffectPreset.V2_SAFE_HEARING -> listOf(-77, -63, -42, -36, -17, -24, -21, -152, -209, -228)
+        EffectPreset.V2_VOCAL_DOUBLE -> listOf(-110, -90, -60, -28, 92, 129, 111, -24, -33, -36)
+        EffectPreset.V2_ANCHOR_RADIO -> listOf(-132, -108, -72, -40, 97, 136, 117, -56, -77, -84)
+        EffectPreset.V2_FEMALE_SOFT -> listOf(-121, -99, -66, -36, 77, 108, 93, 24, 33, 36)
+        EffectPreset.V2_MALE_THICK -> listOf(66, 54, 36, 0, 42, 59, 51, -64, -88, -96)
+        EffectPreset.V2_CHOIR_SPREAD -> listOf(-33, -27, -18, -20, 17, 24, 21, 8, 11, 12)
+        EffectPreset.V2_RAP_ARTICULATION -> listOf(121, 99, 66, 32, 82, 115, 99, -8, -11, -12)
+        EffectPreset.V2_SYMPHONY_HALL -> listOf(-33, -27, -18, -20, -7, -10, -9, 24, 33, 36)
+        EffectPreset.V2_JAZZ_CLUB -> listOf(0, 0, 0, -8, -7, -10, -9, -24, -33, -36)
+        EffectPreset.V2_METAL_CORE -> listOf(220, 180, 120, 92, 17, 24, 21, 96, 132, 144)
+        EffectPreset.V2_POSTROCK_SPACE -> listOf(0, 0, 0, -12, -17, -24, -21, 0, 0, 0)
+        EffectPreset.V2_CITY_POP -> listOf(0, 0, 0, -4, 42, 59, 51, 0, 0, 0)
+        EffectPreset.V2_FOLK_HUT -> listOf(-22, -18, -12, -12, 22, 31, 27, -8, -11, -12)
+        EffectPreset.V2_GUZHENG_CHIME -> listOf(-55, -45, -30, -16, 57, 80, 69, 80, 110, 120)
+        EffectPreset.V2_SYNTH_NEON -> listOf(209, 171, 114, 44, 17, 24, 21, 152, 209, 228)
+        EffectPreset.V2_CAR_SILENT -> listOf(11, 9, 6, -8, 57, 80, 69, -32, -44, -48)
+        EffectPreset.V2_OPEN_BACK -> listOf(121, 99, 66, 16, -7, -10, -9, 8, 11, 12)
+        EffectPreset.V2_LAPTOP_SPK -> listOf(66, 54, 36, 0, 62, 87, 75, -56, -77, -84)
+        EffectPreset.V2_PHONE_SPK -> listOf(0, 0, 0, -12, 77, 108, 93, -48, -66, -72)
+        EffectPreset.V2_BONE_CONDUCTION -> listOf(176, 144, 96, 24, 82, 115, 99, -80, -110, -120)
+        EffectPreset.V2_IN_EAR_MONITOR_PRO -> listOf(-55, -45, -30, -16, 37, 52, 45, -16, -22, -24)
+        EffectPreset.V2_SLEEP_WHITE -> listOf(-121, -99, -66, -48, -52, -73, -63, -192, -264, -288)
+        EffectPreset.V2_SPORT_DRIVE -> listOf(176, 144, 96, 80, 7, 10, 9, 40, 55, 60)
+        EffectPreset.V2_MOVIE_DIALOG -> listOf(33, 27, 18, 0, 92, 129, 111, -32, -44, -48)
+        EffectPreset.V2_GAME_FOOTSTEP -> listOf(-77, -63, -42, -8, 62, 87, 75, 56, 77, 84)
+        EffectPreset.V2_RETRO_RADIO -> listOf(-165, -135, -90, -36, 17, 24, 21, -128, -176, -192)
+        EffectPreset.V2_8TRACK_TAPE -> listOf(11, 9, 6, -12, -62, -87, -75, -112, -154, -168)
+        EffectPreset.V2_VINYL_WARM -> listOf(22, 18, 12, -8, -57, -80, -69, -96, -132, -144)
         EffectPreset.CUSTOM -> expandFiveToTenBands(defaultBandsForPreset(EffectPreset.CUSTOM))
     }
 
@@ -858,6 +1290,49 @@ internal fun AudioEffectManager.profileForPresetImpl(preset: EffectPreset, curre
             EffectPreset.VIPER_ASMR -> PresetDetailedProfile(120, 60, 80, 200, 240, 420, 240, 620, 40, 420, 80, 0, 120, ReverbMode.NONE, 0, 15, 520, bands, tenBands)
             EffectPreset.VIPER_LOUDNESS -> PresetDetailedProfile(400, 360, 55, 300, 260, 200, 420, 280, 360, 240, 420, 0, 600, ReverbMode.NONE, 0, 15, 360, bands, tenBands)
             EffectPreset.VIPER_LOFI_CHILL -> PresetDetailedProfile(300, 200, 65, 240, 260, 260, 220, 380, 20, 620, 160, 0, 200, ReverbMode.SMALL_ROOM, 180, 20, 560, bands, tenBands)
+            EffectPreset.V2_HOLOGRAM_360 -> PresetDetailedProfile(400, 300, 60, 860, 760, 140, 460, 240, 380, 200, 280, 0, 300, ReverbMode.LARGE_HALL, 300, 30, 280, bands, tenBands)
+            EffectPreset.V2_ORBIT_8D -> PresetDetailedProfile(340, 260, 60, 820, 620, 100, 400, 240, 340, 160, 240, 120, 280, ReverbMode.MEDIUM_HALL, 260, 22, 320, bands, tenBands)
+            EffectPreset.V2_BINAURAL_FOCUS -> PresetDetailedProfile(180, 140, 55, 300, 420, 640, 380, 460, 120, 300, 160, 0, 220, ReverbMode.NONE, 0, 15, 460, bands, tenBands)
+            EffectPreset.V2_DOME_THEATER -> PresetDetailedProfile(420, 340, 55, 780, 700, 240, 440, 220, 340, 240, 300, 0, 320, ReverbMode.LARGE_HALL, 360, 32, 260, bands, tenBands)
+            EffectPreset.V2_CAVE_ECHO -> PresetDetailedProfile(320, 240, 65, 560, 620, 180, 360, 300, 180, 300, 220, 0, 240, ReverbMode.LARGE_HALL, 420, 40, 200, bands, tenBands)
+            EffectPreset.V2_CATHEDRAL_CHOIR -> PresetDetailedProfile(240, 200, 55, 640, 720, 260, 420, 280, 300, 320, 240, 0, 220, ReverbMode.LARGE_HALL, 440, 44, 220, bands, tenBands)
+            EffectPreset.V2_HELI_FLYOVER -> PresetDetailedProfile(700, 520, 40, 840, 560, 80, 300, 260, 240, 300, 560, 96, 320, ReverbMode.NONE, 0, 15, 380, bands, tenBands)
+            EffectPreset.V2_MOVING_SOURCE -> PresetDetailedProfile(360, 280, 60, 800, 680, 120, 420, 240, 320, 180, 280, 84, 280, ReverbMode.MEDIUM_HALL, 280, 24, 320, bands, tenBands)
+            EffectPreset.V2_DEEP_SUB -> PresetDetailedProfile(900, 780, 35, 320, 280, 120, 260, 260, 200, 320, 580, 0, 360, ReverbMode.NONE, 0, 15, 380, bands, tenBands)
+            EffectPreset.V2_SUB_CANNON -> PresetDetailedProfile(960, 900, 40, 420, 320, 140, 300, 240, 180, 340, 640, 0, 380, ReverbMode.SMALL_ROOM, 180, 16, 400, bands, tenBands)
+            EffectPreset.V2_CLUB_SUB -> PresetDetailedProfile(880, 820, 45, 460, 360, 160, 380, 260, 360, 240, 620, 0, 400, ReverbMode.MEDIUM_ROOM, 240, 20, 320, bands, tenBands)
+            EffectPreset.V2_CHEST_RESONANCE -> PresetDetailedProfile(820, 660, 50, 300, 300, 180, 320, 280, 240, 420, 480, 0, 320, ReverbMode.NONE, 0, 15, 400, bands, tenBands)
+            EffectPreset.V2_IMAX_GIANT -> PresetDetailedProfile(520, 420, 45, 760, 720, 260, 480, 220, 320, 260, 360, 0, 340, ReverbMode.LARGE_HALL, 380, 34, 280, bands, tenBands)
+            EffectPreset.V2_ARENA_LIVE -> PresetDetailedProfile(480, 400, 50, 680, 640, 220, 440, 240, 320, 280, 340, 0, 340, ReverbMode.LARGE_HALL, 460, 46, 260, bands, tenBands)
+            EffectPreset.V2_NIGHT_WHISPER -> PresetDetailedProfile(120, 80, 60, 240, 220, 320, 560, 520, 200, 300, 120, 0, 620, ReverbMode.NONE, 0, 15, 500, bands, tenBands)
+            EffectPreset.V2_SAFE_HEARING -> PresetDetailedProfile(160, 120, 65, 220, 240, 300, 380, 600, -60, 360, 100, 0, 240, ReverbMode.NONE, 0, 15, 520, bands, tenBands)
+            EffectPreset.V2_VOCAL_DOUBLE -> PresetDetailedProfile(100, 160, 80, 340, 340, 300, 820, 420, 260, 280, 200, 0, 240, ReverbMode.SMALL_ROOM, 160, 16, 420, bands, tenBands)
+            EffectPreset.V2_ANCHOR_RADIO -> PresetDetailedProfile(60, 100, 90, 260, 300, 360, 840, 480, 180, 320, 120, 0, 260, ReverbMode.NONE, 0, 15, 480, bands, tenBands)
+            EffectPreset.V2_FEMALE_SOFT -> PresetDetailedProfile(80, 120, 80, 280, 320, 340, 760, 560, 380, 240, 140, 0, 240, ReverbMode.SMALL_ROOM, 150, 16, 460, bands, tenBands)
+            EffectPreset.V2_MALE_THICK -> PresetDetailedProfile(420, 300, 60, 260, 300, 280, 620, 380, 160, 520, 200, 0, 260, ReverbMode.SMALL_ROOM, 170, 18, 420, bands, tenBands)
+            EffectPreset.V2_CHOIR_SPREAD -> PresetDetailedProfile(240, 200, 60, 620, 640, 280, 520, 300, 340, 300, 240, 0, 220, ReverbMode.LARGE_HALL, 360, 34, 300, bands, tenBands)
+            EffectPreset.V2_RAP_ARTICULATION -> PresetDetailedProfile(520, 460, 50, 300, 280, 200, 780, 360, 300, 260, 540, 0, 300, ReverbMode.NONE, 0, 15, 360, bands, tenBands)
+            EffectPreset.V2_SYMPHONY_HALL -> PresetDetailedProfile(240, 200, 55, 620, 680, 300, 420, 200, 380, 400, 260, 0, 200, ReverbMode.LARGE_HALL, 420, 42, 240, bands, tenBands)
+            EffectPreset.V2_JAZZ_CLUB -> PresetDetailedProfile(300, 260, 60, 360, 420, 300, 420, 280, 260, 520, 240, 0, 220, ReverbMode.SMALL_ROOM, 220, 20, 420, bands, tenBands)
+            EffectPreset.V2_METAL_CORE -> PresetDetailedProfile(700, 760, 40, 320, 300, 140, 520, 300, 560, 180, 720, 0, 340, ReverbMode.NONE, 0, 15, 340, bands, tenBands)
+            EffectPreset.V2_POSTROCK_SPACE -> PresetDetailedProfile(300, 240, 55, 760, 820, 220, 380, 220, 320, 360, 240, 0, 240, ReverbMode.LARGE_HALL, 440, 48, 240, bands, tenBands)
+            EffectPreset.V2_CITY_POP -> PresetDetailedProfile(300, 280, 60, 280, 260, 240, 620, 340, 320, 260, 300, 0, 260, ReverbMode.SMALL_ROOM, 160, 16, 400, bands, tenBands)
+            EffectPreset.V2_FOLK_HUT -> PresetDetailedProfile(260, 240, 60, 300, 340, 300, 540, 240, 300, 480, 300, 0, 220, ReverbMode.SMALL_ROOM, 190, 18, 400, bands, tenBands)
+            EffectPreset.V2_GUZHENG_CHIME -> PresetDetailedProfile(200, 220, 65, 480, 520, 260, 680, 320, 520, 300, 280, 0, 240, ReverbMode.MEDIUM_HALL, 300, 30, 320, bands, tenBands)
+            EffectPreset.V2_SYNTH_NEON -> PresetDetailedProfile(680, 520, 45, 460, 340, 160, 520, 300, 700, 220, 620, 24, 320, ReverbMode.MEDIUM_HALL, 260, 20, 300, bands, tenBands)
+            EffectPreset.V2_CAR_SILENT -> PresetDetailedProfile(320, 260, 60, 420, 360, 240, 680, 380, 240, 280, 220, 0, 300, ReverbMode.SMALL_ROOM, 140, 14, 400, bands, tenBands)
+            EffectPreset.V2_OPEN_BACK -> PresetDetailedProfile(520, 380, 50, 620, 540, 180, 420, 260, 340, 300, 340, 0, 300, ReverbMode.MEDIUM_ROOM, 220, 18, 340, bands, tenBands)
+            EffectPreset.V2_LAPTOP_SPK -> PresetDetailedProfile(420, 300, 65, 260, 240, 180, 700, 420, 180, 260, 240, 0, 420, ReverbMode.NONE, 0, 15, 440, bands, tenBands)
+            EffectPreset.V2_PHONE_SPK -> PresetDetailedProfile(300, 240, 70, 220, 220, 200, 760, 560, 200, 240, 200, 0, 520, ReverbMode.NONE, 0, 15, 480, bands, tenBands)
+            EffectPreset.V2_BONE_CONDUCTION -> PresetDetailedProfile(620, 420, 55, 380, 300, 220, 780, 460, 120, 300, 240, 0, 380, ReverbMode.NONE, 0, 15, 420, bands, tenBands)
+            EffectPreset.V2_IN_EAR_MONITOR_PRO -> PresetDetailedProfile(200, 220, 60, 320, 300, 620, 600, 520, 280, 220, 200, 0, 200, ReverbMode.NONE, 0, 15, 420, bands, tenBands)
+            EffectPreset.V2_SLEEP_WHITE -> PresetDetailedProfile(80, 60, 85, 160, 200, 380, 240, 680, -160, 420, 60, 0, 120, ReverbMode.SMALL_ROOM, 120, 14, 560, bands, tenBands)
+            EffectPreset.V2_SPORT_DRIVE -> PresetDetailedProfile(620, 700, 45, 360, 300, 160, 480, 260, 420, 220, 680, 0, 360, ReverbMode.SMALL_ROOM, 160, 16, 320, bands, tenBands)
+            EffectPreset.V2_MOVIE_DIALOG -> PresetDetailedProfile(360, 300, 60, 420, 380, 260, 820, 420, 240, 260, 300, 0, 380, ReverbMode.SMALL_ROOM, 160, 16, 380, bands, tenBands)
+            EffectPreset.V2_GAME_FOOTSTEP -> PresetDetailedProfile(160, 260, 70, 560, 420, 240, 700, 300, 460, 140, 560, 0, 240, ReverbMode.NONE, 0, 15, 320, bands, tenBands)
+            EffectPreset.V2_RETRO_RADIO -> PresetDetailedProfile(0, 120, 110, 180, 240, 320, 520, 420, 0, 640, 100, 0, 200, ReverbMode.SMALL_ROOM, 150, 14, 600, bands, tenBands)
+            EffectPreset.V2_8TRACK_TAPE -> PresetDetailedProfile(320, 240, 75, 200, 220, 240, 200, 380, 40, 700, 140, 0, 220, ReverbMode.SMALL_ROOM, 150, 16, 560, bands, tenBands)
+            EffectPreset.V2_VINYL_WARM -> PresetDetailedProfile(340, 260, 60, 240, 260, 280, 220, 340, 80, 720, 120, 0, 220, ReverbMode.SMALL_ROOM, 160, 18, 520, bands, tenBands)
             EffectPreset.CUSTOM -> {
                 val cur = currentState
                 PresetDetailedProfile(
