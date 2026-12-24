@@ -370,24 +370,9 @@ fun LibraryScreen(
             item(key = "lib_skin_strip", contentType = "lib_skin_strip") {
                 Surface(
                     shape = RoundedCornerShape(18.dp),
-                    color = Color.Transparent,
+                    color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (isDark) 0.55f else 0.70f),
                     shadowElevation = 0.dp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .concept3DCard(
-                            cornerRadius = 18.dp,
-                            isDark = isDark,
-                            accent = ConceptPrimary,
-                            elevation = 0.95f
-                        )
-                        .colorOsFrostedGlass(
-                            backdropState = null,
-                            shape = RoundedCornerShape(18.dp),
-                            isDark = isDark,
-                            variant = com.concept.music.ui.theme.FrostedGlassVariant.FLOATING_CAPSULE,
-                            blurRadiusDp = 20.dp,
-                            showRimBorder = true
-                        )
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     QuickSkinStrip(
                         modifier = Modifier

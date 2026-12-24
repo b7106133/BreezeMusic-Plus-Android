@@ -35,6 +35,8 @@ import androidx.compose.ui.graphics.FilterQuality
 import com.concept.music.ui.components.AudioMatchEntryIconButton
 import com.concept.music.ui.components.BadgeTag
 import com.concept.music.ui.components.rememberOptimizedAsyncImageModel
+import com.concept.music.ui.theme.conceptFlowingBorder
+import com.concept.music.ui.theme.concept3DCard
 import com.concept.music.ui.theme.ConceptAmberAccent
 import com.concept.music.ui.theme.ConceptCoralAccent
 import com.concept.music.ui.theme.ConceptCyanAccent
@@ -753,6 +755,20 @@ internal fun DailyRecommendBanner(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 146.dp)
+            .concept3DCard(
+                cornerRadius = 28.dp,
+                isDark = isDark,
+                accent = ConceptCoralAccent,
+                elevation = 1.15f
+            )
+            .conceptFlowingBorder(
+                cornerRadius = 28.dp,
+                isDark = isDark,
+                accent = ConceptCoralAccent,
+                accent2 = ConceptAmberAccent,
+                strokeWidth = 1.9.dp,
+                durationMs = 4800
+            )
             .softCardClickable(
                 shape = RoundedCornerShape(28.dp),
                 clip = false,
@@ -994,6 +1010,20 @@ internal fun RankCardView(
         shadowElevation = 0.dp,
         modifier = Modifier
             .width(268.dp)
+            .concept3DCard(
+                cornerRadius = 24.dp,
+                isDark = isDark,
+                accent = accent,
+                elevation = 1.05f
+            )
+            .conceptFlowingBorder(
+                cornerRadius = 24.dp,
+                isDark = isDark,
+                accent = accent,
+                accent2 = Color.White.copy(alpha = 0.6f),
+                strokeWidth = 1.5.dp,
+                durationMs = 6800
+            )
             .softCardClickable(shape = RoundedCornerShape(24.dp), onClick = onCardClick)
     ) {
         Column(

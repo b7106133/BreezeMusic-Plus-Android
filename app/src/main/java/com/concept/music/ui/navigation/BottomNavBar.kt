@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextMotion
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.concept.music.ui.components.conceptSoftPopupShadow
+import com.concept.music.ui.theme.conceptFlowingBorder
 import com.concept.music.ui.theme.ConceptCyanAccent
 import com.concept.music.ui.theme.ConceptMotion
 import com.concept.music.ui.theme.FrostedGlassVariant
@@ -99,6 +100,14 @@ fun BottomNavBar(
                             isDark = isDark,
                             ambientAlphaMultiplier = if (isDark) 0.96f else 0.72f
                         )
+                    )
+                    .conceptFlowingBorder(
+                        cornerRadius = 32.dp,
+                        isDark = isDark,
+                        accent = ConceptPrimary,
+                        accent2 = ConceptCyanAccent,
+                        strokeWidth = 1.8.dp,
+                        durationMs = 6000
                     )
             ) {
                 Surface(

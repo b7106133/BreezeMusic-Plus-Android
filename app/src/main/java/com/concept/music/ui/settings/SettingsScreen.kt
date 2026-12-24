@@ -908,7 +908,7 @@ fun SettingsScreen(
 
                                 item {
                                     SettingsSectionCard(
-                                        title = if (isEn) "Theme Skins · 40" else "主题皮肤 · 40 款",
+                                        title = if (isEn) "Theme Skins · 60" else "主题皮肤 · 60 款",
                                         icon = Icons.Rounded.Palette
                                     ) {
                                         val currentSkin = ThemeManager.skin.collectAsState().value

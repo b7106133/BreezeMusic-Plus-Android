@@ -202,8 +202,8 @@ fun ConceptAuroraHalo(
 
 
 /**
- * v3.2 流动光边：沿卡片圆角外沿跑一圈扫光（sweep 渐变 + 旋转），叠加常驻顶光/底暗描边。
- * 纯 draw 阶段，无离屏图层；@param durationMs 越小跑得越快。
+ * v3.2 流动光边：不旋转几何形状，只让一条线性渐变光带沿卡片轮廓巡游（0 溢出、0 离屏），
+ * 再叠一层常驻「顶亮底暗」立体轮廓，保证静止时也有立体边缘。
  */
 @Composable
 fun Modifier.conceptFlowingBorder(
@@ -226,7 +226,7 @@ fun Modifier.conceptFlowingBorder(
         ),
         label = "v3FlowBorderAngle"
     )
-    val sweepAlpha = if (isDark) 0.95f else 0.80f
+    val sweepAlpha = if (isDark) 0.85f else 0.70f
     return this.drawWithContent {
         drawContent()
         val r = cornerRadius.toPx()
@@ -235,38 +235,43 @@ fun Modifier.conceptFlowingBorder(
         if (w <= 2f || h <= 2f) return@drawWithContent
         val stroke = strokeWidth.toPx()
 
-        // 常驻立体轮廓：顶亮底暗
+        // 常驻立体轮廓：顶部微亮、底部微暗，静止时卡片也有厚度
         drawRoundRect(
             brush = Brush.verticalGradient(
                 listOf(
-                    Color.White.copy(alpha = if (isDark) 0.22f else 0.62f),
+                    Color.White.copy(alpha = if (isDark) 0.20f else 0.55f),
                     Color.Transparent,
-                    Color.Black.copy(alpha = if (isDark) 0.26f else 0.09f)
+                    Color.Black.copy(alpha = if (isDark) 0.22f else 0.08f)
                 )
             ),
             topLeft = Offset(stroke * 0.35f, stroke * 0.35f),
             size = Size(w - stroke * 0.7f, h - stroke * 0.7f),
             cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r),
-            style = Stroke(width = stroke * 0.55f)
+            style = Stroke(width = stroke * 0.5f)
         )
 
-        // 流动扫光（绕中心旋转的 sweep 渐变，仅描边可见）
-        drawRotate(degrees = angle) {
-            drawRoundRect(
-                brush = Brush.sweepGradient(
-                    0.00f to Color.Transparent,
-                    0.16f to accent.copy(alpha = 0f),
-                    0.33f to accent.copy(alpha = sweepAlpha),
-                    0.44f to accent2.copy(alpha = sweepAlpha * 0.9f),
-                    0.58f to accent.copy(alpha = 0f),
-                    1.00f to Color.Transparent
-                ),
-                topLeft = Offset(stroke * 0.5f, stroke * 0.5f),
-                size = Size(w - stroke, h - stroke),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r),
-                style = Stroke(width = stroke)
-            )
-        }
+        // 巡游光带：线性渐变轴随角度旋转，光带中心始终落在卡片轮廓上，绝不越界
+        val rad = Math.toRadians(angle.toDouble())
+        val dx = kotlin.math.cos(rad).toFloat()
+        val dy = kotlin.math.sin(rad).toFloat()
+        val center = Offset(w * 0.5f, h * 0.5f)
+        val reach = kotlin.math.hypot(w * 0.5f, h * 0.5f).coerceAtLeast(1f)
+        drawRoundRect(
+            brush = Brush.linearGradient(
+                0.00f to Color.Transparent,
+                0.34f to accent.copy(alpha = 0f),
+                0.46f to accent.copy(alpha = sweepAlpha),
+                0.52f to accent2.copy(alpha = sweepAlpha * 0.9f),
+                0.62f to accent.copy(alpha = 0f),
+                1.00f to Color.Transparent,
+                start = Offset(center.x + dx * reach, center.y + dy * reach),
+                end = Offset(center.x - dx * reach, center.y - dy * reach)
+            ),
+            topLeft = Offset(stroke * 0.5f, stroke * 0.5f),
+            size = Size(w - stroke, h - stroke),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r),
+            style = Stroke(width = stroke)
+        )
     }
 }
 
@@ -299,13 +304,10 @@ fun QuickSkinStrip(modifier: Modifier = Modifier) {
                     .clip(CircleShape)
                     .background(Brush.linearGradient(listOf(skin.primaryColor, skin.secondaryColor)))
                     .then(
-                        if (selected) Modifier.conceptFlowingBorder(
+                        if (selected) Modifier.conceptRing(
                             cornerRadius = 15.dp,
-                            isDark = MaterialTheme.colorScheme.background.luminance() < 0.4f,
-                            accent = skin.primaryColor,
-                            accent2 = skin.secondaryColor,
-                            strokeWidth = 1.4.dp,
-                            durationMs = 3200
+                            color = skin.primaryColor,
+                            width = 2.dp
                         ) else Modifier
                     )
                     .clickable { ThemeManager.setSkin(ctx, skin) }
@@ -313,3 +315,16 @@ fun QuickSkinStrip(modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** 静态描边环（小圆点选中态用，无动画、不外溢） */
+fun Modifier.conceptRing(cornerRadius: Dp, color: Color, width: Dp = 2.dp): Modifier =
+    this.drawWithContent {
+        drawContent()
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(width.toPx() * 0.5f, width.toPx() * 0.5f),
+            size = Size(size.width - width.toPx(), size.height - width.toPx()),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerRadius.toPx(), cornerRadius.toPx()),
+            style = Stroke(width = width.toPx())
+        )
+    }

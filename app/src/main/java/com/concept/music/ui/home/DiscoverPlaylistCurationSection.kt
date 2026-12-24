@@ -102,6 +102,8 @@ import com.concept.music.data.model.ThemePlaylistItem
 import com.concept.music.ui.components.SongItemRow
 import com.concept.music.ui.components.rememberOptimizedAsyncImageModel
 import com.concept.music.ui.components.rememberProgressiveSongList
+import com.concept.music.ui.theme.conceptFlowingBorder
+import com.concept.music.ui.theme.concept3DCard
 import com.concept.music.ui.theme.CategoryL2SwipeController
 import com.concept.music.ui.theme.ConceptAmberAccent
 import com.concept.music.ui.theme.ConceptAnimatedOverlaySheet
@@ -1786,7 +1788,21 @@ internal fun DiscoverCurationPlaylistCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(18.dp))
+                .concept3DCard(
+                    cornerRadius = 18.dp,
+                    isDark = LocalIsDarkTheme.current,
+                    accent = accentColor,
+                    elevation = 1.05f
+                )
+                .conceptFlowingBorder(
+                    cornerRadius = 18.dp,
+                    isDark = LocalIsDarkTheme.current,
+                    accent = accentColor,
+                    accent2 = accentColor.copy(alpha = 0.5f),
+                    strokeWidth = 1.5.dp,
+                    durationMs = 6400
+                )
                 .background(fallbackBrush),
             contentAlignment = Alignment.Center
         ) {
