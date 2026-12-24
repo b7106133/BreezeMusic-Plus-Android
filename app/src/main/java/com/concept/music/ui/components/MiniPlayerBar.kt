@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.concept.music.data.model.Song
+import com.concept.music.ui.theme.concept3DCard
 import com.concept.music.ui.theme.ConceptCyanAccent
 import com.concept.music.ui.theme.ConceptMotion
 import com.concept.music.ui.theme.FrostedGlassVariant
@@ -225,10 +226,11 @@ fun MiniPlayerBar(
                 .height(58.dp)
                 .then(
                     if (isLegacyGpu) Modifier
-                    else Modifier.conceptSoftPopupShadow(
-                        cornerRadius = 29.dp,
+                    else Modifier.concept3DCard(
+                        cornerRadius = 37.dp,
                         isDark = isDark,
-                        ambientAlphaMultiplier = if (isDark) 0.96f else 0.72f
+                        accent = ConceptPrimary,
+                        elevation = if (isDark) 0.96f else 0.72f
                     )
                 )
         ) {

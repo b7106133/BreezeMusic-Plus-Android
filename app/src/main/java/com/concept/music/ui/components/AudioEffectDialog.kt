@@ -34,6 +34,7 @@ import com.concept.music.service.AudioEffectManager
 import com.concept.music.service.AudioEffectState
 import com.concept.music.service.EffectPreset
 import com.concept.music.service.ViperEffectCategory
+import com.concept.music.ui.theme.concept3DCard
 import com.concept.music.ui.theme.*
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -507,7 +508,15 @@ private fun ViperEffectPresetCard(
         shape = RoundedCornerShape(18.dp),
         color = if (isSelected) catAccent.copy(alpha = if (isDark) 0.22f else 0.15f) else cardBg,
         contentColor = primaryText,
-        modifier = modifier.softCardClickable(shape = RoundedCornerShape(18.dp), onClick = onClick)
+        modifier = modifier
+            .concept3DCard(
+                cornerRadius = 18.dp,
+                isDark = isDark,
+                accent = catAccent,
+                elevation = if (isSelected) 1.4f else 1f,
+                glow = isSelected
+            )
+            .softCardClickable(shape = RoundedCornerShape(18.dp), onClick = onClick)
     ) {
         Column(
             modifier = Modifier

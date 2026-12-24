@@ -1090,6 +1090,12 @@ fun SettingsScreen(
                                             contentColor = MaterialTheme.colorScheme.onSurface,
                                             modifier = Modifier
                                                 .fillMaxWidth()
+                                                .concept3DCard(
+                                                    cornerRadius = 16.dp,
+                                                    isDark = LocalIsDarkTheme.current,
+                                                    accent = ConceptPrimary,
+                                                    elevation = 1.15f
+                                                )
                                                 .softCardClickable(shape = RoundedCornerShape(16.dp), onClick = onOpenViperEffect)
                                         ) {
                                             Row(
