@@ -32,6 +32,7 @@ import com.concept.music.data.model.FmChannel
 import com.concept.music.data.model.RankItem
 import com.concept.music.data.model.Song
 import androidx.compose.ui.graphics.FilterQuality
+import com.concept.music.ui.components.BreezeAudioMatchIcon
 import com.concept.music.ui.components.AudioMatchEntryIconButton
 import com.concept.music.ui.components.BadgeTag
 import com.concept.music.ui.components.rememberOptimizedAsyncImageModel
@@ -91,16 +92,7 @@ internal fun DiscoverTopHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = if (isEn) "Discover" else "发现",
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    letterSpacing = 0.5.sp
-                )
-            )
             if (!isEn) {
-                Spacer(modifier = Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
@@ -129,11 +121,42 @@ internal fun DiscoverTopHeader(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            AudioMatchEntryIconButton(
-                onClick = onRecognizeClick,
-                containerSize = 36.dp,
-                iconSize = 20.dp
-            )
+            Surface(
+                shape = CircleShape,
+                color = conceptFloatingCardColor(),
+                shadowElevation = 0.dp,
+                modifier = Modifier
+                    .height(36.dp)
+                    .concept3DCard(
+                        cornerRadius = 18.dp,
+                        isDark = LocalIsDarkTheme.current,
+                        accent = ConceptMintAccent,
+                        elevation = 0.9f
+                    )
+                    .conceptFlowingBorder(
+                        cornerRadius = 18.dp,
+                        isDark = LocalIsDarkTheme.current,
+                        accent = ConceptMintAccent,
+                        accent2 = ConceptCyanAccent,
+                        strokeWidth = 1.3.dp,
+                        durationMs = 3600
+                    )
+                    .softCardClickable(shape = CircleShape, onClick = onRecognizeClick)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    BreezeAudioMatchIcon(modifier = Modifier.size(17.dp))
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Text(
+                        text = "听",
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
 
             Surface(
                 shape = CircleShape,

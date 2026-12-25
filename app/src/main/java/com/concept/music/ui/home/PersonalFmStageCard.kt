@@ -57,6 +57,9 @@ import com.concept.music.ui.components.ConceptAnchoredPopup
 import com.concept.music.ui.components.rememberOptimizedAsyncImageModel
 import com.concept.music.ui.components.ConceptSoftFloatingVisibility
 import com.concept.music.ui.components.conceptSoftPopupShadow
+import com.concept.music.ui.theme.ConceptCyanAccent
+import com.concept.music.ui.theme.conceptFlowingBorder
+import com.concept.music.ui.theme.concept3DCard
 import com.concept.music.ui.theme.ConceptCoralAccent
 import com.concept.music.ui.theme.ConceptMintAccent
 import com.concept.music.ui.theme.ConceptMotion
@@ -790,6 +793,20 @@ internal fun PersonalFmPlayerCard(
         shadowElevation = if (isDark || isLegacyGpu) 0.dp else 5.dp,
         modifier = Modifier
             .fillMaxWidth()
+            .concept3DCard(
+                cornerRadius = 26.dp,
+                isDark = isDark,
+                accent = modeAccent,
+                elevation = 1.15f
+            )
+            .conceptFlowingBorder(
+                cornerRadius = 26.dp,
+                isDark = isDark,
+                accent = modeAccent,
+                accent2 = ConceptCyanAccent,
+                strokeWidth = 1.8.dp,
+                durationMs = 5200
+            )
             .softCardClickable(
                 shape = RoundedCornerShape(26.dp),
                 clip = false,
