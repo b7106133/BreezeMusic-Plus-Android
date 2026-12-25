@@ -85,7 +85,8 @@ internal fun UnifiedProfileAndGradeCard(
                 cornerRadius = 22.dp,
                 isDark = isDark,
                 accent = ConceptPrimary,
-                elevation = 1.1f
+                elevation = 1.1f,
+                snow = true
             )
             .conceptFlowingBorder(
                 cornerRadius = 22.dp,
@@ -100,11 +101,6 @@ internal fun UnifiedProfileAndGradeCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(cardBrush)
-                .conceptCardEffect(
-                    effect = ConceptCardEffect.SWEEP_LIGHT,
-                    accent = ConceptPrimary,
-                    cornerRadius = 20.dp
-                )
                 .padding(horizontal = 15.dp, vertical = 13.dp),
             verticalArrangement = Arrangement.spacedBy(11.dp)
         ) {

@@ -1,7 +1,5 @@
 package com.concept.music.ui.search
 
-import com.concept.music.ui.theme.ConceptCardEffect
-import com.concept.music.ui.theme.conceptCardEffect
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -289,11 +287,6 @@ fun SearchScreen(
                     modifier = Modifier
                         .weight(1f)
                         .height(50.dp)
-                        .conceptCardEffect(
-                            effect = ConceptCardEffect.SWEEP_LIGHT,
-                            accent = ConceptPrimary,
-                            cornerRadius = 25.dp
-                        )
                 )
 
                 AudioMatchEntryIconButton(

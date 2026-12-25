@@ -440,6 +440,8 @@ internal fun isHeadphoneOutputRouteLabel(label: String): Boolean {
 }
 
 internal fun formatDisplayQualityLabel(rawLabel: String, isEnglish: Boolean): String {
+    // 选了蝰蛇母带/全景声就按蝰蛇显示，不再回落成 Hi-Res
+    com.concept.music.data.kugou.ViperQualityPreference.displayFor(rawLabel, isEnglish)?.let { return it }
     if (!isEnglish) return rawLabel
     val trimmed = rawLabel.trim()
     val previewSuffix = if (trimmed.contains("试听")) " (Preview)" else ""

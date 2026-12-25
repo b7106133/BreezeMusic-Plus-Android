@@ -62,7 +62,8 @@ fun Modifier.concept3DCard(
     isDark: Boolean,
     accent: Color,
     elevation: Float = 1f,
-    glow: Boolean = false
+    glow: Boolean = false,
+    snow: Boolean = false
 ): Modifier {
     val shadowed = if (isDark) {
         this.conceptSoftPopupShadow(
@@ -78,31 +79,38 @@ fun Modifier.concept3DCard(
         )
     }
 
-    // 雪花粒子：每张卡片固定一组随机参数（remember 只生成一次，重组不跳动）
-    val flakes = remember {
-        val rnd = Random(System.nanoTime())
-        List(12) {
-            SnowFlake(
-                x = rnd.nextFloat(),
-                phase = rnd.nextFloat(),
-                speed = 0.55f + rnd.nextFloat() * 0.9f,
-                driftFreq = 0.6f + rnd.nextFloat() * 1.6f,
-                radiusDp = 0.7f + rnd.nextFloat() * 1.1f,
-                alpha = 0.28f + rnd.nextFloat() * 0.42f,
-                accentMix = rnd.nextInt(3) == 0
-            )
+    // 落雪只给点名的卡片开（每日推荐 / 猜你喜欢 / 搜索栏 / 登录名片卡），其余卡片保持干净
+    val snowOn = snow && SnowEffectSettings.enabled.value
+    val flakes = if (snowOn) {
+        remember(snowOn, SnowEffectSettings.density.value) {
+            val rnd = Random(System.nanoTime())
+            List(SnowEffectSettings.density.value) {
+                SnowFlake(
+                    x = rnd.nextFloat(),
+                    phase = rnd.nextFloat(),
+                    speed = 0.55f + rnd.nextFloat() * 0.9f,
+                    driftFreq = 0.6f + rnd.nextFloat() * 1.6f,
+                    radiusDp = 0.7f + rnd.nextFloat() * 1.1f,
+                    alpha = 0.28f + rnd.nextFloat() * 0.42f,
+                    accentMix = rnd.nextInt(3) == 0
+                )
+            }
         }
+    } else {
+        emptyList()
     }
-    // 全站卡片动态光效：横扫周期比雪花慢一档，雪落更自然
-    val flowTransition = rememberInfiniteTransition(label = "v3CardFlow")
-    val flowPhase by flowTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 9000, easing = LinearEasing)
-        ),
-        label = "v3CardFlowPhase"
-    )
+    val flowPhase = if (snowOn) {
+        val snowTransition = rememberInfiniteTransition(label = "v3CardSnow")
+        val p by snowTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 9000, easing = LinearEasing)
+            ),
+            label = "v3CardSnowPhase"
+        )
+        p
+    } else 0f
 
     val glowAlpha = if (glow) {
         val transition = rememberInfiniteTransition(label = "v3CardGlow")
@@ -190,8 +198,8 @@ fun Modifier.concept3DCard(
             )
         }
 
-        // 零星落雪：每颗粒子自带随机横向位置 / 下落速度 / 相位，错落飘落，不再有大光球
-        flakes.forEach { flake ->
+        // 零星落雪：每颗粒子自带随机横向位置 / 下落速度 / 相位，错落飘落（仅 snow=true 的卡片）
+        if (snowOn) flakes.forEach { flake ->
             val t = (flowPhase * flake.speed + flake.phase) % 1f
             val y = t * h
             val drift = sin(t * 2f * PI.toFloat() * flake.driftFreq + flake.phase * 6.28f) * (w * 0.012f)

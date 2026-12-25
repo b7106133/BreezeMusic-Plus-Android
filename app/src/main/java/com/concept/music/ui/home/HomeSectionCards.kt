@@ -103,7 +103,8 @@ internal fun DiscoverTopHeader(
                     cornerRadius = 16.dp,
                     isDark = LocalIsDarkTheme.current,
                     accent = ConceptPrimary,
-                    elevation = 0.85f
+                    elevation = 0.85f,
+                    snow = true
                 )
                 .conceptFlowingBorder(
                     cornerRadius = 16.dp,
@@ -769,7 +770,8 @@ internal fun DailyRecommendBanner(
                 cornerRadius = 28.dp,
                 isDark = isDark,
                 accent = ConceptCoralAccent,
-                elevation = 1.15f
+                elevation = 1.15f,
+                snow = true
             )
             .conceptFlowingBorder(
                 cornerRadius = 28.dp,

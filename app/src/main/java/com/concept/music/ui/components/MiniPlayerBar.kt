@@ -409,7 +409,11 @@ fun MiniPlayerBar(
                                 when {
                                     displaySong.isHiRes -> {
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        BadgeTag(text = "Hi-Res", color = goldColor)
+                                        BadgeTag(
+                                            text = com.concept.music.data.kugou.ViperQualityPreference
+                                                .displayFor("Hi-Res", false) ?: "Hi-Res",
+                                            color = goldColor
+                                        )
                                     }
                                     displaySong.isLossless -> {
                                         Spacer(modifier = Modifier.width(6.dp))

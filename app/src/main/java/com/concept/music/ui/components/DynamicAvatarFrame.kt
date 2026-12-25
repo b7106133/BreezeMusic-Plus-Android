@@ -63,7 +63,15 @@ enum class AvatarFrameStyle(val label: String) {
     PRISM("棱镜折射"),
     SNOW("飘雪"),
     ELECTRIC("电弧"),
-    RAINBOW("彩虹环");
+    RAINBOW("彩虹环"),
+    NEBULA("星云"),
+    PLASMA("等离子"),
+    GOLD_RAIN("金雨"),
+    WAVE_RING("音浪"),
+    HOLO_SHARD("全息碎片"),
+    SPIRIT_FIRE("幽灵火"),
+    RIBBON("极光丝带"),
+    GRID_PULSE("脉冲网格");
 
     val isAnimated: Boolean get() = this != NONE
 }
@@ -542,6 +550,194 @@ fun DynamicAvatar(
                                 center = Offset(cx, cy),
                                 style = Stroke(width = ringStroke * 1.15f)
                             )
+                        }
+                    }
+                    AvatarFrameStyle.NEBULA -> {
+                        rotate(angle * 0.35f, pivot = Offset(cx, cy)) {
+                            repeat(3) { i ->
+                                drawCircle(
+                                    brush = Brush.radialGradient(
+                                        colors = listOf(
+                                            listOf(Color(0xFF7C4DFF), Color(0xFF00E5FF), Color(0xFFFF4081))[i].copy(alpha = 0.55f - i * 0.12f),
+                                            Color.Transparent
+                                        ),
+                                        center = Offset(
+                                            cx + (cos(Math.toRadians((angle + i * 120f).toDouble())) * ringRadius * 0.55f).toFloat(),
+                                            cy + (sin(Math.toRadians((angle + i * 120f).toDouble())) * ringRadius * 0.55f).toFloat()
+                                        ),
+                                        radius = ringRadius * (0.95f - i * 0.15f)
+                                    ),
+                                    radius = ringRadius * (0.95f - i * 0.15f),
+                                    center = Offset(
+                                        cx + (cos(Math.toRadians((angle + i * 120f).toDouble())) * ringRadius * 0.55f).toFloat(),
+                                        cy + (sin(Math.toRadians((angle + i * 120f).toDouble())) * ringRadius * 0.55f).toFloat()
+                                    )
+                                )
+                            }
+                        }
+                        drawCircle(
+                            color = Color.White.copy(alpha = 0.35f),
+                            radius = ringRadius,
+                            center = Offset(cx, cy),
+                            style = Stroke(width = outer * 0.018f)
+                        )
+                    }
+                    AvatarFrameStyle.PLASMA -> {
+                        repeat(2) { i ->
+                            val p = ((phase + i * 0.5f) % 1f)
+                            drawCircle(
+                                brush = Brush.sweepGradient(
+                                    listOf(Color(0xFF00E5FF), Color(0xFFAA00FF), Color(0xFF00E5FF))
+                                ),
+                                radius = ringRadius * (0.72f + 0.26f * p),
+                                center = Offset(cx, cy),
+                                style = Stroke(width = outer * 0.06f * (1f - p * 0.5f))
+                            )
+                        }
+                        repeat(6) { i ->
+                            val a = Math.toRadians((angle * 1.6f + i * 60f).toDouble())
+                            drawCircle(
+                                color = Color(0xFF84FFFF).copy(alpha = 0.9f),
+                                radius = outer * 0.026f,
+                                center = Offset(cx + (cos(a) * ringRadius).toFloat(), cy + (sin(a) * ringRadius).toFloat())
+                            )
+                        }
+                    }
+                    AvatarFrameStyle.GOLD_RAIN -> {
+                        drawCircle(
+                            color = Color(0xFFFFD54F).copy(alpha = 0.30f),
+                            radius = ringRadius,
+                            center = Offset(cx, cy),
+                            style = Stroke(width = outer * 0.028f)
+                        )
+                        repeat(12) { i ->
+                            val t = (phase + i * 0.083f) % 1f
+                            val x = cx + (((i * 37 % 100) / 100f - 0.5f) * ringRadius * 1.5f) + (sin(t * 6.28f + i).toFloat() * outer * 0.03f)
+                            val y = cy - outer + t * outer * 2f
+                            drawLine(
+                                color = Color(0xFFFFE082).copy(alpha = 0.85f - 0.6f * t),
+                                start = Offset(x, y),
+                                end = Offset(x, y + outer * 0.09f),
+                                strokeWidth = outer * 0.018f,
+                                cap = StrokeCap.Round
+                            )
+                        }
+                    }
+                    AvatarFrameStyle.WAVE_RING -> {
+                        drawCircle(
+                            color = Color(0xFF69F0AE).copy(alpha = 0.28f),
+                            radius = ringRadius,
+                            center = Offset(cx, cy),
+                            style = Stroke(width = outer * 0.02f)
+                        )
+                        repeat(28) { i ->
+                            val a = Math.toRadians((i * (360f / 28f)).toDouble())
+                            val level = 0.5f + 0.5f * sin(phase * 2 * Math.PI + i * 0.55).toFloat()
+                            val inner = ringRadius - outer * (0.03f + 0.10f * level)
+                            val outerR = ringRadius + outer * (0.03f + 0.10f * level)
+                            drawLine(
+                                color = Color(0xFFB9F6CA).copy(alpha = 0.55f + 0.4f * level),
+                                start = Offset(cx + (cos(a) * inner).toFloat(), cy + (sin(a) * inner).toFloat()),
+                                end = Offset(cx + (cos(a) * outerR).toFloat(), cy + (sin(a) * outerR).toFloat()),
+                                strokeWidth = outer * 0.03f,
+                                cap = StrokeCap.Round
+                            )
+                        }
+                    }
+                    AvatarFrameStyle.HOLO_SHARD -> {
+                        drawCircle(
+                            color = Color(0xFFB2EBF2).copy(alpha = 0.22f),
+                            radius = ringRadius,
+                            center = Offset(cx, cy),
+                            style = Stroke(width = outer * 0.02f)
+                        )
+                        rotate(-angle * 0.8f, pivot = Offset(cx, cy)) {
+                            repeat(5) { i ->
+                                val a = Math.toRadians((i * 72f).toDouble())
+                                val r0 = ringRadius * 0.62f
+                                val r1 = ringRadius * 1.02f
+                                val half = Math.toRadians(14.0)
+                                val p1 = Offset(cx + (cos(a - half) * r0).toFloat(), cy + (sin(a - half) * r0).toFloat())
+                                val p2 = Offset(cx + (cos(a) * r1).toFloat(), cy + (sin(a) * r1).toFloat())
+                                val p3 = Offset(cx + (cos(a + half) * r0).toFloat(), cy + (sin(a + half) * r0).toFloat())
+                                val path = androidx.compose.ui.graphics.Path().apply {
+                                    moveTo(p1.x, p1.y); lineTo(p2.x, p2.y); lineTo(p3.x, p3.y); close()
+                                }
+                                drawPath(
+                                    path,
+                                    brush = Brush.linearGradient(
+                                        listOf(Color(0xFF80DEEA).copy(alpha = 0.55f), Color(0xFFE1F5FE).copy(alpha = 0.15f)),
+                                        start = p1, end = p2
+                                    )
+                                )
+                            }
+                        }
+                    }
+                    AvatarFrameStyle.SPIRIT_FIRE -> {
+                        repeat(10) { i ->
+                            val a = Math.toRadians((i * 36f + angle * 0.6f).toDouble())
+                            val flick = 0.6f + 0.4f * sin(phase * 2 * Math.PI + i * 1.3).toFloat()
+                            val rr = ringRadius * (0.94f + 0.06f * flick)
+                            val rBase = outer * 0.05f * flick
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    listOf(Color(0xFF64DD17), Color(0xFF00BFA5).copy(alpha = 0.25f), Color.Transparent),
+                                    center = Offset(cx + (cos(a) * rr).toFloat(), cy + (sin(a) * rr).toFloat()),
+                                    radius = rBase * 2.6f
+                                ),
+                                radius = rBase * 2.6f,
+                                center = Offset(cx + (cos(a) * rr).toFloat(), cy + (sin(a) * rr).toFloat())
+                            )
+                            drawCircle(
+                                color = Color.White.copy(alpha = 0.55f * flick),
+                                radius = rBase * 0.5f,
+                                center = Offset(cx + (cos(a) * rr).toFloat(), cy + (sin(a) * rr).toFloat())
+                            )
+                        }
+                    }
+                    AvatarFrameStyle.RIBBON -> {
+                        rotate(angle, pivot = Offset(cx, cy)) {
+                            val colors = listOf(Color(0xFF00E5FF), Color(0xFF69F0AE), Color(0xFFB388FF), Color(0xFF00E5FF))
+                            drawCircle(
+                                brush = Brush.sweepGradient(colors),
+                                radius = ringRadius * 0.94f,
+                                center = Offset(cx, cy),
+                                style = Stroke(width = outer * 0.05f, cap = StrokeCap.Round)
+                            )
+                            drawCircle(
+                                brush = Brush.sweepGradient(colors.reversed()),
+                                radius = ringRadius * 0.72f,
+                                center = Offset(cx, cy),
+                                style = Stroke(width = outer * 0.028f, cap = StrokeCap.Round)
+                            )
+                        }
+                    }
+                    AvatarFrameStyle.GRID_PULSE -> {
+                        drawCircle(
+                            color = Color(0xFF40C4FF).copy(alpha = 0.22f),
+                            radius = ringRadius,
+                            center = Offset(cx, cy),
+                            style = Stroke(width = outer * 0.018f)
+                        )
+                        repeat(3) { ring ->
+                            val p = ((phase + ring * 0.33f) % 1f)
+                            drawCircle(
+                                color = Color(0xFF40C4FF).copy(alpha = 0.55f * (1f - p)),
+                                radius = ringRadius * (0.35f + 0.7f * p),
+                                center = Offset(cx, cy),
+                                style = Stroke(width = outer * 0.03f * (1f - 0.6f * p))
+                            )
+                        }
+                        rotate(angle * 0.4f, pivot = Offset(cx, cy)) {
+                            repeat(8) { i ->
+                                val a = Math.toRadians((i * 45f).toDouble())
+                                val lit = 0.3f + 0.7f * (0.5f + 0.5f * sin(phase * 2 * Math.PI + i * 0.8)).toFloat()
+                                drawCircle(
+                                    color = Color(0xFF84FFFF).copy(alpha = lit),
+                                    radius = outer * 0.028f,
+                                    center = Offset(cx + (cos(a) * ringRadius).toFloat(), cy + (sin(a) * ringRadius).toFloat())
+                                )
+                            }
                         }
                     }
                     AvatarFrameStyle.NONE -> Unit

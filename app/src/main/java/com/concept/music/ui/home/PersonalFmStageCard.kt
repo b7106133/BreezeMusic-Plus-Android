@@ -797,7 +797,8 @@ internal fun PersonalFmPlayerCard(
                 cornerRadius = 26.dp,
                 isDark = isDark,
                 accent = modeAccent,
-                elevation = 1.15f
+                elevation = 1.15f,
+                snow = true
             )
             .conceptFlowingBorder(
                 cornerRadius = 26.dp,

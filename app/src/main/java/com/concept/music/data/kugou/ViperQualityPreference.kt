@@ -34,6 +34,23 @@ object ViperQualityPreference {
         prefs?.edit()?.putString(KEY, tier.name)?.apply()
     }
 
+    /**
+     * 播放页/列表的音质标签：选了蝰蛇档就显示蝰蛇，不要还显示 Hi-Res。
+     * 返回 null 表示不需要改写，沿用原标签。
+     */
+    fun displayFor(rawLabel: String, isEnglish: Boolean): String? {
+        val looksHiRes = rawLabel.contains("Hi-Res", ignoreCase = true) ||
+            rawLabel.contains("母带") ||
+            rawLabel.contains("蝰蛇") ||
+            rawLabel.equals("high", ignoreCase = true)
+        if (!looksHiRes) return null
+        return when (load()) {
+            ViperTier.HIRES -> null
+            ViperTier.TAPE -> if (isEnglish) "Viper Tape" else "蝰蛇母带"
+            ViperTier.ATMOS -> if (isEnglish) "Viper Atmos" else "蝰蛇全景声"
+        }
+    }
+
     /** 按偏好重排请求顺序：偏好档在前，其余按原顺序回落。 */
     fun orderedChannels(full: List<String>): List<String> {
         val head = load().channel

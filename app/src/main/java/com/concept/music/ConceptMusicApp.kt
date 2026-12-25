@@ -91,6 +91,7 @@ class ConceptMusicApp : Application(), ImageLoaderFactory {
         com.concept.music.util.AppLanguageManager.init(this)
         ThemeManager.init(this)
         com.concept.music.data.kugou.ViperQualityPreference.init(this)
+        com.concept.music.ui.theme.SnowEffectSettings.init(this)
         com.concept.music.service.AppPermissionManager.init(this)
         VipManager.initialize(this)
         val appCtx = applicationContext

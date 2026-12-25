@@ -988,7 +988,7 @@ fun SettingsScreen(
 
                                 item {
                                     SettingsSectionCard(
-                                        title = if (isEn) "Avatar Frames · 23" else "头像挂件 · 23 款",
+                                        title = if (isEn) "Avatar Frames · 30" else "头像挂件 · 30 款",
                                         icon = Icons.Rounded.AutoAwesome
                                     ) {
                                         val frameCtx = androidx.compose.ui.platform.LocalContext.current
@@ -1038,6 +1038,78 @@ fun SettingsScreen(
                                                         fontSize = 9.5.sp,
                                                         maxLines = 1,
                                                         color = if (picked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                item {
+                                    SettingsSectionCard(
+                                        title = if (isEn) "Motion & Performance" else "动效与性能",
+                                        icon = Icons.Rounded.AutoAwesome
+                                    ) {
+                                        val snowEnabled = com.concept.music.ui.theme.SnowEffectSettings.enabled.value
+                                        val snowDensity = com.concept.music.ui.theme.SnowEffectSettings.density.value
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = if (isEn) "Card snow" else "卡片落雪",
+                                                    fontSize = 13.sp,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                                Text(
+                                                    text = if (isEn) "Snow on Daily / Personal FM / search bar / account card. Turn off if scrolling stutters"
+                                                    else "只在每日推荐、猜你喜欢、搜索栏、登录名片卡上飘雪；滚动掉帧可关掉",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                            Spacer(modifier = Modifier.width(10.dp))
+                                            androidx.compose.material3.Switch(
+                                                checked = snowEnabled,
+                                                onCheckedChange = {
+                                                    com.concept.music.ui.theme.SnowEffectSettings.setEnabled(it)
+                                                }
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                text = if (isEn) "Density" else "雪花密度",
+                                                fontSize = 12.sp,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                            listOf(
+                                                (if (isEn) "Light" else "轻") to 6,
+                                                (if (isEn) "Normal" else "中") to 10,
+                                                (if (isEn) "Dense" else "密") to 18
+                                            ).forEach { pair ->
+                                                val picked = snowDensity == pair.second
+                                                Surface(
+                                                    shape = CircleShape,
+                                                    color = if (picked) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+                                                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+                                                    modifier = Modifier.softCardClickable(shape = CircleShape) {
+                                                        com.concept.music.ui.theme.SnowEffectSettings.setDensity(pair.second)
+                                                    }
+                                                ) {
+                                                    Text(
+                                                        text = pair.first,
+                                                        fontSize = 11.sp,
+                                                        fontWeight = if (picked) FontWeight.Bold else FontWeight.Medium,
+                                                        color = if (picked) MaterialTheme.colorScheme.primary
+                                                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                                                     )
                                                 }
                                             }
