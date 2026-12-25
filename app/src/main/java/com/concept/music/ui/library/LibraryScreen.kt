@@ -366,31 +366,143 @@ fun LibraryScreen(
                 Spacer(modifier = Modifier.height(14.dp))
             }
 
-            // 1.5 主题皮肤速切条（40 款横滑即点即换，无需进设置）
-            item(key = "lib_skin_strip", contentType = "lib_skin_strip") {
+            // 2. VIP 权益中心 + 概念胶囊 · Focus Pod：同框左右分区（省纵向空间、层级一致）
+            item(key = "lib_vip_pod_combo", contentType = "lib_vip_pod_combo") {
+                val isEnCombo = com.concept.music.util.LocalIsEnglishUi.current
+                val focusPodCombo by FocusPodManager.state.collectAsStateWithLifecycle()
+                val podActiveCombo = focusPodCombo.isRunning || focusPodCombo.activeTracks.isNotEmpty()
+                val goldCombo = if (isDark) Color(0xFFFFC857) else Color(0xFFB87900)
+                val podComboAccent = if (isDark) Color(0xFF9688FF) else ConceptVioletAccent
+                val comboBrush = if (isDark) {
+                    Brush.horizontalGradient(listOf(Color(0xFF241B10), Color(0xFF171A2C), Color(0xFF181233)))
+                } else {
+                    Brush.horizontalGradient(listOf(Color(0xFFFFF5DF), Color(0xFFF4F7FF), Color(0xFFEFEBFF)))
+                }
+
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (isDark) 0.55f else 0.70f),
+                    shape = RoundedCornerShape(20.dp),
+                    color = Color.Transparent,
                     shadowElevation = 0.dp,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .concept3DCard(
+                            cornerRadius = 20.dp,
+                            isDark = isDark,
+                            accent = goldCombo,
+                            elevation = 1.1f
+                        )
+                        .conceptFlowingBorder(
+                            cornerRadius = 20.dp,
+                            isDark = isDark,
+                            accent = goldCombo,
+                            accent2 = podComboAccent,
+                            strokeWidth = 1.6.dp,
+                            durationMs = 5000
+                        )
                 ) {
-                    QuickSkinStrip(
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 10.dp, vertical = 10.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.height(14.dp))
-            }
+                            .heightIn(min = 84.dp)
+                            .background(comboBrush),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .softCardClickable(shape = RoundedCornerShape(20.dp), pressScale = 0.97f) {
+                                    if (onOpenVipCenter != null) onOpenVipCenter() else showVipCenterSheet = true
+                                }
+                                .padding(horizontal = 12.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(Brush.linearGradient(listOf(goldCombo, Color(0xFFFF9F1C)))),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.WorkspacePremium,
+                                    contentDescription = null,
+                                    tint = Color(0xFF3A2600),
+                                    modifier = Modifier.size(21.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(9.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (isEnCombo) "VIP" else "权益中心",
+                                    style = MaterialTheme.typography.titleSmall.copy(
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 14.sp
+                                    ),
+                                    color = goldCombo,
+                                    maxLines = 1
+                                )
+                                Text(
+                                    text = if (isEnCombo) "Daily check-in" else if (isLoggedIn) "畅享无损" else "免费领取",
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1
+                                )
+                            }
+                        }
 
-            // 2. VIP 概念版领取入口
-            item(key = "lib_vip_banner", contentType = "lib_vip_banner") {
-                VipBannerCard(
-                    state = vip,
-                    loggedIn = isLoggedIn,
-                    onClick = { if (onOpenVipCenter != null) onOpenVipCenter() else showVipCenterSheet = true },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                        Box(
+                            modifier = Modifier
+                                .width(1.dp)
+                                .height(38.dp)
+                                .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+                        )
+
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .softCardClickable(shape = RoundedCornerShape(20.dp), pressScale = 0.97f) { showFocusPodSheet = true }
+                                .padding(horizontal = 12.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(Brush.linearGradient(listOf(podComboAccent, ConceptCyanAccent))),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.SelfImprovement,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(21.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(9.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (isEnCombo) "Focus Pod" else "概念胶囊",
+                                    style = MaterialTheme.typography.titleSmall.copy(
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 14.sp
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1
+                                )
+                                Text(
+                                    text = when {
+                                        podActiveCombo -> if (isEnCombo) "Running" else "运行中"
+                                        isEnCombo -> "Focus · Ambience"
+                                        else -> "专注 · 伴音"
+                                    },
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
                 Spacer(modifier = Modifier.height(14.dp))
             }
 
@@ -497,120 +609,6 @@ fun LibraryScreen(
                 Spacer(modifier = Modifier.height(10.dp))
             }
 
-            // 4. 概念胶囊工作台 · Focus Pod（独立订阅 FocusPodManager.state，避免 1Hz 专注倒计时重组整个我的页）
-            item(key = "lib_focus_pod", contentType = "lib_focus_pod") {
-                val focusPodState by FocusPodManager.state.collectAsStateWithLifecycle()
-                val podActive = focusPodState.isRunning || focusPodState.activeTracks.isNotEmpty()
-                val podAccent = if (isDark) Color(0xFF9688FF) else ConceptVioletAccent
-                val podBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF1A1E36), Color(0xFF121829)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xFFEEEBFF), Color(0xFFEAF4FF)))
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = Color.Transparent,
-                    shadowElevation = 0.dp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .concept3DCard(
-                            cornerRadius = 20.dp,
-                            isDark = isDark,
-                            accent = ConceptVioletAccent,
-                            elevation = 1.1f
-                        )
-                        .conceptFlowingBorder(
-                            cornerRadius = 20.dp,
-                            isDark = isDark,
-                            accent = ConceptVioletAccent,
-                            accent2 = ConceptCyanAccent,
-                            strokeWidth = 1.6.dp,
-                            durationMs = 5200
-                        )
-                        .softCardClickable(shape = RoundedCornerShape(20.dp)) { showFocusPodSheet = true }
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(podBrush)
-                            .padding(horizontal = 14.dp, vertical = 11.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RefinedShortcutBadge(
-                            glyph = LibraryShortcutGlyph.FOCUS_POD,
-                            accentColor = podAccent,
-                            size = 40.dp
-                        )
-
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        val isEn = com.concept.music.util.LocalIsEnglishUi.current
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = if (isEn) "Focus Pod" else "概念胶囊 · Focus Pod",
-                                    style = MaterialTheme.typography.titleSmall.copy(
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    ),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                if (focusPodState.isRunning) {
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = if (isEn) focusPodState.formattedRemaining else "专注 ${focusPodState.formattedRemaining}",
-                                        color = podAccent,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum")
-                                    )
-                                }
-                            }
-                            if (!isEn || focusPodState.activeTracks.isNotEmpty()) {
-                                Text(
-                                    text = if (focusPodState.activeTracks.isNotEmpty()) {
-                                        if (isEn) "${focusPodState.activeTracks.size} ambient active" else "正在混音 ${focusPodState.activeTracks.size} 路环境音"
-                                    } else {
-                                        "专注定时与环境伴音舱"
-                                    },
-                                    style = MaterialTheme.typography.bodySmall.copy(
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        fontSize = 11.sp
-                                    ),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.width(6.dp))
-
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = if (isEn) {
-                                    if (podActive) "Open" else "Start"
-                                } else {
-                                    if (podActive) "控制台" else "开启心流"
-                                },
-                                color = podAccent,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(modifier = Modifier.width(2.dp))
-                            Icon(
-                                imageVector = Icons.Rounded.ChevronRight,
-                                contentDescription = null,
-                                tint = podAccent,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.height(14.dp))
-            }
-
             // 5. 开放式极简音乐资产导航栏（右侧收敛为「+」与「更多」，保障 38dp+ 热区且不挤压 Tab）
             item(key = "lib_asset_tabs", contentType = "lib_asset_tabs") {
                 val isEn = com.concept.music.util.LocalIsEnglishUi.current
@@ -621,7 +619,25 @@ fun LibraryScreen(
                     ConceptCategoryTabItem("3", if (isEn) "Purchased" else "已购", (purchasedSongs.size + purchasedAlbums.size).toString(), conceptGoldAccentColor())
                 )
 
-                Column(modifier = Modifier.fillMaxWidth()) {
+                // 资产导航：玻璃胶囊边框包裹，四个 Tab 有明确轮廓与存在感
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (isDark) 0.42f else 0.55f),
+                    shadowElevation = 0.dp,
+                    border = androidx.compose.foundation.BorderStroke(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (isDark) 0.75f else 0.9f)
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .concept3DCard(
+                            cornerRadius = 18.dp,
+                            isDark = isDark,
+                            accent = ConceptPrimary,
+                            elevation = 0.9f
+                        )
+                ) {
+                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)) {
                     ConceptSlidingCategoryTabs(
                         tabs = assetTabs,
                         selectedKey = selectedTab.toString(),
@@ -757,6 +773,7 @@ fun LibraryScreen(
                         modifier = libraryL2SwipeController.markL1BoundaryBottom()
                     )
                     Spacer(modifier = Modifier.height(6.dp))
+                }
                 }
             }
 
@@ -1293,19 +1310,7 @@ fun LibraryScreen(
                         modifier = Modifier.weight(1f),
                         contentAlignment = Alignment.CenterStart
                     ) {
-                        Text(
-                            text = com.concept.music.util.breezeText("我的", "Library"),
-                            style = MaterialTheme.typography.headlineMedium.copy(
-                                fontWeight = FontWeight.Black,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontSize = 24.sp
-                            ),
-                            modifier = Modifier.graphicsLayer {
-                                val sf = scrollFractionState.value
-                                alpha = (1f - sf * 1.5f).coerceIn(0f, 1f)
-                                translationY = -10.dp.toPx() * sf
-                            }
-                        )
+                        // 顶部不再放大标题「我的」：左右对齐更对称，图标独占右侧
 
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
