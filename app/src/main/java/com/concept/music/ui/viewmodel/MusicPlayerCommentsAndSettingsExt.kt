@@ -33,21 +33,19 @@ internal fun MusicPlayerViewModel.setPreferredQualityImpl(quality: AudioQuality)
         val tierPref = com.concept.music.data.kugou.ViperQualityPreference.load()
         val ctx = com.concept.music.data.vip.VipManager.appContext
         if (!tier.isSvip && source == "酷狗") {
-            ctx?.let {
-                android.widget.Toast.makeText(
-                    it,
+            if (ctx != null) {
+                com.concept.music.ui.components.ConceptToast.show(
                     "这首歌来自「酷狗」源，「${tierPref.label}」需要超级VIP；你当前是${tier.label}",
-                    android.widget.Toast.LENGTH_LONG
-                ).show()
+                    com.concept.music.ui.components.ConceptToast.ACCENT_WARN
+                )
             }
             return
         }
-        ctx?.let {
-            android.widget.Toast.makeText(
-                it,
+        if (ctx != null) {
+            com.concept.music.ui.components.ConceptToast.show(
                 "当前音源：$source · 已按「${tierPref.label}」请求",
-                android.widget.Toast.LENGTH_SHORT
-            ).show()
+                com.concept.music.ui.components.ConceptToast.ACCENT_VIP
+            )
         }
     }
     if (mutableState.value.preferredQuality == quality) return

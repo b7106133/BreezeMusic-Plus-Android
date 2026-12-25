@@ -148,6 +148,22 @@ internal fun UnifiedProfileAndGradeCard(
                             if (vipTier != com.concept.music.data.vip.VipTier.FREE) {
                                 com.concept.music.ui.components.VipTierBadge(vipTier)
                             }
+                            // VIP 徽章后面直接给「切换账号」，不用绕到右侧账号管理
+                            Surface(
+                                shape = CircleShape,
+                                color = ConceptPrimary.copy(alpha = 0.12f),
+                                modifier = Modifier.softClickable(onClick = onAccountAction)
+                            ) {
+                                Text(
+                                    text = if (isEn) "Switch" else "切换账号",
+                                    color = ConceptPrimary,
+                                    fontSize = 9.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.5.dp)
+                                )
+                            }
                         }
                     }
 

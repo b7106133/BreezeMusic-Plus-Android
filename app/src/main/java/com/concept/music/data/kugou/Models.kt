@@ -270,10 +270,10 @@ data class VipSnapshot(
                     val expiry = parseExpiry(raw)
                     val isBusiActive = fallbackItem?.number("is_vip") == 1 && (expiry == null || expiry.isAfter(now))
                     // 兜底：若 busi_vip 未包含该条目但顶层明确标记 is_vip=1，则按 vip_type 映射权益状态，防止正式 VIP 误报未开通
-                    val matchesTopFallback = !isBusiActive && fallbackItem == null && topActive && (
-                        (type == "svip" && topVipType == 6) ||
-                            (type == "tvip" && topVipType != 6)
-                        )
+                    // 注意：vip_type=6 是「概念VIP」，绝不是超级VIP。
+                    // 超级VIP 只认 busi_vip 里真实 product_type=svip 且 is_vip=1 的条目，杜绝概念VIP 被显示成超级VIP。
+                    val matchesTopFallback = !isBusiActive && fallbackItem == null && topActive &&
+                        type == "tvip" && topVipType > 0 && topVipType != 2
                     if (matchesTopFallback) {
                         VipBenefit(type, true, topExpiry, topRawExpiry)
                     } else {
@@ -283,7 +283,6 @@ data class VipSnapshot(
             }
             val resolvedVipType = when {
                 topVipType > 0 -> topVipType
-                parsedBenefits.any { it.type == "svip" && it.active } -> 6
                 parsedBenefits.any { it.active } -> 1
                 else -> 0
             }

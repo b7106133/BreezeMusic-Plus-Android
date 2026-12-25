@@ -1,5 +1,6 @@
 package com.concept.music.ui.components
 
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import android.widget.Toast
@@ -243,6 +244,9 @@ internal fun QualitySelectDialog(
 
                     val isEnQOpt = com.concept.music.util.LocalIsEnglishUi.current
                     val selectedViperTier = com.concept.music.data.kugou.ViperQualityPreference.load()
+                    val vipTierNow = com.concept.music.data.vip.VipTierResolver.of(
+                        com.concept.music.data.vip.VipManager.vip.state.collectAsState().value
+                    )
                     val renderQualityRow: @Composable (String, String, Boolean, () -> Unit) -> Unit =
                         { rowLabel, rowDesc, rowSelected, rowAction ->
                             Row(
@@ -292,9 +296,11 @@ internal fun QualitySelectDialog(
                                     Triple("蝰蛇全景声", "Viper Atmos · 空间全景声（SVIP）", com.concept.music.data.kugou.ViperTier.ATMOS)
                                 )
                                 tiers.forEach { tier ->
-                                    val tierLabel = tier.first
-                                    val tierDesc = tier.second
                                     val tierValue = tier.third
+                                    // 非超级VIP：蝰蛇两档显示锁定标记与「超级VIP 专享」，Hi-Res 档不受限
+                                    val locked = tierValue != com.concept.music.data.kugou.ViperTier.HIRES && !vipTierNow.isSvip
+                                    val tierLabel = if (locked) "🔒 ${tier.first}" else tier.first
+                                    val tierDesc = if (locked) "超级VIP 专享 · ${tier.second}" else tier.second
                                     renderQualityRow(
                                         tierLabel,
                                         tierDesc,

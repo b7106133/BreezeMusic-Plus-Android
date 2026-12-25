@@ -1,5 +1,6 @@
 package com.concept.music.ui.components
 
+import androidx.compose.runtime.collectAsState
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -301,6 +302,8 @@ private fun VipCenterContentBody(
 
     val renderVipHeroAndAutoClaim: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        // 0. 三档权益对照（畅听 / 概念 / 超级），当前档位高亮
+        VipTierBenefitsCard()
         // 1. 概念版 VIP 会员核心权益卡
         Surface(
             shape = RoundedCornerShape(24.dp),
@@ -975,5 +978,97 @@ private fun LegendDot(color: Color, label: String) {
             fontSize = 11.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+
+/**
+ * 三档权益对照卡：严格按酷狗官方体系分档，用户能一眼看出自己少了哪一块，
+ * 也是「我到底是哪档」的兜底说明。
+ */
+@Composable
+private fun VipTierBenefitsCard() {
+    val current = com.concept.music.data.vip.VipTierResolver.of(
+        com.concept.music.data.vip.VipManager.vip.state.collectAsState().value
+    )
+    val rows = listOf(
+        com.concept.music.data.vip.VipTier.CHANGTING to listOf(
+            "标准 / SQ 无损音质",
+            "去广告、每日推荐无限制",
+            "畅听专属徽章"
+        ),
+        com.concept.music.data.vip.VipTier.CONCEPT to listOf(
+            "包含畅听VIP 全部权益",
+            "Hi-Res 24bit 音质",
+            "概念专属头像挂件 + 评论优先展示"
+        ),
+        com.concept.music.data.vip.VipTier.SVIP to listOf(
+            "包含概念VIP 全部权益",
+            "蝰蛇母带 / 蝰蛇全景声",
+            "全部音源通道解锁 + 节日限定挂件"
+        )
+    )
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = Color(0xFF12161F).copy(alpha = 0.72f),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "会员权益对照",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Black,
+                    color = Color.White
+                )
+                Text(
+                    text = "当前：${current.label}",
+                    fontSize = 11.sp,
+                    color = Color.White.copy(alpha = 0.6f)
+                )
+            }
+            rows.forEach { (tier, benefits) ->
+                val active = tier == current
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(
+                            if (active) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.04f)
+                        )
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        VipTierBadge(tier = tier, compact = true)
+                        if (active) {
+                            Text(
+                                text = "● 当前",
+                                fontSize = 10.sp,
+                                color = Color(0xFF28C76F),
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                    benefits.forEach { line ->
+                        Text(
+                            text = line,
+                            fontSize = 11.5.sp,
+                            color = Color.White.copy(alpha = if (active) 0.9f else 0.62f)
+                        )
+                    }
+                }
+            }
+        }
     }
 }

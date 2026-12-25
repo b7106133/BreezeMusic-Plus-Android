@@ -22,10 +22,16 @@ object VipTierResolver {
     /** 解析顺序：超级VIP > 概念VIP > 畅听VIP > 免费。 */
     fun of(state: VipUiState): VipTier {
         val snapshot = state.snapshot
-        if (snapshot.active("svip")) return VipTier.SVIP
-        if (snapshot.vipType == 6) return VipTier.CONCEPT
-        if (snapshot.active("tvip")) return VipTier.CHANGTING
-        return VipTier.FREE
+        val hasSvip = snapshot.active("svip")
+        val hasTvip = snapshot.active("tvip")
+        return when {
+            hasSvip -> VipTier.SVIP
+            hasTvip && snapshot.vipType == 6 -> VipTier.CONCEPT
+            hasTvip -> VipTier.CHANGTING
+            snapshot.isVip && snapshot.vipType == 6 -> VipTier.CONCEPT
+            snapshot.isVip -> VipTier.CHANGTING
+            else -> VipTier.FREE
+        }
     }
 
     /** 未登录一律视为免费用户。 */
