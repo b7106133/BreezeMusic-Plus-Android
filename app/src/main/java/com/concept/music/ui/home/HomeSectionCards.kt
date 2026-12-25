@@ -84,106 +84,113 @@ internal fun DiscoverTopHeader(
         }
     }
 
+    // 顶部一条线：问候语 → 长条搜索（占中段） → 「听」小胶囊（右侧收口）
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 6.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+            .padding(top = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            if (!isEn) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(timeGreeting.third)
-                    )
-                    Spacer(modifier = Modifier.width(7.dp))
-                    Text(
-                        text = timeGreeting.second,
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            letterSpacing = 0.2.sp,
-                            fontSize = 12.sp
-                        ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+        if (!isEn) {
+            Row(
+                modifier = Modifier.weight(0.82f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(5.dp)
+                        .clip(CircleShape)
+                        .background(timeGreeting.third)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = timeGreeting.second,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 11.5.sp
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+        }
+
+        // 长条搜索：吃掉中段剩余宽度
+        Surface(
+            shape = CircleShape,
+            color = conceptFloatingCardColor(),
+            shadowElevation = 0.dp,
+            modifier = Modifier
+                .weight(1.18f)
+                .height(32.dp)
+                .concept3DCard(
+                    cornerRadius = 16.dp,
+                    isDark = LocalIsDarkTheme.current,
+                    accent = ConceptPrimary,
+                    elevation = 0.85f
+                )
+                .softCardClickable(shape = CircleShape, onClick = onSearchClick)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Search,
+                    contentDescription = if (isEn) "Search" else "搜索",
+                    tint = ConceptPrimary,
+                    modifier = Modifier.size(14.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = if (isEn) "Search" else "搜索",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
 
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(6.dp))
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        // 「听」小胶囊：尺寸与搜索条等高，不再抢视觉重量
+        Surface(
+            shape = CircleShape,
+            color = conceptFloatingCardColor(),
+            shadowElevation = 0.dp,
+            modifier = Modifier
+                .height(32.dp)
+                .concept3DCard(
+                    cornerRadius = 16.dp,
+                    isDark = LocalIsDarkTheme.current,
+                    accent = ConceptMintAccent,
+                    elevation = 0.85f
+                )
+                .conceptFlowingBorder(
+                    cornerRadius = 16.dp,
+                    isDark = LocalIsDarkTheme.current,
+                    accent = ConceptMintAccent,
+                    accent2 = ConceptCyanAccent,
+                    strokeWidth = 1.2.dp,
+                    durationMs = 3800
+                )
+                .softCardClickable(shape = CircleShape, onClick = onRecognizeClick)
         ) {
-            Surface(
-                shape = CircleShape,
-                color = conceptFloatingCardColor(),
-                shadowElevation = 0.dp,
-                modifier = Modifier
-                    .height(36.dp)
-                    .concept3DCard(
-                        cornerRadius = 18.dp,
-                        isDark = LocalIsDarkTheme.current,
-                        accent = ConceptMintAccent,
-                        elevation = 0.9f
-                    )
-                    .conceptFlowingBorder(
-                        cornerRadius = 18.dp,
-                        isDark = LocalIsDarkTheme.current,
-                        accent = ConceptMintAccent,
-                        accent2 = ConceptCyanAccent,
-                        strokeWidth = 1.3.dp,
-                        durationMs = 3600
-                    )
-                    .softCardClickable(shape = CircleShape, onClick = onRecognizeClick)
+            Row(
+                modifier = Modifier.padding(horizontal = 9.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    BreezeAudioMatchIcon(modifier = Modifier.size(17.dp))
-                    Spacer(modifier = Modifier.width(5.dp))
-                    Text(
-                        text = "听",
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-            }
-
-            Surface(
-                shape = CircleShape,
-                color = conceptFloatingCardColor(),
-                shadowElevation = 0.dp,
-                modifier = Modifier
-                    .height(36.dp)
-                    .softCardClickable(shape = CircleShape, onClick = onSearchClick)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Search,
-                        contentDescription = if (isEn) "Search" else "搜索",
-                        tint = ConceptPrimary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(5.dp))
-                    Text(
-                        text = if (isEn) "Search" else "搜索",
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
+                BreezeAudioMatchIcon(modifier = Modifier.size(14.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "听",
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
     }
