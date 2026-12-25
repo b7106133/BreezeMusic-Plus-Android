@@ -988,9 +988,8 @@ private fun LegendDot(color: Color, label: String) {
  */
 @Composable
 private fun VipTierBenefitsCard() {
-    val current = com.concept.music.data.vip.VipTierResolver.of(
-        com.concept.music.data.vip.VipManager.vip.state.collectAsState().value
-    )
+    val vipState = com.concept.music.data.vip.VipManager.vip.state.collectAsState().value
+    val current = com.concept.music.data.vip.VipTierResolver.of(vipState)
     val rows = listOf(
         com.concept.music.data.vip.VipTier.CHANGTING to listOf(
             "标准 / SQ 无损音质",
@@ -1034,6 +1033,11 @@ private fun VipTierBenefitsCard() {
                     color = Color.White.copy(alpha = 0.6f)
                 )
             }
+            Text(
+                text = "判定依据：vip_type=${vipState.snapshot.vipType} · 畅听权益${if (vipState.snapshot.active("tvip")) "✓" else "✗"} · 超级权益${if (vipState.snapshot.active("svip")) "✓" else "✗"}",
+                fontSize = 9.5.sp,
+                color = Color.White.copy(alpha = 0.34f)
+            )
             rows.forEach { (tier, benefits) ->
                 val active = tier == current
                 Column(

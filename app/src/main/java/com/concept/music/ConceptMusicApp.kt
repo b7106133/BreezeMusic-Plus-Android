@@ -92,6 +92,7 @@ class ConceptMusicApp : Application(), ImageLoaderFactory {
         ThemeManager.init(this)
         com.concept.music.data.kugou.ViperQualityPreference.init(this)
         com.concept.music.ui.theme.SnowEffectSettings.init(this)
+        com.concept.music.ui.theme.ConceptEffectSettings.init(this)
         com.concept.music.ui.components.ConceptToast.register(this)
         com.concept.music.service.AppPermissionManager.init(this)
         VipManager.initialize(this)

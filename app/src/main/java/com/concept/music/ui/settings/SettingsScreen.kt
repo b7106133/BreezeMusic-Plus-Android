@@ -988,7 +988,7 @@ fun SettingsScreen(
 
                                 item {
                                     SettingsSectionCard(
-                                        title = if (isEn) "Avatar Frames · 40" else "头像挂件 · 40 款",
+                                        title = if (isEn) "Avatar Frames · 50" else "头像挂件 · 50 款",
                                         icon = Icons.Rounded.AutoAwesome
                                     ) {
                                         val frameCtx = androidx.compose.ui.platform.LocalContext.current
@@ -1113,6 +1113,34 @@ fun SettingsScreen(
                                                     )
                                                 }
                                             }
+                                        }
+                                        Spacer(modifier = Modifier.height(12.dp))
+                                        val borderFx = com.concept.music.ui.theme.ConceptEffectSettings.enabled.value
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = if (isEn) "Border glow · roaming dots" else "边框流光 · 巡游光点",
+                                                    fontSize = 13.sp,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                                Text(
+                                                    text = if (isEn) "Off by default. Rotating light spots and stardust on card borders"
+                                                    else "默认关闭：卡片边框上的旋转光点、星尘、电弧，开了会有点花",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                            Spacer(modifier = Modifier.width(10.dp))
+                                            androidx.compose.material3.Switch(
+                                                checked = borderFx,
+                                                onCheckedChange = {
+                                                    com.concept.music.ui.theme.ConceptEffectSettings.setEnabled(it)
+                                                }
+                                            )
                                         }
                                     }
                                 }
@@ -1490,7 +1518,10 @@ fun SettingsScreen(
                                                     accentColor = ConceptMintAccent,
                                                     onClick = {
                                                         viewModel.setPreferredQuality(quality)
-                                                        Toast.makeText(context, if (isEn) "Quality: $qLabel" else "默认音质：${quality.label}", Toast.LENGTH_SHORT).show()
+                                                        com.concept.music.ui.components.ConceptToast.show(
+                                                            if (isEn) "Quality: $qLabel" else "默认音质已设为「${quality.label}」",
+                                                            com.concept.music.ui.components.ConceptToast.ACCENT_INFO
+                                                        )
                                                     }
                                                 )
                                             }

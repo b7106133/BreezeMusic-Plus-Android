@@ -451,7 +451,10 @@ private fun ViperPresetLibraryTab(
                                 onClick = {
                                     if (isSelected) {
                                         AudioEffectManager.setEnabled(false)
-                                        Toast.makeText(context, "已关闭音效", Toast.LENGTH_SHORT).show()
+                                        com.concept.music.ui.components.ConceptToast.show(
+                                            "已关闭音效",
+                                            com.concept.music.ui.components.ConceptToast.ACCENT_INFO
+                                        )
                                     } else {
                                         AudioEffectManager.setPreset(preset)
                                         Toast.makeText(context, "已启用：${preset.label}", Toast.LENGTH_SHORT).show()

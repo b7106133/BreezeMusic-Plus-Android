@@ -308,7 +308,11 @@ internal fun QualitySelectDialog(
                                     ) {
                                         com.concept.music.data.kugou.ViperQualityPreference.save(tierValue)
                                         onSelectQuality(AudioQuality.HI_RES)
-                                        Toast.makeText(context, "已切换音质：$tierLabel", Toast.LENGTH_SHORT).show()
+                                        com.concept.music.ui.components.ConceptToast.show(
+                                            "已切换音质：$tierLabel" + if (locked) "（需超级VIP，当前按可用档播放）" else "",
+                                            if (locked) com.concept.music.ui.components.ConceptToast.ACCENT_WARN
+                                            else com.concept.music.ui.components.ConceptToast.ACCENT_VIP
+                                        )
                                         requestDismiss()
                                     }
                                 }

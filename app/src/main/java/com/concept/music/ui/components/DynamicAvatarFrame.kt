@@ -81,7 +81,17 @@ enum class AvatarFrameStyle(val label: String) {
     CHRISTMAS("圣诞树"),
     SNOWMAN("雪人"),
     FIREWORK("烟花"),
-    RED_PACKET("红包");
+    RED_PACKET("红包"),
+    RAIN_DROPS("细雨"),
+    STORM_WIND("风雨"),
+    THUNDER_STORM("雷电"),
+    SNOWFALL("飘雪"),
+    GALE("疾风"),
+    CYCLONE("旋风"),
+    RAINBOW_ARC("彩虹桥"),
+    MIST("薄雾"),
+    SUN_RAYS("阳光"),
+    HAIL("冰雹");
 
     val isAnimated: Boolean get() = this != NONE
 }
@@ -1033,6 +1043,301 @@ fun DynamicAvatar(
                                 color = Color(0xFFB71C1C),
                                 radius = ringRadius * 0.11f,
                                 center = Offset(cx, cy + ringRadius * 0.20f)
+                            )
+                        }
+                    }
+                    AvatarFrameStyle.RAIN_DROPS -> {
+                        // 细雨：一圈内落下的细密雨丝，落地处泛起小水花
+                        drawCircle(
+                            color = Color(0xFF64B5F6).copy(alpha = 0.14f),
+                            radius = ringRadius,
+                            center = Offset(cx, cy),
+                            style = Stroke(width = outer * 0.015f)
+                        )
+                        repeat(18) { i ->
+                            val t = ((phase + i * 0.137f) % 1f)
+                            val x = cx + (((i * 53) % 100) / 100f - 0.5f) * ringRadius * 1.5f
+                            val yTop = cy - ringRadius * 0.95f + t * ringRadius * 1.75f
+                            val len = ringRadius * (0.16f + 0.08f * (i % 3))
+                            drawLine(
+                                color = Color(0xFF90CAF9).copy(alpha = 0.30f + 0.45f * (1f - t)),
+                                start = Offset(x, yTop),
+                                end = Offset(x - ringRadius * 0.03f, yTop + len),
+                                strokeWidth = outer * 0.022f,
+                                cap = StrokeCap.Round
+                            )
+                            if (t > 0.82f) {
+                                drawCircle(
+                                    color = Color(0xFFB3E5FC).copy(alpha = 0.35f),
+                                    radius = outer * 0.03f * (t - 0.82f) / 0.18f,
+                                    center = Offset(x, yTop + len + outer * 0.02f),
+                                    style = Stroke(width = outer * 0.012f)
+                                )
+                            }
+                        }
+                    }
+                    AvatarFrameStyle.STORM_WIND -> {
+                        // 风雨：斜雨 + 被吹动的风纹
+                        drawCircle(
+                            color = Color(0xFF4FC3F7).copy(alpha = 0.16f),
+                            radius = ringRadius,
+                            center = Offset(cx, cy),
+                            style = Stroke(width = outer * 0.02f)
+                        )
+                        repeat(14) { i ->
+                            val t = ((phase * 1.6f + i * 0.12f) % 1f)
+                            val x = cx - ringRadius + t * ringRadius * 2f
+                            val y = cy - ringRadius * 0.7f + ((i * 37) % 100) / 100f * ringRadius * 1.4f
+                            drawLine(
+                                color = Color(0xFF81D4FA).copy(alpha = 0.55f * (1f - t * 0.4f)),
+                                start = Offset(x, y),
+                                end = Offset(x - ringRadius * 0.20f, y + ringRadius * 0.18f),
+                                strokeWidth = outer * 0.022f,
+                                cap = StrokeCap.Round
+                            )
+                        }
+                        repeat(3) { k ->
+                            val wob = sin(phase * 2 * Math.PI + k).toFloat()
+                            val path = androidx.compose.ui.graphics.Path().apply {
+                                moveTo(cx - ringRadius * 0.7f, cy + ringRadius * (0.35f + k * 0.22f))
+                                cubicTo(
+                                    cx - ringRadius * 0.2f, cy + ringRadius * (0.2f + k * 0.22f) + wob * outer * 0.05f,
+                                    cx + ringRadius * 0.2f, cy + ringRadius * (0.5f + k * 0.22f) - wob * outer * 0.05f,
+                                    cx + ringRadius * 0.7f, cy + ringRadius * (0.3f + k * 0.22f)
+                                )
+                            }
+                            drawPath(
+                                path,
+                                Color(0xFFB3E5FC).copy(alpha = 0.30f + 0.12f * k),
+                                style = Stroke(width = outer * 0.02f, cap = StrokeCap.Round)
+                            )
+                        }
+                    }
+                    AvatarFrameStyle.THUNDER_STORM -> {
+                        // 雷电：暗云 + 折线闪电 + 整环闪光
+                        val flash = if ((phase * 6f % 1f) < 0.18f) 1f else 0.25f
+                        drawCircle(
+                            color = Color(0xFFFFF176).copy(alpha = 0.18f * flash),
+                            radius = ringRadius * 1.02f,
+                            center = Offset(cx, cy)
+                        )
+                        repeat(3) { k ->
+                            drawCircle(
+                                color = Color(0xFF546E7A).copy(alpha = 0.55f),
+                                radius = ringRadius * (0.30f - k * 0.04f),
+                                center = Offset(cx - ringRadius * (0.22f - k * 0.18f), cy - ringRadius * 0.42f + k * outer * 0.03f)
+                            )
+                        }
+                        val bolt = androidx.compose.ui.graphics.Path().apply {
+                            moveTo(cx + ringRadius * 0.06f, cy - ringRadius * 0.30f)
+                            lineTo(cx - ringRadius * 0.10f, cy + ringRadius * 0.02f)
+                            lineTo(cx + ringRadius * 0.02f, cy + ringRadius * 0.02f)
+                            lineTo(cx - ringRadius * 0.08f, cy + ringRadius * 0.44f)
+                            lineTo(cx + ringRadius * 0.16f, cy - ringRadius * 0.04f)
+                            lineTo(cx + ringRadius * 0.04f, cy - ringRadius * 0.04f)
+                            close()
+                        }
+                        drawPath(bolt, Color(0xFFFFEB3B).copy(alpha = 0.55f + 0.45f * flash))
+                        drawCircle(
+                            color = Color(0xFFB0BEC5).copy(alpha = 0.16f),
+                            radius = ringRadius,
+                            center = Offset(cx, cy),
+                            style = Stroke(width = outer * 0.02f)
+                        )
+                    }
+                    AvatarFrameStyle.SNOWFALL -> {
+                        // 飘雪：雪花旋转下落
+                        drawCircle(
+                            color = Color(0xFFE1F5FE).copy(alpha = 0.16f),
+                            radius = ringRadius,
+                            center = Offset(cx, cy),
+                            style = Stroke(width = outer * 0.018f)
+                        )
+                        repeat(16) { i ->
+                            val t = ((phase + i * 0.093f) % 1f)
+                            val sway = sin(phase * 4 * Math.PI + i).toFloat() * outer * 0.05f
+                            val x = cx + (((i * 61) % 100) / 100f - 0.5f) * ringRadius * 1.5f + sway
+                            val y = cy - ringRadius + t * ringRadius * 2f
+                            val r = outer * (0.016f + 0.012f * (i % 3))
+                            val a = 0.35f + 0.55f * (1f - t)
+                            rotate(angle * 0.3f + i * 24f, pivot = Offset(x, y)) {
+                                repeat(3) { arm ->
+                                    val rad = Math.toRadians((arm * 60f).toDouble())
+                                    drawLine(
+                                        color = Color.White.copy(alpha = a),
+                                        start = Offset(x - (cos(rad) * r).toFloat(), y - (sin(rad) * r).toFloat()),
+                                        end = Offset(x + (cos(rad) * r).toFloat(), y + (sin(rad) * r).toFloat()),
+                                        strokeWidth = outer * 0.008f,
+                                        cap = StrokeCap.Round
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    AvatarFrameStyle.GALE -> {
+                        // 疾风：三道风纹环绕 + 前沿粒子
+                        drawCircle(
+                            color = Color(0xFF80DEEA).copy(alpha = 0.14f),
+                            radius = ringRadius,
+                            center = Offset(cx, cy),
+                            style = Stroke(width = outer * 0.02f)
+                        )
+                        repeat(3) { k ->
+                            val baseY = cy - ringRadius * 0.32f + k * ringRadius * 0.32f
+                            rotate(sin(phase * 2 * Math.PI + k).toFloat() * 4f, pivot = Offset(cx, baseY)) {
+                                val path = androidx.compose.ui.graphics.Path().apply {
+                                    moveTo(cx - ringRadius * 0.85f, baseY)
+                                    cubicTo(
+                                        cx - ringRadius * 0.3f, baseY - outer * 0.10f,
+                                        cx + ringRadius * 0.25f, baseY + outer * 0.10f,
+                                        cx + ringRadius * 0.78f, baseY - outer * 0.02f
+                                    )
+                                }
+                                drawPath(
+                                    path,
+                                    Color(0xFFB2EBF2).copy(alpha = 0.62f - k * 0.12f),
+                                    style = Stroke(width = outer * 0.024f, cap = StrokeCap.Round)
+                                )
+                            }
+                            val headX = cx + ringRadius * 0.78f
+                            drawCircle(
+                                color = Color.White.copy(alpha = 0.55f),
+                                radius = outer * 0.022f,
+                                center = Offset(headX, baseY - outer * 0.02f)
+                            )
+                        }
+                    }
+                    AvatarFrameStyle.CYCLONE -> {
+                        // 旋风：三条螺旋臂绕心旋转
+                        drawCircle(
+                            color = Color(0xFF9FA8DA).copy(alpha = 0.14f),
+                            radius = ringRadius,
+                            center = Offset(cx, cy),
+                            style = Stroke(width = outer * 0.02f)
+                        )
+                        repeat(3) { arm ->
+                            val path = androidx.compose.ui.graphics.Path()
+                            var first = true
+                            repeat(26) { step ->
+                                val t = step / 25f
+                                val radius = ringRadius * (0.92f - t * 0.72f)
+                                val theta = Math.toRadians(
+                                    (angle * 1.6f + arm * 120f + t * 420f).toDouble()
+                                )
+                                val px = cx + (cos(theta) * radius).toFloat()
+                                val py = cy + (sin(theta) * radius).toFloat()
+                                if (first) {
+                                    path.moveTo(px, py); first = false
+                                } else path.lineTo(px, py)
+                            }
+                            drawPath(
+                                path,
+                                Color(0xFFB39DDB).copy(alpha = 0.55f - arm * 0.10f),
+                                style = Stroke(width = outer * 0.026f, cap = StrokeCap.Round)
+                            )
+                        }
+                    }
+                    AvatarFrameStyle.RAINBOW_ARC -> {
+                        // 彩虹桥：七色同心弧，缓慢呼吸
+                        val breathe = 0.75f + 0.25f * (0.5f + 0.5f * sin(phase * 2 * Math.PI).toFloat())
+                        val colors = listOf(
+                            Color(0xFFFF5252), Color(0xFFFF9800), Color(0xFFFFEB3B),
+                            Color(0xFF4CAF50), Color(0xFF29B6F6), Color(0xFF3F51B5), Color(0xFF9C27B0)
+                        )
+                        colors.forEachIndexed { i, color ->
+                            val inset = outer * (0.03f + i * 0.028f)
+                            drawArc(
+                                color = color.copy(alpha = 0.62f * breathe),
+                                startAngle = 180f + 10f,
+                                sweepAngle = 160f,
+                                useCenter = false,
+                                topLeft = Offset(cx - ringRadius + inset, cy - ringRadius + inset),
+                                size = androidx.compose.ui.geometry.Size(
+                                    (ringRadius - inset) * 2f, (ringRadius - inset) * 2f
+                                ),
+                                style = Stroke(width = outer * 0.022f, cap = StrokeCap.Round)
+                            )
+                        }
+                    }
+                    AvatarFrameStyle.MIST -> {
+                        // 薄雾：三个大光斑缓慢漂移
+                        repeat(3) { k ->
+                            val t = (phase + k * 0.33f) % 1f
+                            val x = cx + sin(t * 2 * Math.PI + k).toFloat() * ringRadius * 0.5f
+                            val y = cy + cos(t * 2 * Math.PI + k * 1.3).toFloat() * ringRadius * 0.35f
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    listOf(Color.White.copy(alpha = 0.16f), Color.Transparent),
+                                    center = Offset(x, y),
+                                    radius = ringRadius * 0.62f
+                                ),
+                                radius = ringRadius * 0.62f,
+                                center = Offset(x, y)
+                            )
+                        }
+                        drawCircle(
+                            color = Color.White.copy(alpha = 0.12f),
+                            radius = ringRadius,
+                            center = Offset(cx, cy),
+                            style = Stroke(width = outer * 0.018f)
+                        )
+                    }
+                    AvatarFrameStyle.SUN_RAYS -> {
+                        // 阳光：放射光线旋转 + 中心暖光
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                listOf(Color(0xFFFFF59D).copy(alpha = 0.30f), Color.Transparent),
+                                center = Offset(cx, cy),
+                                radius = outer * 0.42f
+                            ),
+                            radius = outer * 0.42f,
+                            center = Offset(cx, cy)
+                        )
+                        repeat(12) { i ->
+                            val a = Math.toRadians((angle * 0.4f + i * 30f).toDouble())
+                            val pulse = 0.7f + 0.3f * sin(phase * 2 * Math.PI + i * 0.7).toFloat()
+                            val r1 = outer * 0.24f
+                            val r2 = outer * 0.40f * pulse
+                            drawLine(
+                                brush = Brush.linearGradient(
+                                    listOf(Color(0xFFFFD54F).copy(alpha = 0.85f), Color(0xFFFFAB40).copy(alpha = 0.05f)),
+                                    start = Offset(cx + (cos(a) * r1).toFloat(), cy + (sin(a) * r1).toFloat()),
+                                    end = Offset(cx + (cos(a) * r2).toFloat(), cy + (sin(a) * r2).toFloat())
+                                ),
+                                start = Offset(cx + (cos(a) * r1).toFloat(), cy + (sin(a) * r1).toFloat()),
+                                end = Offset(cx + (cos(a) * r2).toFloat(), cy + (sin(a) * r2).toFloat()),
+                                strokeWidth = outer * 0.028f,
+                                cap = StrokeCap.Round
+                            )
+                        }
+                        drawCircle(color = Color(0xFFFFE082).copy(alpha = 0.9f), radius = outer * 0.10f, center = Offset(cx, cy))
+                    }
+                    AvatarFrameStyle.HAIL -> {
+                        // 冰雹：带拖尾的白色冰球砸下
+                        drawCircle(
+                            color = Color(0xFFB3E5FC).copy(alpha = 0.14f),
+                            radius = ringRadius,
+                            center = Offset(cx, cy),
+                            style = Stroke(width = outer * 0.02f)
+                        )
+                        repeat(9) { i ->
+                            val t = ((phase * 1.3f + i * 0.155f) % 1f)
+                            val x = cx + (((i * 71) % 100) / 100f - 0.5f) * ringRadius * 1.35f
+                            val y = cy - ringRadius + t * ringRadius * 2f
+                            val r = outer * (if (i % 2 == 0) 0.030f else 0.022f)
+                            drawLine(
+                                color = Color.White.copy(alpha = 0.28f * (1f - t)),
+                                start = Offset(x, y - r * 3.2f),
+                                end = Offset(x, y),
+                                strokeWidth = r * 1.1f,
+                                cap = StrokeCap.Round
+                            )
+                            drawCircle(color = Color.White.copy(alpha = 0.9f), radius = r, center = Offset(x, y))
+                            drawCircle(
+                                color = Color(0xFF81D4FA).copy(alpha = 0.6f),
+                                radius = r,
+                                center = Offset(x, y),
+                                style = Stroke(width = outer * 0.008f)
                             )
                         }
                     }

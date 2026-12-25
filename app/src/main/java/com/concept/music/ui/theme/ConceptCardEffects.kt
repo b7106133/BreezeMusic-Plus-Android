@@ -54,6 +54,8 @@ fun Modifier.conceptCardEffect(
     lineWidth: Dp = 1.3.dp
 ): Modifier = composed {
     if (effect == ConceptCardEffect.NONE) return@composed this
+    // 全局开关默认关闭：边框旋转光点只在「动效与性能」里手动开启后才绘制
+    if (!ConceptEffectSettings.enabled.value) return@composed this
     val transition = rememberInfiniteTransition(label = "cardEffect")
     val angle by transition.animateFloat(
         initialValue = 0f,

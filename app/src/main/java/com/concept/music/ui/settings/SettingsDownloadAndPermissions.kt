@@ -323,7 +323,10 @@ internal fun DownloadSettingsSectionContent(
                                     .weight(1f)
                                     .softCardClickable(shape = RoundedCornerShape(14.dp)) {
                                         MusicDownloadManager.setDefaultDownloadQuality(qOption)
-                                        Toast.makeText(context, "默认下载音质已设为 ${qOption.label}", Toast.LENGTH_SHORT).show()
+                                        com.concept.music.ui.components.ConceptToast.show(
+                                            "默认下载音质已设为「${qOption.label}」",
+                                            com.concept.music.ui.components.ConceptToast.ACCENT_INFO
+                                        )
                                     }
                             ) {
                                 Column(

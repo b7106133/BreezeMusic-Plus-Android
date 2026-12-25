@@ -24,11 +24,12 @@ object VipTierResolver {
         val snapshot = state.snapshot
         val hasSvip = snapshot.active("svip")
         val hasTvip = snapshot.active("tvip")
+        val conceptMarked = snapshot.vipType == 6
         return when {
+            // 概念VIP 标记优先：概念版接口会把概念VIP 混在 svip 条目里下发
+            conceptMarked && (hasTvip || snapshot.isVip) -> VipTier.CONCEPT
             hasSvip -> VipTier.SVIP
-            hasTvip && snapshot.vipType == 6 -> VipTier.CONCEPT
             hasTvip -> VipTier.CHANGTING
-            snapshot.isVip && snapshot.vipType == 6 -> VipTier.CONCEPT
             snapshot.isVip -> VipTier.CHANGTING
             else -> VipTier.FREE
         }

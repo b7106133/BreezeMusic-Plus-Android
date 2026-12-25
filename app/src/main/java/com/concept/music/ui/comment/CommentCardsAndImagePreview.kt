@@ -492,7 +492,7 @@ internal fun RootCommentCard(
         modifier = Modifier
             .fillMaxWidth()
             .conceptCardEffect(
-                effect = com.concept.music.ui.theme.ConceptCardEffect.ARC_PULSE,
+                effect = com.concept.music.ui.theme.ConceptCardEffect.NONE,
                 accent = palette.accent,
                 cornerRadius = 20.dp
             )
