@@ -159,7 +159,7 @@ suspend fun MusicApiRepository.postResourceComment(
     val cleanId = resourceId.trim()
     val cacheKey = "${targetType.name}:$cleanId"
     var resolvedPair = commentResolvedResourceCache[cacheKey]
-    if (resolvedPair == null && targetType != CommentTargetType.SONG && cleanId.isNotBlank()) {
+    if (resolvedPair == null && cleanId.isNotBlank()) {
         // 对齐 comment_playlist_send.js / comment_album_send.js：发评前若未缓存服务端资源映射则轻量预解析一次
         suspendRunCatching { fetchResourceComments(targetType, cleanId, type = "new", page = 1, pageSize = 1) }
         resolvedPair = commentResolvedResourceCache[cacheKey]
@@ -171,7 +171,18 @@ suspend fun MusicApiRepository.postResourceComment(
     val effectiveResourceName = resourceName.trim().ifBlank { resolvedPair?.second.orEmpty() }
     val clientTime = System.currentTimeMillis() / 1000
 
-    val resp = if (replyToCommentId != null) {
+    // 评论服务存在两套 appid 口径：概念版(3116/11440) 与标准版(1005/20489)。
+    // 服务端只认其中一套 key，客户端历史上混用过；这里两套都试，避免「参数验证失败」。
+    fun authPairs(standard: Boolean): Pair<String, String> =
+        if (standard) "1005" to "20489"
+        else KugouSigner.APP_ID.toString() to KugouSigner.CLIENT_VERSION.toString()
+
+    fun keyOf(standard: Boolean, extra: String): String =
+        if (standard) KugouSigner.paramsKeyStandard(clientTime, 1005, 20489, extra)
+        else KugouSigner.paramsKey(clientTime, extra)
+
+    suspend fun sendReply(standard: Boolean): ApiResponse {
+        val (appId, clientVer) = authPairs(standard)
         val query = linkedMapOf(
             "r" to "commentsv2/reply",
             "code" to code,
@@ -180,74 +191,40 @@ suspend fun MusicApiRepository.postResourceComment(
             "kugouid" to session.userId,
             "ver" to "6",
             "clienttoken" to session.token,
-            "appid" to KugouSigner.APP_ID.toString(),
-            "clientver" to KugouSigner.CLIENT_VERSION.toString(),
+            "appid" to appId,
+            "clientver" to clientVer,
             "mid" to d.mid,
             "clienttime" to clientTime.toString(),
-            // 回复接口的 key 必须把 content 一并参与签名（仅用 mid 会被服务端判定「验证参数失败」）
-            "key" to KugouSigner.paramsKey(clientTime, "${d.mid}$content"),
+            // 对齐官方 comment_floor_send：回复 key 只含 clienttime + mid，正文不参与签名
+            "key" to keyOf(standard, d.mid),
             "uuid" to "-",
             "dfid" to d.dfid.ifBlank { "-" },
-            "token" to session.token,
             "content" to content,
-            "tid" to replyToCommentId,
+            "tid" to replyToCommentId.orEmpty(),
             "is_t" to "1",
             "pid" to "0"
         )
-        val replyResp = try {
-            transport.callAdvanced(
-                path = "/index.php",
-                session = session,
-                query = query,
-                method = "POST",
-                headers = mapOf("x-router" to "m.comment.service.kugou.com"),
-                sign = false,
-                includeDefaultParams = false
-            )
-        } catch (e: ApiFailure) {
-            // 兜底：新版回复接口不接受旧参数时，退回 commentsv3/add + tid（服务端按 tid 挂载为楼中楼）
-            val fallbackContentData = JsonObject().apply {
-                addProperty("content", content)
-                add("images", JsonArray())
-            }
-            val fallbackPayloadJson = KugouSigner.gson.toJson(JsonObject().apply { add("data", fallbackContentData) })
-            val fallbackQuery = linkedMapOf(
-                "r" to "commentsv3/add",
-                "code" to code,
-                "childrenid" to effectiveResourceId,
-                "childrenname" to effectiveResourceName,
-                "kugouid" to session.userId,
-                "ver" to "6",
-                "clienttoken" to session.token,
-                "appid" to KugouSigner.APP_ID.toString(),
-                "clientver" to KugouSigner.CLIENT_VERSION.toString(),
-                "mid" to d.mid,
-                "clienttime" to clientTime.toString(),
-                "key" to KugouSigner.paramsKey(clientTime, "${d.mid}$fallbackPayloadJson"),
-                "uuid" to "-",
-                "dfid" to d.dfid.ifBlank { "-" },
-                "tid" to replyToCommentId,
-                "pid" to replyToCommentId,
-                "content" to content
-            )
-            transport.callAdvanced(
-                path = "/index.php",
-                session = session,
-                query = fallbackQuery,
-                method = "POST",
-                headers = mapOf("x-router" to "m.comment.service.kugou.com"),
-                sign = false,
-                includeDefaultParams = false
-            )
-        }
-        replyResp
-    } else {
-        val contentData = JsonObject().apply {
-            addProperty("content", content)
-            add("images", JsonArray())
-        }
-        val payloadObj = JsonObject().apply { add("data", contentData) }
-        val payloadJson = KugouSigner.gson.toJson(payloadObj)
+        return transport.callAdvanced(
+            path = "/index.php",
+            session = session,
+            query = query,
+            method = "POST",
+            headers = mapOf("x-router" to "m.comment.service.kugou.com"),
+            sign = false,
+            includeDefaultParams = false
+        )
+    }
+
+    val contentData = JsonObject().apply {
+        addProperty("content", content)
+        add("images", JsonArray())
+    }
+    val payloadObj = JsonObject().apply { add("data", contentData) }
+    val payloadJson = KugouSigner.gson.toJson(payloadObj)
+
+    // tid 非空时按 commentsv3/add 的楼中楼写法发送（旧 reply 接口被拒时的兜底）
+    suspend fun sendAdd(standard: Boolean, tid: String? = null): ApiResponse {
+        val (appId, clientVer) = authPairs(standard)
         val query = linkedMapOf(
             "r" to "commentsv3/add",
             "code" to code,
@@ -256,15 +233,19 @@ suspend fun MusicApiRepository.postResourceComment(
             "kugouid" to session.userId,
             "ver" to "6",
             "clienttoken" to session.token,
-            "appid" to KugouSigner.APP_ID.toString(),
-            "clientver" to KugouSigner.CLIENT_VERSION.toString(),
+            "appid" to appId,
+            "clientver" to clientVer,
             "mid" to d.mid,
             "clienttime" to clientTime.toString(),
-            "key" to KugouSigner.paramsKey(clientTime, "${d.mid}$payloadJson"),
+            "key" to keyOf(standard, "${d.mid}$payloadJson"),
             "uuid" to "-",
             "dfid" to d.dfid.ifBlank { "-" }
         )
-        transport.callAdvanced(
+        if (!tid.isNullOrBlank()) {
+            query["tid"] = tid
+            query["pid"] = tid
+        }
+        return transport.callAdvanced(
             path = "/index.php",
             session = session,
             query = query,
@@ -279,9 +260,25 @@ suspend fun MusicApiRepository.postResourceComment(
         )
     }
 
+    val isReplyTarget = replyToCommentId != null
+    val resp = try {
+        if (isReplyTarget) sendReply(false) else sendAdd(false)
+    } catch (first: ApiFailure) {
+        val alt = runCatching { if (isReplyTarget) sendReply(true) else sendAdd(true) }
+        if (alt.isSuccess) {
+            alt.getOrThrow()
+        } else if (isReplyTarget) {
+            runCatching { sendAdd(true, tid = replyToCommentId) }.getOrElse { throw first }
+        } else {
+            throw first
+        }
+    }
+
     val isMockEmpty = resp.body.entrySet().isEmpty() && resp.httpCode in 200..299
     if (!resp.success && !isMockEmpty) {
-        resp.requireSuccess()
+        // 把服务端错误码一起抛给界面，便于下次一眼定位是哪类参数被拒
+        val errCode = resp.code
+        throw ApiFailure(errCode, "${resp.resolveErrorMessage()}〔服务端码 $errCode〕", resp.effectiveSsaCode)
     }
     val respData = resp.data.obj("data") ?: resp.data
     val createdId = respData.text("id")
