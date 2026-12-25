@@ -988,6 +988,7 @@ private fun LegendDot(color: Color, label: String) {
  */
 @Composable
 private fun VipTierBenefitsCard() {
+    val ctxForClip = androidx.compose.ui.platform.LocalContext.current
     val vipState = com.concept.music.data.vip.VipManager.vip.state.collectAsState().value
     val current = com.concept.music.data.vip.VipTierResolver.of(vipState)
     val rows = listOf(
@@ -1038,6 +1039,51 @@ private fun VipTierBenefitsCard() {
                 fontSize = 9.5.sp,
                 color = Color.White.copy(alpha = 0.34f)
             )
+            // 官方 VipOverdueRemoteInfo 同款提醒：7 天内到期就在会员卡里亮一条
+            val expiring = vipState.snapshot.benefits.firstOrNull { b ->
+                b.active && b.expiresAt != null &&
+                    b.expiresAt.isBefore(java.time.Instant.now().plusSeconds(7 * 24 * 3600))
+            }
+            if (expiring != null) {
+                Text(
+                    text = "⏳ 你的${if (expiring.type == "svip") "超级VIP" else "畅听VIP"}将在 ${
+                        java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd")
+                            .withZone(java.time.ZoneId.systemDefault())
+                            .format(expiring.expiresAt)
+                    } 到期，记得续费",
+                    fontSize = 10.5.sp,
+                    color = Color(0xFFFFC341),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Color(0xFFFFC341).copy(alpha = 0.12f))
+                        .padding(horizontal = 8.dp, vertical = 5.dp)
+                )
+            }
+            if (vipState.snapshot.rawSummary.isNotBlank()) {
+                Text(
+                    text = "接口原值：${vipState.snapshot.rawSummary}（点此复制）",
+                    fontSize = 9.sp,
+                    color = Color.White.copy(alpha = 0.42f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable {
+                            runCatching {
+                                val cm = ctxForClip.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+                                    as android.content.ClipboardManager
+                                cm.setPrimaryClip(
+                                    android.content.ClipData.newPlainText("vip", vipState.snapshot.rawSummary)
+                                )
+                            }
+                            com.concept.music.ui.components.ConceptToast.show(
+                                "已复制会员原始字段，可直接发给开发者",
+                                com.concept.music.ui.components.ConceptToast.ACCENT_OK
+                            )
+                        }
+                        .padding(vertical = 2.dp)
+                )
+            }
             rows.forEach { (tier, benefits) ->
                 val active = tier == current
                 Column(

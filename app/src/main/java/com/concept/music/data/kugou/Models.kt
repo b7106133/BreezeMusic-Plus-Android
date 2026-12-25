@@ -224,7 +224,11 @@ data class VipBenefit(val type: String, val active: Boolean, val expiresAt: Inst
 data class VipSnapshot(
     val benefits: List<VipBenefit> = emptyList(),
     val checked: Boolean = false,
-    val vipType: Int = 0
+    val vipType: Int = 0,
+    /** 接口原始字段摘要，用于核对档位判定（product_type / vip_type / is_vip） */
+    val rawSummary: String = "",
+    /** 官方档位依据：vip_user_type 位掩码（位0=畅听，位3=豪华，位4=超级），-1 表示未下发 */
+    val vipUserType: Int = -1
 ) {
     val isVip: Boolean get() = benefits.any { it.active }
     fun active(type: String): Boolean = benefits.any { it.type == type && it.active }
@@ -285,6 +289,16 @@ data class VipSnapshot(
                     }
                 }
             }
+            val vipUserType = data.number("vip_user_type")
+                ?: data.number("vipusertype")
+                ?: data.number("vipUserType")
+                ?: -1
+            val rawSummary = items.take(3).joinToString(" ｜ ") { item ->
+                "pt=${item.text("product_type").orEmpty().ifBlank { "-" }}," +
+                    "vt=${item.number("vip_type") ?: -1}," +
+                    "iv=${item.number("is_vip") ?: -1}"
+            }.ifBlank { "顶层: vt=$topVipType, iv=${if (topIsVip) 1 else 0}" } +
+                " ｜ vut=$vipUserType"
             val hasConceptItem = items.any {
                 (it.number("vip_type") ?: 0) == 6 && it.number("is_vip") == 1
             }
@@ -293,7 +307,13 @@ data class VipSnapshot(
                 parsedBenefits.any { it.active } -> if (hasConceptItem) 6 else 1
                 else -> 0
             }
-            return VipSnapshot(parsedBenefits, checked = true, vipType = resolvedVipType)
+            return VipSnapshot(
+                parsedBenefits,
+                checked = true,
+                vipType = resolvedVipType,
+                rawSummary = rawSummary,
+                vipUserType = vipUserType
+            )
         }
         fun parseExpiry(value: String?): Instant? {
             if (value.isNullOrBlank()) return null

@@ -19,12 +19,30 @@ enum class VipTier(val label: String, val enLabel: String, val short: String) {
 }
 
 object VipTierResolver {
-    /** 解析顺序：超级VIP > 概念VIP > 畅听VIP > 免费。 */
+    /**
+     * 判定顺序，完全对齐官方酷狗 22.0.0 的位掩码口径：
+     * `com.kugou.android.useraccount.vippage.b2`（VipReportUtil$b.run 里映射成 vip_type）：
+     *   h(t) = t>=0 && (t and 16) != 0  -> 4 超级VIP
+     *   f(t) = t>=0 && (t and 8)  != 0  -> 3 豪华/概念档
+     *   e(t) = t>=0 && (t and 1)  != 0  -> 2 畅听VIP（音乐包）
+     *   否则                             -> 1 免费
+     * 接口没下发 vip_user_type 时，才回退到 busi_vip 的 product_type 判定。
+     */
     fun of(state: VipUiState): VipTier {
         val snapshot = state.snapshot
         val hasSvip = snapshot.active("svip")
         val hasTvip = snapshot.active("tvip")
         val conceptMarked = snapshot.vipType == 6
+        val userType = snapshot.vipUserType
+        if (userType >= 0) {
+            return when {
+                (userType and 16) != 0 -> VipTier.SVIP
+                (userType and 8) != 0 -> VipTier.CONCEPT
+                (userType and 1) != 0 -> VipTier.CHANGTING
+                conceptMarked -> VipTier.CONCEPT
+                else -> VipTier.FREE
+            }
+        }
         return when {
             // 概念VIP 标记优先：概念版接口会把概念VIP 混在 svip 条目里下发
             conceptMarked && (hasTvip || snapshot.isVip) -> VipTier.CONCEPT
