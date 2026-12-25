@@ -24,6 +24,32 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal fun MusicPlayerViewModel.setPreferredQualityImpl(quality: AudioQuality) {
+    if (quality == AudioQuality.HI_RES) {
+        // 蝰蛇母带 / 全景声是超级VIP权益：酷狗源直接拦下并说明这首歌来自哪个源，其它源给出源提示
+        val tier = com.concept.music.data.vip.VipTierResolver.of(
+            com.concept.music.data.vip.VipManager.vip.state.value
+        )
+        val source = lastPlaybackSourceLabel
+        val tierPref = com.concept.music.data.kugou.ViperQualityPreference.load()
+        val ctx = com.concept.music.data.vip.VipManager.appContext
+        if (!tier.isSvip && source == "酷狗") {
+            ctx?.let {
+                android.widget.Toast.makeText(
+                    it,
+                    "这首歌来自「酷狗」源，「${tierPref.label}」需要超级VIP；你当前是${tier.label}",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+            }
+            return
+        }
+        ctx?.let {
+            android.widget.Toast.makeText(
+                it,
+                "当前音源：$source · 已按「${tierPref.label}」请求",
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
     if (mutableState.value.preferredQuality == quality) return
     val currentSong = mutableState.value.currentSong
     mutableState.update { cur ->

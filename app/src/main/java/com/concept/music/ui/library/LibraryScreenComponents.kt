@@ -140,20 +140,13 @@ internal fun UnifiedProfileAndGradeCard(
                             modifier = Modifier.weight(1f, fill = false)
                         )
 
-                        if (isLoggedIn && isVip) {
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = VipGold.copy(alpha = 0.18f)
-                            ) {
-                                Text(
-                                    text = "VIP",
-                                    color = if (isDark) VipGold else Color(0xFFB87900),
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Black,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.5.dp)
-                                )
+                        if (isLoggedIn) {
+                            // 三档会员各用自己的徽章与图标，不再统一显示「VIP」
+                            val vipTierState = com.concept.music.data.vip.VipManager.vip.state
+                                .collectAsState().value
+                            val vipTier = com.concept.music.data.vip.VipTierResolver.of(true, vipTierState)
+                            if (vipTier != com.concept.music.data.vip.VipTier.FREE) {
+                                com.concept.music.ui.components.VipTierBadge(vipTier)
                             }
                         }
                     }

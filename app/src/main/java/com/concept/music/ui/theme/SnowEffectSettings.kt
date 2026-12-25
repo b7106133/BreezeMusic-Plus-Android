@@ -6,14 +6,14 @@ import androidx.compose.runtime.mutableStateOf
 
 /**
  * 卡片落雪动效的全局开关与密度。
- * 默认开启（低密度 10 颗），低端机可在设置里直接关掉，避免滚动时多卡片同时动画造成掉帧。
+ * 默认关闭（用户要求：默认不飘雪），需要时在设置「动效与性能」里手动打开。
  */
 object SnowEffectSettings {
     private const val PREFS = "concept_snow_effect"
     private const val KEY_ENABLED = "enabled"
     private const val KEY_DENSITY = "density"
 
-    val enabled = mutableStateOf(true)
+    val enabled = mutableStateOf(false)
     val density = mutableStateOf(10)
 
     private var prefs: SharedPreferences? = null
@@ -22,7 +22,7 @@ object SnowEffectSettings {
         if (prefs != null) return
         val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs = p
-        enabled.value = p.getBoolean(KEY_ENABLED, true)
+        enabled.value = p.getBoolean(KEY_ENABLED, false)
         density.value = p.getInt(KEY_DENSITY, 10).coerceIn(4, 28)
     }
 

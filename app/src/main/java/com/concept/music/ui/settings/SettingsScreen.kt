@@ -988,7 +988,7 @@ fun SettingsScreen(
 
                                 item {
                                     SettingsSectionCard(
-                                        title = if (isEn) "Avatar Frames · 30" else "头像挂件 · 30 款",
+                                        title = if (isEn) "Avatar Frames · 36" else "头像挂件 · 36 款",
                                         icon = Icons.Rounded.AutoAwesome
                                     ) {
                                         val frameCtx = androidx.compose.ui.platform.LocalContext.current

@@ -395,5 +395,7 @@ data class PlaybackResult(
     val climaxStartMs: Long = 0L,
     val climaxEndMs: Long = 0L,
     val isFreePart: Boolean = false,
-    val resolvedHash: String = ""
+    val resolvedHash: String = "",
+    /** 实际命中的音源平台：酷狗 / 网易云 / 酷我。 */
+    val sourceLabel: String = "酷狗"
 )

@@ -432,8 +432,14 @@ fun LibraryScreen(
                             }
                             Spacer(modifier = Modifier.width(9.dp))
                             Column(modifier = Modifier.weight(1f)) {
+                                val vipTierCombo = com.concept.music.data.vip.VipTierResolver.of(
+                                    isLoggedIn,
+                                    com.concept.music.data.vip.VipManager.vip.state.collectAsState().value
+                                )
                                 Text(
-                                    text = if (isEnCombo) "VIP" else "权益中心",
+                                    text = if (isEnCombo) "VIP"
+                                    else if (vipTierCombo != com.concept.music.data.vip.VipTier.FREE) vipTierCombo.label
+                                    else "权益中心",
                                     style = MaterialTheme.typography.titleSmall.copy(
                                         fontWeight = FontWeight.ExtraBold,
                                         fontSize = 14.sp

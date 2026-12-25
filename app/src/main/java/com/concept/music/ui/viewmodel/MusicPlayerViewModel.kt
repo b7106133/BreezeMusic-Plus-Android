@@ -1123,6 +1123,10 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
         val expireAtMs: Long
     )
 
+    /** 最近一次实际命中的音源平台，音质切换时用来提示“这首歌来自哪个源”。 */
+    @Volatile
+    internal var lastPlaybackSourceLabel: String = "酷狗"
+
     private val streamUrlCache = object : LinkedHashMap<String, CachedStreamInfo>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CachedStreamInfo>) = size > 32
     }
@@ -1379,6 +1383,7 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
                 if (url.isBlank()) {
                     throw IllegalStateException("该歌曲暂未获取到播放链接")
                 }
+                lastPlaybackSourceLabel = playbackResult.sourceLabel
                 if (cachedStreamResult == null) {
                     rememberStream(fastPlayCacheKey, playbackResult.copy(url = url))
                 }

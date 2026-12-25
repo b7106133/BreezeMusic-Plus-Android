@@ -154,7 +154,8 @@ private suspend fun neteaseCandidate(song: Song, keyword: String): PlaybackResul
         bitrateKbps = kbps.toInt(),
         fileSizeByte = size,
         isFreePart = false,
-        resolvedHash = "ne_$id"
+        resolvedHash = "ne_$id",
+        sourceLabel = "网易云"
     )
 }
 
@@ -200,7 +201,8 @@ private suspend fun kuwoCandidate(song: Song, keyword: String): PlaybackResult? 
             bitrateKbps = kbps.toInt(),
             fileSizeByte = 0L,
             isFreePart = false,
-            resolvedHash = "kw_${rid.removePrefix("MUSIC_")}"
+            resolvedHash = "kw_${rid.removePrefix("MUSIC_")}",
+            sourceLabel = "酷我"
         )
     }
     null
