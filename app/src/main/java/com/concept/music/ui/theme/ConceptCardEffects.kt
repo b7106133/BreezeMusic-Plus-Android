@@ -77,17 +77,26 @@ fun Modifier.conceptCardEffect(
                 val radiusPx = cornerPx.toPx()
                 when (effect) {
                     ConceptCardEffect.SWEEP_LIGHT -> {
+                        // 不再是大光球：三颗直径 ~9-13px 的小光点沿边框错落巡游
                         val perimeter = 2f * (w + h)
-                        val pos = pointOnRect(perimeter * phase, w, h)
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                colors = listOf(accent.copy(alpha = 0.55f), Color.Transparent),
-                                center = pos,
-                                radius = (w.coerceAtMost(h) * 0.34f).coerceAtLeast(36f)
-                            ),
-                            radius = (w.coerceAtMost(h) * 0.34f).coerceAtLeast(36f),
-                            center = pos
-                        )
+                        val glowRadius = (w.coerceAtMost(h) * 0.055f).coerceIn(6f, 13f)
+                        repeat(3) { k ->
+                            val spot = pointOnRect(perimeter * ((phase + k * 0.31f) % 1f), w, h)
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(accent.copy(alpha = 0.26f), Color.Transparent),
+                                    center = spot,
+                                    radius = glowRadius * 2.2f
+                                ),
+                                radius = glowRadius * 2.2f,
+                                center = spot
+                            )
+                            drawCircle(
+                                color = Color.White.copy(alpha = 0.62f),
+                                radius = glowRadius * 0.45f,
+                                center = spot
+                            )
+                        }
                         drawRoundRect(
                             brush = Brush.linearGradient(
                                 listOf(accent.copy(alpha = 0.10f), accent.copy(alpha = 0.42f), accent.copy(alpha = 0.10f)),

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -38,6 +39,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.PI
+import kotlin.math.sin
+import kotlin.random.Random
 import com.concept.music.ui.components.conceptSoftPopupShadow
 
 /**
@@ -74,13 +78,28 @@ fun Modifier.concept3DCard(
         )
     }
 
-    // 全站卡片动态光效：光点沿边框巡游（成本极低，仅 draw 阶段）
+    // 雪花粒子：每张卡片固定一组随机参数（remember 只生成一次，重组不跳动）
+    val flakes = remember {
+        val rnd = Random(System.nanoTime())
+        List(12) {
+            SnowFlake(
+                x = rnd.nextFloat(),
+                phase = rnd.nextFloat(),
+                speed = 0.55f + rnd.nextFloat() * 0.9f,
+                driftFreq = 0.6f + rnd.nextFloat() * 1.6f,
+                radiusDp = 0.7f + rnd.nextFloat() * 1.1f,
+                alpha = 0.28f + rnd.nextFloat() * 0.42f,
+                accentMix = rnd.nextInt(3) == 0
+            )
+        }
+    }
+    // 全站卡片动态光效：横扫周期比雪花慢一档，雪落更自然
     val flowTransition = rememberInfiniteTransition(label = "v3CardFlow")
     val flowPhase by flowTransition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 5200, easing = LinearEasing)
+            animation = tween(durationMillis = 9000, easing = LinearEasing)
         ),
         label = "v3CardFlowPhase"
     )
@@ -171,27 +190,34 @@ fun Modifier.concept3DCard(
             )
         }
 
-        // 巡游光点：沿卡片周长匀速滑动，让静态卡片有"活着"的感觉
-        val perimeter = 2f * (w + h)
-        val spot = pointOnRectPath(perimeter * flowPhase, w, h)
-        val haloRadius = (minOf(w, h) * 0.30f).coerceAtLeast(26f)
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(accent.copy(alpha = 0.32f), accent.copy(alpha = 0f)),
-                center = spot,
-                radius = haloRadius
-            ),
-            radius = haloRadius,
-            center = spot
-        )
+        // 零星落雪：每颗粒子自带随机横向位置 / 下落速度 / 相位，错落飘落，不再有大光球
+        flakes.forEach { flake ->
+            val t = (flowPhase * flake.speed + flake.phase) % 1f
+            val y = t * h
+            val drift = sin(t * 2f * PI.toFloat() * flake.driftFreq + flake.phase * 6.28f) * (w * 0.012f)
+            val x = flake.x * w + drift
+            // 上下各留 12% 做淡入淡出，避免雪粒凭空出现/消失
+            val fade = when {
+                t < 0.12f -> t / 0.12f
+                t > 0.82f -> (1f - t) / 0.18f
+                else -> 1f
+            }
+            val alpha = (fade * flake.alpha).coerceIn(0f, 1f)
+            if (alpha <= 0.01f) return@forEach
+            drawCircle(
+                color = if (flake.accentMix) accent.copy(alpha = alpha * 0.55f) else Color.White.copy(alpha = alpha),
+                radius = flake.radiusDp.dp.toPx(),
+                center = Offset(x, y)
+            )
+        }
 
-        // 流动渐变细描边（accent 从左上往右下扫）
+        // 极淡静态描边（取消原本沿对角扫过的高亮描边）
         drawRoundRect(
             brush = Brush.linearGradient(
                 colors = listOf(
-                    accent.copy(alpha = 0.06f),
-                    accent.copy(alpha = 0.22f + 0.10f * flowPhase),
-                    accent.copy(alpha = 0.06f)
+                    accent.copy(alpha = 0.05f),
+                    accent.copy(alpha = 0.12f),
+                    accent.copy(alpha = 0.05f)
                 ),
                 start = Offset(0f, 0f),
                 end = Offset(w, h)
@@ -203,6 +229,17 @@ fun Modifier.concept3DCard(
         )
     }
 }
+
+/** 一片雪：横向位置、相位、速度、漂移频率、半径、透明度。 */
+private data class SnowFlake(
+    val x: Float,
+    val phase: Float,
+    val speed: Float,
+    val driftFreq: Float,
+    val radiusDp: Float,
+    val alpha: Float,
+    val accentMix: Boolean
+)
 
 /** 沿矩形周长取点：从左上开始顺时针。 */
 private fun pointOnRectPath(distance: Float, w: Float, h: Float): Offset {
