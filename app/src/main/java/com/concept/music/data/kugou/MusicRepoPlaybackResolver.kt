@@ -458,7 +458,12 @@ internal suspend fun MusicApiRepository.resolveVipPrivResult(
             AudioQuality.STANDARD -> listOf("128", "320")
             AudioQuality.HIGH -> listOf("320", "128")
             AudioQuality.LOSSLESS -> listOf("flac", "320", "128")
-            AudioQuality.HI_RES -> listOf("high", "flac", "320", "128")
+            AudioQuality.HI_RES -> if (token.isNotBlank()) {
+                // 蝰蛇母带(viper_tape) / 蝰蛇全景声(viper_atmos) 优先，服务端无版权或不支持时自动回落 Hi-Res
+                listOf("viper_tape", "viper_atmos", "high", "flac", "320", "128")
+            } else {
+                listOf("high", "flac", "320", "128")
+            }
         }
 
         val qualitiesArr = JsonArray().apply {
@@ -749,6 +754,14 @@ internal suspend fun MusicApiRepository.resolveFallbackResult(
         val defaultQ = song.quality.ifBlank { "128" }
         candidates.add(primaryLower to defaultQ)
         candidates.add(primaryLower to "128")
+    }
+    // 蝰蛇母带：Hi-Res 曲目额外用 viper_tape 品质直取一次（需 VIP，失败自动跳过）
+    if (token.isNotBlank()) {
+        val masterHash = song.hashHiRes.ifBlank { cachedSpecs[AudioQuality.HI_RES]?.hash.orEmpty() }
+            .trim().lowercase()
+        if (masterHash.isNotBlank()) {
+            candidates.add(masterHash to "viper_tape")
+        }
     }
 
     for ((hashLower, qualityParam) in candidates) {
