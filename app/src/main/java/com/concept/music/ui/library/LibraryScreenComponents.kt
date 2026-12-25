@@ -319,7 +319,7 @@ internal fun MediaShortcutCard(
         color = Color.Transparent,
         shadowElevation = 0.dp,
         modifier = modifier
-            .heightIn(min = 92.dp)
+            .heightIn(min = 70.dp)
             .concept3DCard(
                 cornerRadius = 20.dp,
                 isDark = isDark,
@@ -340,15 +340,15 @@ internal fun MediaShortcutCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Brush.linearGradient(gradientColors))
-                .padding(horizontal = 14.dp, vertical = 16.dp),
+                .padding(horizontal = 11.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             RefinedShortcutBadge(
                 glyph = glyph,
                 accentColor = iconTint,
-                size = 44.dp
+                size = 34.dp
             )
-            Spacer(modifier = Modifier.width(11.dp))
+            Spacer(modifier = Modifier.width(9.dp))
             Column(modifier = Modifier.weight(1f)) {
                 val isEnCard = com.concept.music.util.LocalIsEnglishUi.current
                 if (isEnCard) {

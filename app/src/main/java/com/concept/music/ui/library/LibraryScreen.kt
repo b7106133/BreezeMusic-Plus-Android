@@ -342,7 +342,7 @@ fun LibraryScreen(
             contentPadding = PaddingValues(
                 start = horizontalPad,
                 end = horizontalPad,
-                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 60.dp,
+                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 50.dp,
                 // 手机端悬浮播放条顶边位于 navBarBottom + 128dp (底栏 60dp 避让 + 10dp 间隙 + 58dp 播放条高)，预留 20dp 呼吸空间彻底避免遮挡歌手/歌单末项；
                 // 平板端悬浮播放条位于 navBarBottom + 68dp，预留充裕留白与发现页视觉统一。
                 bottom = navBarBottomPadding + if (adaptiveInfo.isLargeScreenDevice) 124.dp else 148.dp
@@ -363,7 +363,7 @@ fun LibraryScreen(
                         }
                     }
                 )
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(10.dp))
             }
 
             // 2. VIP 权益中心 + 概念胶囊 · Focus Pod：同框左右分区（省纵向空间、层级一致）
@@ -403,7 +403,7 @@ fun LibraryScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 84.dp)
+                            .heightIn(min = 62.dp)
                             .background(comboBrush),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -413,13 +413,13 @@ fun LibraryScreen(
                                 .softCardClickable(shape = RoundedCornerShape(20.dp), pressScale = 0.97f) {
                                     if (onOpenVipCenter != null) onOpenVipCenter() else showVipCenterSheet = true
                                 }
-                                .padding(horizontal = 12.dp, vertical = 12.dp),
+                                .padding(horizontal = 11.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .size(30.dp)
+                                    .clip(RoundedCornerShape(10.dp))
                                     .background(Brush.linearGradient(listOf(goldCombo, Color(0xFFFF9F1C)))),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -427,7 +427,7 @@ fun LibraryScreen(
                                     imageVector = Icons.Rounded.WorkspacePremium,
                                     contentDescription = null,
                                     tint = Color(0xFF3A2600),
-                                    modifier = Modifier.size(21.dp)
+                                    modifier = Modifier.size(17.dp)
                                 )
                             }
                             Spacer(modifier = Modifier.width(9.dp))
@@ -453,7 +453,7 @@ fun LibraryScreen(
                         Box(
                             modifier = Modifier
                                 .width(1.dp)
-                                .height(38.dp)
+                                .height(30.dp)
                                 .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
                         )
 
@@ -461,13 +461,13 @@ fun LibraryScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .softCardClickable(shape = RoundedCornerShape(20.dp), pressScale = 0.97f) { showFocusPodSheet = true }
-                                .padding(horizontal = 12.dp, vertical = 12.dp),
+                                .padding(horizontal = 11.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .size(30.dp)
+                                    .clip(RoundedCornerShape(10.dp))
                                     .background(Brush.linearGradient(listOf(podComboAccent, ConceptCyanAccent))),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -475,7 +475,7 @@ fun LibraryScreen(
                                     imageVector = Icons.Rounded.SelfImprovement,
                                     contentDescription = null,
                                     tint = Color.White,
-                                    modifier = Modifier.size(21.dp)
+                                    modifier = Modifier.size(17.dp)
                                 )
                             }
                             Spacer(modifier = Modifier.width(9.dp))
@@ -503,7 +503,7 @@ fun LibraryScreen(
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(10.dp))
             }
 
             // 3. 紧凑 2×2 核心快捷入口网格（我喜欢的音乐 / 最近播放 / 音乐云盘 / 听歌排行），释放首屏给歌单资产
@@ -534,11 +534,11 @@ fun LibraryScreen(
 
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         MediaShortcutCard(
                             title = if (isEn) "Liked" else "我喜欢",
@@ -561,7 +561,7 @@ fun LibraryScreen(
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         val localAndCloudSubtitle = if (isEn) {
                             when {
@@ -606,7 +606,7 @@ fun LibraryScreen(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(12.dp))
             }
 
             // 5. 开放式极简音乐资产导航栏（右侧收敛为「+」与「更多」，保障 38dp+ 热区且不挤压 Tab）
