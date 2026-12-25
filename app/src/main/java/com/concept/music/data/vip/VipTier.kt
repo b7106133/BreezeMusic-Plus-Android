@@ -29,6 +29,7 @@ object VipTierResolver {
      * 接口没下发 vip_user_type 时，才回退到 busi_vip 的 product_type 判定。
      */
     fun of(state: VipUiState): VipTier {
+        VipTierOverride.tier.value?.let { return it }
         val snapshot = state.snapshot
         val hasSvip = snapshot.active("svip")
         val hasTvip = snapshot.active("tvip")

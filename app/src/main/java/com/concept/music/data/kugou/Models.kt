@@ -228,7 +228,9 @@ data class VipSnapshot(
     /** 接口原始字段摘要，用于核对档位判定（product_type / vip_type / is_vip） */
     val rawSummary: String = "",
     /** 官方档位依据：vip_user_type 位掩码（位0=畅听，位3=豪华，位4=超级），-1 表示未下发 */
-    val vipUserType: Int = -1
+    val vipUserType: Int = -1,
+    /** 会员接口原始 JSON（截断），用于一键复制给开发者核对 */
+    val rawJson: String = ""
 ) {
     val isVip: Boolean get() = benefits.any { it.active }
     fun active(type: String): Boolean = benefits.any { it.type == type && it.active }
@@ -312,7 +314,8 @@ data class VipSnapshot(
                 checked = true,
                 vipType = resolvedVipType,
                 rawSummary = rawSummary,
-                vipUserType = vipUserType
+                vipUserType = vipUserType,
+                rawJson = data.toString().take(4000)
             )
         }
         fun parseExpiry(value: String?): Instant? {

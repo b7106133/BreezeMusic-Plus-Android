@@ -1047,6 +1047,61 @@ fun SettingsScreen(
 
                                 item {
                                     SettingsSectionCard(
+                                        title = if (isEn) "VIP tier display" else "会员档位显示",
+                                        icon = Icons.Rounded.WorkspacePremium
+                                    ) {
+                                        val override = com.concept.music.data.vip.VipTierOverride.tier.value
+                                        Text(
+                                            text = if (isEn) "iOS official uses vip_user_type bitmask (16 super / 8 concept / 1 listen). If the API omits it, pin your real plan here."
+                                            else "官方按 vip_user_type 位掩码判档（16 超级 / 8 概念 / 1 畅听）。接口没下发或判错时，在这里锁定你的真实套餐。",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            listOf(
+                                                null to (if (isEn) "Auto" else "自动"),
+                                                com.concept.music.data.vip.VipTier.CHANGTING to "畅听VIP",
+                                                com.concept.music.data.vip.VipTier.CONCEPT to "概念VIP",
+                                                com.concept.music.data.vip.VipTier.SVIP to "超级VIP"
+                                            ).forEach { pair ->
+                                                val picked = override == pair.first
+                                                Surface(
+                                                    shape = CircleShape,
+                                                    color = if (picked) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+                                                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .softCardClickable(shape = CircleShape) {
+                                                            com.concept.music.data.vip.VipTierOverride.set(pair.first)
+                                                            com.concept.music.ui.components.ConceptToast.show(
+                                                                if (pair.first == null) "已切回自动判定" else "会员徽章已锁定为${pair.second}",
+                                                                com.concept.music.ui.components.ConceptToast.ACCENT_VIP
+                                                            )
+                                                        }
+                                                ) {
+                                                    Text(
+                                                        text = pair.second,
+                                                        fontSize = 11.sp,
+                                                        fontWeight = if (picked) FontWeight.Bold else FontWeight.Medium,
+                                                        color = if (picked) MaterialTheme.colorScheme.primary
+                                                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .padding(vertical = 7.dp),
+                                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                item {
+                                    SettingsSectionCard(
                                         title = if (isEn) "Motion & Performance" else "动效与性能",
                                         icon = Icons.Rounded.AutoAwesome
                                     ) {

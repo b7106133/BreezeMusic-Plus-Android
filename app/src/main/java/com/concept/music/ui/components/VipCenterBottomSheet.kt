@@ -1062,7 +1062,7 @@ private fun VipTierBenefitsCard() {
             }
             if (vipState.snapshot.rawSummary.isNotBlank()) {
                 Text(
-                    text = "接口原值：${vipState.snapshot.rawSummary}（点此复制）",
+                    text = "接口原值：${vipState.snapshot.rawSummary}（点此复制完整 JSON）",
                     fontSize = 9.sp,
                     color = Color.White.copy(alpha = 0.42f),
                     modifier = Modifier
@@ -1073,11 +1073,14 @@ private fun VipTierBenefitsCard() {
                                 val cm = ctxForClip.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
                                     as android.content.ClipboardManager
                                 cm.setPrimaryClip(
-                                    android.content.ClipData.newPlainText("vip", vipState.snapshot.rawSummary)
+                                    android.content.ClipData.newPlainText(
+                                        "vip",
+                                        vipState.snapshot.rawJson.ifBlank { vipState.snapshot.rawSummary }
+                                    )
                                 )
                             }
                             com.concept.music.ui.components.ConceptToast.show(
-                                "已复制会员原始字段，可直接发给开发者",
+                                "已复制会员接口原始 JSON，直接发给我就能定位",
                                 com.concept.music.ui.components.ConceptToast.ACCENT_OK
                             )
                         }
