@@ -26,6 +26,8 @@ import com.concept.music.data.model.*
 import com.concept.music.ui.components.LibraryShortcutGlyph
 import com.concept.music.ui.components.RefinedShortcutBadge
 import com.concept.music.ui.components.rememberOptimizedAsyncImageModel
+import com.concept.music.ui.components.AvatarFrameStore
+import com.concept.music.ui.components.DynamicAvatar
 import com.concept.music.ui.theme.concept3DCard
 import com.concept.music.ui.theme.conceptFlowingBorder
 import com.concept.music.ui.theme.ConceptMintAccent
@@ -105,33 +107,14 @@ internal fun UnifiedProfileAndGradeCard(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(modifier = Modifier.size(54.dp)) {
-                    if (profile?.avatarUrl.isNullOrEmpty()) {
-                        Surface(
-                            modifier = Modifier.fillMaxSize(),
-                            shape = CircleShape,
-                            color = elevatedColor
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Person,
-                                    contentDescription = "账号头像",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(32.dp)
-                                )
-                            }
-                        }
-                    } else {
-                        AsyncImage(
-                            model = rememberOptimizedAsyncImageModel(rawUrl = profile?.avatarUrl, sizePx = 156, targetCdnSize = "150"),
-                            contentDescription = "账号头像",
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(CircleShape),
-                            contentScale = ContentScale.Crop
-                        )
-                    }
-                }
+                // 头像 + 动态挂件（12 款，设置里可换）
+                val avatarCtx = androidx.compose.ui.platform.LocalContext.current
+                LaunchedEffect(avatarCtx) { AvatarFrameStore.load(avatarCtx) }
+                DynamicAvatar(
+                    avatarUrl = profile?.avatarUrl,
+                    size = 54.dp,
+                    style = AvatarFrameStore.style.value
+                )
 
                 Column(
                     modifier = Modifier.weight(1f),

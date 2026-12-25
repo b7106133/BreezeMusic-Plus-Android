@@ -52,6 +52,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.concept.music.BuildConfig
+import com.concept.music.ui.components.AvatarFrameStore
+import com.concept.music.ui.components.AvatarFrameStyle
+import com.concept.music.ui.components.DynamicAvatar
 import com.concept.music.data.model.AudioQuality
 import com.concept.music.service.AppPermissionManager
 import com.concept.music.service.AudioCacheManager
@@ -976,6 +979,65 @@ fun SettingsScreen(
                                                         fontWeight = if (picked) FontWeight.Bold else FontWeight.Medium,
                                                         color = if (picked) skin.primaryColor else MaterialTheme.colorScheme.onSurface,
                                                         maxLines = 1
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                item {
+                                    SettingsSectionCard(
+                                        title = if (isEn) "Avatar Frames · 13" else "头像挂件 · 13 款",
+                                        icon = Icons.Rounded.AutoAwesome
+                                    ) {
+                                        val frameCtx = androidx.compose.ui.platform.LocalContext.current
+                                        LaunchedEffect(frameCtx) { AvatarFrameStore.load(frameCtx) }
+                                        val currentFrame = AvatarFrameStore.style.value
+                                        val myAvatar = com.concept.music.data.vip.VipManager.accounts.state
+                                            .collectAsState().value.profile?.avatarUrl
+                                        Text(
+                                            text = if (isEn) "Tap a frame to apply to your avatar instantly (live animation)"
+                                            else "点一下即刻套在你的头像上，全部为实时动画挂件",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .horizontalScroll(rememberScrollState()),
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                        ) {
+                                            AvatarFrameStyle.entries.forEach { frame ->
+                                                val picked = currentFrame == frame
+                                                Column(
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                                ) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .softCardClickable(shape = CircleShape) {
+                                                                AvatarFrameStore.set(frameCtx, frame)
+                                                                Toast.makeText(
+                                                                    frameCtx,
+                                                                    if (isEn) "Frame: ${frame.label}" else "已切换挂件：${frame.label}",
+                                                                    Toast.LENGTH_SHORT
+                                                                ).show()
+                                                            },
+                                                        contentAlignment = Alignment.Center
+                                                    ) {
+                                                        DynamicAvatar(
+                                                            avatarUrl = myAvatar,
+                                                            size = 52.dp,
+                                                            style = frame
+                                                        )
+                                                    }
+                                                    Text(
+                                                        text = frame.label,
+                                                        fontSize = 9.5.sp,
+                                                        maxLines = 1,
+                                                        color = if (picked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                                     )
                                                 }
                                             }
