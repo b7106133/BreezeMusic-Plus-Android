@@ -868,12 +868,19 @@ internal suspend fun MusicApiRepository.resolveFallbackResult(
 
     // 扩展音源：酷狗体系内三条公开通道（m.kugou 免签名 / PC web 全档 / 经典 CDN），
     // 专治 VIP 专属通道与 /v5/url 都取不到链接的受限曲目；拿到完整曲优先于试听降级。
-    val altSourceResult = suspendRunCatching {
-        resolveAltSourcePlayback(song, session, preferredQuality, cachedSpecs)
-    }.getOrNull()
-    if (altSourceResult != null && altSourceResult.url.isNotBlank()) {
-        return altSourceResult
+    val altCandidates = mutableListOf<PlaybackResult>()
+    suspendRunCatching { resolveAltSourcePlayback(song, session, preferredQuality, cachedSpecs) }
+        .getOrNull()?.takeIf { it.url.isNotBlank() }?.let(altCandidates::add)
+
+    // 跨平台源（网易云 320k / 酷我 320k）只在酷狗这边没拿到完整曲时才查询；
+    // 已有完整曲就不再打外部平台，避免每首歌都多等两轮网络。
+    val needExternal = altCandidates.isEmpty() || previewFallback?.isFreePart == true
+    if (needExternal) {
+        suspendRunCatching { resolveExternalSourcePlayback(song) }
+            .getOrNull()?.takeIf { it.url.isNotBlank() }?.let(altCandidates::add)
     }
+    // 多源同时可用时按真实码率取最高，音质优先
+    altCandidates.maxByOrNull { it.bitrateKbps }?.let { return it }
 
     if (previewFallback != null && previewFallback.url.isNotBlank()) {
         return previewFallback
