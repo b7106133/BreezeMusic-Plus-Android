@@ -28,6 +28,8 @@ import com.concept.music.ui.components.RefinedShortcutBadge
 import com.concept.music.ui.components.rememberOptimizedAsyncImageModel
 import com.concept.music.ui.components.AvatarFrameStore
 import com.concept.music.ui.components.DynamicAvatar
+import com.concept.music.ui.theme.ConceptCardEffect
+import com.concept.music.ui.theme.conceptCardEffect
 import com.concept.music.ui.theme.concept3DCard
 import com.concept.music.ui.theme.conceptFlowingBorder
 import com.concept.music.ui.theme.ConceptMintAccent
@@ -98,6 +100,11 @@ internal fun UnifiedProfileAndGradeCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(cardBrush)
+                .conceptCardEffect(
+                    effect = ConceptCardEffect.SWEEP_LIGHT,
+                    accent = ConceptPrimary,
+                    cornerRadius = 20.dp
+                )
                 .padding(horizontal = 15.dp, vertical = 13.dp),
             verticalArrangement = Arrangement.spacedBy(11.dp)
         ) {

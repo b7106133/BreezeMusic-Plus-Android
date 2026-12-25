@@ -1,5 +1,7 @@
 package com.concept.music.ui.search
 
+import com.concept.music.ui.theme.ConceptCardEffect
+import com.concept.music.ui.theme.conceptCardEffect
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -231,8 +233,8 @@ fun SearchScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    .padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 OutlinedTextField(
@@ -287,6 +289,11 @@ fun SearchScreen(
                     modifier = Modifier
                         .weight(1f)
                         .height(50.dp)
+                        .conceptCardEffect(
+                            effect = ConceptCardEffect.SWEEP_LIGHT,
+                            accent = ConceptPrimary,
+                            cornerRadius = 25.dp
+                        )
                 )
 
                 AudioMatchEntryIconButton(

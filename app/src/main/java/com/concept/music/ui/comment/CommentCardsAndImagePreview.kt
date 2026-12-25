@@ -1,5 +1,7 @@
 package com.concept.music.ui.comment
 
+import com.concept.music.ui.theme.ConceptCardEffect
+import com.concept.music.ui.theme.conceptCardEffect
 import androidx.compose.animation.*
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -487,7 +489,13 @@ internal fun RootCommentCard(
         shape = RoundedCornerShape(20.dp),
         color = cardColor,
         shadowElevation = 0.dp,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .conceptCardEffect(
+                effect = com.concept.music.ui.theme.ConceptCardEffect.ARC_PULSE,
+                accent = palette.accent,
+                cornerRadius = 20.dp
+            )
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             CommentUserHeaderRow(

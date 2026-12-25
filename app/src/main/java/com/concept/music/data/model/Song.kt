@@ -6,7 +6,7 @@ enum class AudioQuality(val apiValue: String, val label: String) {
     STANDARD("128", "标准 128K"),
     HIGH("320", "高品 320K"),
     LOSSLESS("flac", "无损 SQ"),
-    HI_RES("high", "Hi-Res · 蝰蛇母带");
+    HI_RES("high", "Hi-Res 24bit");
 
     val shortBadge: String
         get() = when (this) {

@@ -74,6 +74,17 @@ fun Modifier.concept3DCard(
         )
     }
 
+    // 全站卡片动态光效：光点沿边框巡游（成本极低，仅 draw 阶段）
+    val flowTransition = rememberInfiniteTransition(label = "v3CardFlow")
+    val flowPhase by flowTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 5200, easing = LinearEasing)
+        ),
+        label = "v3CardFlowPhase"
+    )
+
     val glowAlpha = if (glow) {
         val transition = rememberInfiniteTransition(label = "v3CardGlow")
         val animated by transition.animateFloat(
@@ -159,6 +170,50 @@ fun Modifier.concept3DCard(
                 style = Stroke(width = 2.2.dp.toPx())
             )
         }
+
+        // 巡游光点：沿卡片周长匀速滑动，让静态卡片有"活着"的感觉
+        val perimeter = 2f * (w + h)
+        val spot = pointOnRectPath(perimeter * flowPhase, w, h)
+        val haloRadius = (minOf(w, h) * 0.30f).coerceAtLeast(26f)
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(accent.copy(alpha = 0.32f), accent.copy(alpha = 0f)),
+                center = spot,
+                radius = haloRadius
+            ),
+            radius = haloRadius,
+            center = spot
+        )
+
+        // 流动渐变细描边（accent 从左上往右下扫）
+        drawRoundRect(
+            brush = Brush.linearGradient(
+                colors = listOf(
+                    accent.copy(alpha = 0.06f),
+                    accent.copy(alpha = 0.22f + 0.10f * flowPhase),
+                    accent.copy(alpha = 0.06f)
+                ),
+                start = Offset(0f, 0f),
+                end = Offset(w, h)
+            ),
+            topLeft = Offset(0.8f, 0.8f),
+            size = Size(w - 1.6f, h - 1.6f),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r),
+            style = Stroke(width = 1.dp.toPx())
+        )
+    }
+}
+
+/** 沿矩形周长取点：从左上开始顺时针。 */
+private fun pointOnRectPath(distance: Float, w: Float, h: Float): Offset {
+    val perimeter = 2f * (w + h)
+    var d = distance % perimeter
+    if (d < 0f) d += perimeter
+    return when {
+        d < w -> Offset(d, 0f)
+        d < w + h -> Offset(w, d - w)
+        d < w * 2 + h -> Offset(w - (d - w - h), h)
+        else -> Offset(0f, h - (d - w * 2 - h))
     }
 }
 

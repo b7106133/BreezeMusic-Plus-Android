@@ -91,44 +91,24 @@ internal fun DiscoverTopHeader(
             .padding(top = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (!isEn) {
-            Row(
-                modifier = Modifier.weight(0.82f),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(5.dp)
-                        .clip(CircleShape)
-                        .background(timeGreeting.third)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = timeGreeting.second,
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 11.5.sp
-                    ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-        }
-
-        // 长条搜索：吃掉中段剩余宽度
+        // 长条搜索：删除左侧问候语后直接从最左起，吃掉全部剩余宽度
         Surface(
             shape = CircleShape,
             color = conceptFloatingCardColor(),
             shadowElevation = 0.dp,
             modifier = Modifier
-                .weight(1.18f)
+                .weight(1f)
                 .height(32.dp)
                 .concept3DCard(
                     cornerRadius = 16.dp,
                     isDark = LocalIsDarkTheme.current,
                     accent = ConceptPrimary,
                     elevation = 0.85f
+                )
+                .conceptFlowingBorder(
+                    cornerRadius = 16.dp,
+                    isDark = LocalIsDarkTheme.current,
+                    accent = ConceptPrimary
                 )
                 .softCardClickable(shape = CircleShape, onClick = onSearchClick)
         ) {
@@ -144,7 +124,7 @@ internal fun DiscoverTopHeader(
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = if (isEn) "Search" else "搜索",
+                    text = if (isEn) "Search songs, artists, albums" else "搜索歌曲、歌手、专辑、歌词",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.Medium,

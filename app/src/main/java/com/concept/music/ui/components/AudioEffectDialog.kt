@@ -450,7 +450,8 @@ private fun ViperPresetLibraryTab(
                                 isSelected = isSelected,
                                 onClick = {
                                     if (isSelected) {
-                                        onJumpToTuning()
+                                        AudioEffectManager.setEnabled(false)
+                                        Toast.makeText(context, "已关闭音效", Toast.LENGTH_SHORT).show()
                                     } else {
                                         AudioEffectManager.setPreset(preset)
                                         Toast.makeText(context, "已启用：${preset.label}", Toast.LENGTH_SHORT).show()

@@ -460,7 +460,9 @@ internal suspend fun MusicApiRepository.resolveVipPrivResult(
             AudioQuality.LOSSLESS -> listOf("flac", "320", "128")
             AudioQuality.HI_RES -> if (token.isNotBlank()) {
                 // 蝰蛇母带(viper_tape) / 蝰蛇全景声(viper_atmos) 优先，服务端无版权或不支持时自动回落 Hi-Res
-                listOf("viper_tape", "viper_atmos", "high", "flac", "320", "128")
+                ViperQualityPreference.orderedChannels(
+                    listOf("viper_tape", "viper_atmos", "high", "flac", "320", "128")
+                )
             } else {
                 listOf("high", "flac", "320", "128")
             }

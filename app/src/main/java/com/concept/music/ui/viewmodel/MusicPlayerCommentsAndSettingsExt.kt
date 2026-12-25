@@ -905,7 +905,8 @@ internal fun MusicPlayerViewModel.loadCommentsImpl(isRefresh: Boolean = false) {
                     cur
                 } else {
                     val current = if (isRefresh) emptyList() else cur.comments
-                    val merged: List<SongComment> = (current + list).distinctBy { it.id }
+                    val mergedRaw: List<SongComment> = (current + list).distinctBy { it.id }
+                    val merged: List<SongComment> = mergePendingReplies(mergedRaw, PendingReplyStore.of(targetSongId))
                     val prevCount = if (isRefresh) 0 else cur.commentCount
                     val count = when {
                         serverCount > 0 -> maxOf(serverCount, merged.size)
@@ -1057,6 +1058,10 @@ internal fun MusicPlayerViewModel.postCommentImpl(
                     )
                 }
             }
+            PendingReplyStore.put(
+                songId = targetSongId,
+                comment = if (replyToCommentId != null) newComment.copy(parentId = replyToCommentId) else newComment
+            )
             onComplete(true, if (replyToCommentId != null) "回复已发布" else "评论已发布")
         }.onFailure { err ->
             if (err is kotlinx.coroutines.CancellationException) throw err
@@ -1165,4 +1170,67 @@ internal fun MusicPlayerViewModel.likeCommentImpl(commentId: String) {
             runCatching { VipManager.music.likeSongComment(song, commentId, liked) }
         }
     }
+}
+
+/**
+ * 本地待回传评论表：请求成功后先记住，服务端列表返回该 id 前一直参与合并，
+ * 避免"刷新一次自己的回复就消失"。
+ */
+internal object PendingReplyStore {
+    private data class Key(val songId: String, val commentId: String)
+    private val items = LinkedHashMap<Key, SongComment>()
+    private val createdAt = HashMap<Key, Long>()
+
+    @Synchronized
+    fun put(songId: String, comment: SongComment) {
+        if (songId.isBlank() || comment.id.isBlank()) return
+        val key = Key(songId, comment.id)
+        items[key] = comment
+        createdAt[key] = System.currentTimeMillis()
+        prune()
+    }
+
+    @Synchronized
+    fun of(songId: String): List<SongComment> {
+        prune()
+        return items.filterKeys { it.songId == songId }.values.toList()
+    }
+
+    private fun prune() {
+        val deadline = System.currentTimeMillis() - 6 * 60 * 60 * 1000L
+        val stale = createdAt.filterValues { it < deadline }.keys
+        stale.forEach { items.remove(it); createdAt.remove(it) }
+    }
+}
+
+/** 把本地待回传评论挂回父评论下；父评论已不在列表里就作为顶层插到最前。 */
+internal fun mergePendingReplies(
+    base: List<SongComment>,
+    pending: List<SongComment>
+): List<SongComment> {
+    if (pending.isEmpty()) return base
+    val list = base.toMutableList()
+    for (pendingItem in pending) {
+        val alreadyThere = list.any { root ->
+            root.id == pendingItem.id || root.replies.any { it.id == pendingItem.id }
+        }
+        if (alreadyThere) continue
+        val parentKey = pendingItem.parentId.orEmpty()
+        var parentIndex = list.indexOfFirst { it.id == parentKey }
+        if (parentIndex < 0 && parentKey.isNotBlank()) {
+            parentIndex = list.indexOfFirst { root -> root.replies.any { it.id == parentKey } }
+        }
+        if (parentIndex >= 0) {
+            val parent = list[parentIndex]
+            if (parent.replies.none { it.id == pendingItem.id }) {
+                list[parentIndex] = parent.copy(
+                    replies = parent.replies + pendingItem,
+                    replyCount = kotlin.math.max(parent.replyCount, parent.replies.size + 1)
+                )
+            }
+        } else {
+            list.add(0, pendingItem)
+        }
+    }
+    return list
 }

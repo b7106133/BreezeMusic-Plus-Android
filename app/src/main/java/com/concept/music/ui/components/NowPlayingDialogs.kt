@@ -1,5 +1,6 @@
 package com.concept.music.ui.components
 
+import androidx.compose.runtime.Composable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -241,49 +242,21 @@ internal fun QualitySelectDialog(
                     }
 
                     val isEnQOpt = com.concept.music.util.LocalIsEnglishUi.current
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        validQualities.forEach { quality ->
-                            val qLabel = if (isEnQOpt) {
-                                when (quality) {
-                                    AudioQuality.HI_RES -> "Hi-Res"
-                                    AudioQuality.LOSSLESS -> "Lossless (FLAC)"
-                                    AudioQuality.HIGH -> "High (320kbps)"
-                                    AudioQuality.STANDARD -> "Standard (128kbps)"
-                                }
-                            } else quality.label
-                            val desc = if (isEnQOpt) {
-                                when (quality) {
-                                    AudioQuality.HI_RES -> "24-bit Hi-Res Audio"
-                                    AudioQuality.LOSSLESS -> "16-bit Lossless FLAC"
-                                    AudioQuality.HIGH -> "320 kbps High Quality"
-                                    AudioQuality.STANDARD -> "128 kbps Standard"
-                                }
-                            } else {
-                                when (quality) {
-                                    AudioQuality.HI_RES -> "Hi-Res (24bit 高解析度无损)"
-                                    AudioQuality.LOSSLESS -> "SQ 无损 (16bit FLAC)"
-                                    AudioQuality.HIGH -> "HQ 高品 (320kbps)"
-                                    AudioQuality.STANDARD -> "标准 (128kbps)"
-                                }
-                            }
-                            val isSelected = currentQualityLabel.contains(quality.label.take(2))
-                            val onSelect = {
-                                onSelectQuality(quality)
-                                Toast.makeText(context, if (isEnQOpt) "Quality: $qLabel" else "已切换音质：${quality.label}", Toast.LENGTH_SHORT).show()
-                                requestDismiss()
-                            }
+                    val selectedViperTier = com.concept.music.data.kugou.ViperQualityPreference.load()
+                    val renderQualityRow: @Composable (String, String, Boolean, () -> Unit) -> Unit =
+                        { rowLabel, rowDesc, rowSelected, rowAction ->
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(14.dp))
-                                    .background(if (isSelected) palette.selectedRowBg else Color.Transparent)
-                                    .softClickable { onSelect() }
+                                    .background(if (rowSelected) palette.selectedRowBg else Color.Transparent)
+                                    .softClickable { rowAction() }
                                     .padding(vertical = 8.dp, horizontal = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 RadioButton(
-                                    selected = isSelected,
-                                    onClick = { onSelect() },
+                                    selected = rowSelected,
+                                    onClick = { rowAction() },
                                     colors = RadioButtonDefaults.colors(
                                         selectedColor = palette.selectedRadioColor,
                                         unselectedColor = palette.unselectedRadioColor
@@ -292,19 +265,79 @@ internal fun QualitySelectDialog(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Column {
                                     Text(
-                                        text = qLabel,
+                                        text = rowLabel,
                                         style = MaterialTheme.typography.bodyMedium.copy(
                                             fontWeight = FontWeight.Bold,
-                                            color = if (isSelected) palette.selectedTitleColor else textPrimary
+                                            color = if (rowSelected) palette.selectedTitleColor else textPrimary
                                         )
                                     )
                                     Text(
-                                        text = desc,
+                                        text = rowDesc,
                                         style = MaterialTheme.typography.bodySmall.copy(
-                                            color = if (isSelected) palette.selectedDescColor else textSecondary,
+                                            color = if (rowSelected) palette.selectedDescColor else textSecondary,
                                             fontSize = 11.sp
                                         )
                                     )
+                                }
+                            }
+                        }
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        validQualities.forEach { quality ->
+                            val isSelected = currentQualityLabel.contains(quality.label.take(2))
+                            if (quality == AudioQuality.HI_RES && !isEnQOpt) {
+                                // 音质分级：Hi-Res / 蝰蛇母带 / 全景声 各占一行，不再挤在同一行
+                                val tiers = listOf(
+                                    Triple("Hi-Res 24bit", "24bit 高解析度无损 · 不走蝰蛇通道", com.concept.music.data.kugou.ViperTier.HIRES),
+                                    Triple("蝰蛇母带", "Viper Tape · 母带级 24bit（SVIP）", com.concept.music.data.kugou.ViperTier.TAPE),
+                                    Triple("蝰蛇全景声", "Viper Atmos · 空间全景声（SVIP）", com.concept.music.data.kugou.ViperTier.ATMOS)
+                                )
+                                tiers.forEach { tier ->
+                                    val tierLabel = tier.first
+                                    val tierDesc = tier.second
+                                    val tierValue = tier.third
+                                    renderQualityRow(
+                                        tierLabel,
+                                        tierDesc,
+                                        isSelected && selectedViperTier == tierValue
+                                    ) {
+                                        com.concept.music.data.kugou.ViperQualityPreference.save(tierValue)
+                                        onSelectQuality(AudioQuality.HI_RES)
+                                        Toast.makeText(context, "已切换音质：$tierLabel", Toast.LENGTH_SHORT).show()
+                                        requestDismiss()
+                                    }
+                                }
+                            } else {
+                                val qLabel = if (isEnQOpt) {
+                                    when (quality) {
+                                        AudioQuality.HI_RES -> "Hi-Res"
+                                        AudioQuality.LOSSLESS -> "Lossless (FLAC)"
+                                        AudioQuality.HIGH -> "High (320kbps)"
+                                        AudioQuality.STANDARD -> "Standard (128kbps)"
+                                    }
+                                } else quality.label
+                                val rowDescText = if (isEnQOpt) {
+                                    when (quality) {
+                                        AudioQuality.HI_RES -> "24-bit Hi-Res Audio"
+                                        AudioQuality.LOSSLESS -> "16-bit Lossless FLAC"
+                                        AudioQuality.HIGH -> "320 kbps High Quality"
+                                        AudioQuality.STANDARD -> "128 kbps Standard"
+                                    }
+                                } else {
+                                    when (quality) {
+                                        AudioQuality.HI_RES -> "Hi-Res (24bit 高解析度无损)"
+                                        AudioQuality.LOSSLESS -> "SQ 无损 (16bit FLAC)"
+                                        AudioQuality.HIGH -> "HQ 高品 (320kbps)"
+                                        AudioQuality.STANDARD -> "标准 (128kbps)"
+                                    }
+                                }
+                                renderQualityRow(qLabel, rowDescText, isSelected) {
+                                    onSelectQuality(quality)
+                                    Toast.makeText(
+                                        context,
+                                        if (isEnQOpt) "Quality: $qLabel" else "已切换音质：${quality.label}",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    requestDismiss()
                                 }
                             }
                         }
