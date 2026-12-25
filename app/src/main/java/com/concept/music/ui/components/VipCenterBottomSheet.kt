@@ -1005,7 +1005,7 @@ private fun VipTierBenefitsCard() {
         com.concept.music.data.vip.VipTier.SVIP to listOf(
             "包含概念VIP 全部权益",
             "蝰蛇母带 / 蝰蛇全景声",
-            "全部音源通道解锁 + 节日限定挂件"
+            "需官方接口下发 vip_user_type 含 16 位，本接口不下发则不显示此档"
         )
     )
     Surface(
@@ -1035,7 +1035,10 @@ private fun VipTierBenefitsCard() {
                 )
             }
             Text(
-                text = "判定依据：vip_type=${vipState.snapshot.vipType} · 畅听权益${if (vipState.snapshot.active("tvip")) "✓" else "✗"} · 超级权益${if (vipState.snapshot.active("svip")) "✓" else "✗"}",
+                text = "判定依据：vip_type=${vipState.snapshot.vipType} · 畅听权益${if (vipState.snapshot.active("tvip")) "✓" else "✗"} · 概念版权益${if (vipState.snapshot.active("svip")) "✓" else "✗"} · " +
+                    if (vipState.snapshot.vipUserType >= 0)
+                        "vip_user_type=${vipState.snapshot.vipUserType}"
+                    else "vip_user_type 未下发（不判超级VIP）",
                 fontSize = 9.5.sp,
                 color = Color.White.copy(alpha = 0.34f)
             )
@@ -1046,11 +1049,15 @@ private fun VipTierBenefitsCard() {
             }
             if (expiring != null) {
                 Text(
-                    text = "⏳ 你的${if (expiring.type == "svip") "超级VIP" else "畅听VIP"}将在 ${
-                        java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd")
-                            .withZone(java.time.ZoneId.systemDefault())
+                    text = run {
+                        val zone = java.time.ZoneId.systemDefault()
+                        val day = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(zone)
                             .format(expiring.expiresAt)
-                    } 到期，记得续费",
+                        val today = java.time.LocalDate.now(zone).toString()
+                        val what = if (expiring.type == "svip") "概念版权益" else "畅听VIP"
+                        if (day == today) "⏳ 你的${what}今天（$day）到期，记得续费"
+                        else "⏳ 你的${what}将在 $day 到期，记得续费"
+                    },
                     fontSize = 10.5.sp,
                     color = Color(0xFFFFC341),
                     modifier = Modifier

@@ -44,10 +44,13 @@ object VipTierResolver {
                 else -> VipTier.FREE
             }
         }
+        // 接口没下发 vip_user_type 时，busi_vip 的 product_type 只有两档语义：
+        //   pt=svip 有效 -> 「概念版权益」= 概念VIP（实测不是官方超级VIP）
+        //   pt=tvip 有效 -> 畅听VIP
+        // 超级VIP 只能由 vip_user_type & 16 证明，接口不给就一律不显示。
         return when {
-            // 概念VIP 标记优先：概念版接口会把概念VIP 混在 svip 条目里下发
-            conceptMarked && (hasTvip || snapshot.isVip) -> VipTier.CONCEPT
-            hasSvip -> VipTier.SVIP
+            conceptMarked -> VipTier.CONCEPT
+            hasSvip -> VipTier.CONCEPT
             hasTvip -> VipTier.CHANGTING
             snapshot.isVip -> VipTier.CHANGTING
             else -> VipTier.FREE

@@ -253,12 +253,10 @@ data class VipSnapshot(
             val parsedBenefits = listOf("tvip", "svip").map { type ->
                 val matching = items.filter {
                     val pt = it.text("product_type")?.lowercase().orEmpty()
-                    val itemVipType = it.number("vip_type") ?: 0
-                    // 酷狗概念版会把「概念VIP」以 product_type=svip + vip_type=6 下发，
-                    // 所以超级VIP 必须排除 vip_type=6 的条目，否则概念VIP 一律被显示成超级VIP。
-                    val isConceptItem = itemVipType == 6
-                    if (type == "tvip") pt == "tvip" || pt == "dvip" || pt == "qvip" || isConceptItem
-                    else pt == type && !isConceptItem
+                    // 实测（2026-12-26 真实响应）：pt=svip,vt=-1,iv=1 这一条是「概念版权益」，
+                    // 不是官方超级VIP。所以这里不做任何剔除，语义在 VipTierResolver 里解释。
+                    if (type == "tvip") pt == "tvip" || pt == "dvip" || pt == "qvip"
+                    else pt == type
                 }
                 val activeMatches = matching.mapNotNull { candidate ->
                     if (candidate.number("is_vip") != 1) return@mapNotNull null
