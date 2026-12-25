@@ -129,92 +129,6 @@ internal fun AboutAppSectionContent(
                         .padding(start = 16.dp, end = 16.dp, bottom = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    // 入口 1：GitHub 开源仓库（点击整行直接跳转仓库，右侧附轻量复制胶囊）
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .softCardClickable(shape = RoundedCornerShape(16.dp)) { openExternalUrl(context, ProjectLinks.GITHUB_REPO_URL) }
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(36.dp)
-                                        .clip(RoundedCornerShape(11.dp))
-                                        .background(ConceptPrimary.copy(alpha = 0.14f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Code,
-                                        contentDescription = null,
-                                        tint = ConceptPrimary,
-                                        modifier = Modifier.size(19.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = if (isEn) "GitHub Repository" else "GitHub 开源仓库",
-                                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                        fontSize = 13.5.sp,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = "github.com/${ProjectLinks.GITHUB_REPO_OWNER}/${ProjectLinks.GITHUB_REPO_NAME}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontSize = 11.5.sp,
-                                        color = ConceptPrimary,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Surface(
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
-                                    modifier = Modifier
-                                        .softCardClickable(shape = CircleShape) {
-                                            if (copyTextToClipboard(context, "项目仓库地址", ProjectLinks.GITHUB_REPO_URL)) {
-                                                Toast.makeText(context, "已复制仓库链接", Toast.LENGTH_SHORT).show()
-                                            }
-                                        }
-                                ) {
-                                    Text(
-                                        text = if (isEn) "Copy" else "复制",
-                                        fontSize = 10.5.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
-                                    )
-                                }
-                                Icon(
-                                    imageVector = Icons.Rounded.ChevronRight,
-                                    contentDescription = "前往项目仓库",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(19.dp)
-                                )
-                            }
-                        }
-                    }
-
                     // 入口 2：版本更新日志（二级菜单入口，点击进入按版本号分类的可折叠日志页面）
                     Surface(
                         shape = RoundedCornerShape(16.dp),
@@ -543,7 +457,7 @@ internal fun AboutAppSectionContent(
             icon = Icons.Rounded.AutoAwesome
         ) {
             Text(
-                text = "KugouMusic（酷狗音乐）是一款面向个人听歌体验打造的第三方「酷狗概念版」原生安卓客户端。项目参考开源方案 MakcRe/KuGouMusicApi 直接连接官方音乐接口，无需任何中间服务器；支持每日 VIP 畅听、Hi-Res 无损音质、蝰蛇音效调音、逐字同步与桌面悬浮歌词、流畅动效、桌面小组件、车载互联与耳机线控，致力于带来纯净、轻盈的听歌体验。",
+                text = "KugouMusic（酷狗音乐）是一款面向个人听歌体验打造的第三方「酷狗概念版」原生安卓客户端。直接连接官方音乐接口，无需任何中间服务器；支持每日 VIP 畅听、Hi-Res 无损音质、蝰蛇音效调音、逐字同步与桌面悬浮歌词、流畅动效、桌面小组件、车载互联与耳机线控，致力于带来纯净、轻盈的听歌体验。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 12.5.sp,
@@ -597,7 +511,7 @@ internal fun AboutAppSectionContent(
                 ) {
                     DisclaimerClauseBlock(
                         title = "一、项目性质与技术研究用途声明",
-                        content = "本软件（KugouMusic / 酷狗音乐）系完全开源、非营利性质的个人计算机软件工程与移动开发技术学习项目，旨在探索 Kotlin 协程并发、Jetpack Compose 声明式 UI、AndroidX Media3 实时音频数字信号处理（DSP）及网络协议架构设计。本项目仅供个人学习、技术交流与编程研究使用，严禁任何组织或个人将本项目及其编译产物用于商业牟利、付费售卖、捆绑分发或任何违反中华人民共和国及相关国家/地区法律法规的用途。"
+                        content = "本软件（KugouMusic / 酷狗音乐）为独立分发的音乐播放客户端，供个人日常听歌使用。严禁任何组织或个人将本软件及其编译产物用于商业牟利、付费售卖、捆绑分发或任何违反中华人民共和国及相关国家/地区法律法规的用途。"
                     )
                     DisclaimerClauseBlock(
                         title = "二、知识产权归属与正版倡导",

@@ -1114,6 +1114,35 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
     internal fun formatFriendlyPlaybackError(error: androidx.media3.common.PlaybackException): String =
         sanitizePlaybackErrorMessage(error.errorCode, error.message)
 
+    /**
+     * 播放直链内存缓存：同曲 + 同音质 + 同伴奏态在 20 分钟内命中即跳过网络解析，
+     * 解决「点歌半天不出声 / 反复解析超时被判无版权自动跳歌」。
+     */
+    private data class CachedStreamInfo(
+        val result: com.concept.music.data.kugou.PlaybackResult,
+        val expireAtMs: Long
+    )
+
+    private val streamUrlCache = object : LinkedHashMap<String, CachedStreamInfo>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CachedStreamInfo>) = size > 32
+    }
+
+    private fun cachedStream(key: String): com.concept.music.data.kugou.PlaybackResult? {
+        val hit = synchronized(streamUrlCache) { streamUrlCache[key] } ?: return null
+        if (hit.expireAtMs <= System.currentTimeMillis()) {
+            synchronized(streamUrlCache) { streamUrlCache.remove(key) }
+            return null
+        }
+        return hit.result
+    }
+
+    private fun rememberStream(key: String, result: com.concept.music.data.kugou.PlaybackResult) {
+        if (result.url.isBlank()) return
+        synchronized(streamUrlCache) {
+            streamUrlCache[key] = CachedStreamInfo(result, System.currentTimeMillis() + 20 * 60 * 1000L)
+        }
+    }
+
     fun playSong(
         song: Song,
         queue: List<Song> = emptyList(),
@@ -1316,7 +1345,9 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
                         )
                     }
                 } else null
-                val playbackResult = if (useAccompany) {
+                val fastPlayCacheKey = "${song.id}|${playQuality.name}|$useAccompany|${song.hash}"
+                val cachedStreamResult = if (seekToPositionMs <= 0L) cachedStream(fastPlayCacheKey) else null
+                val playbackResult = cachedStreamResult ?: if (useAccompany) {
                     val accResult = try {
                         VipManager.music.resolvePlayback(song, playQuality, useAccompaniment = true)
                     } catch (ce: kotlinx.coroutines.CancellationException) {
@@ -1347,6 +1378,9 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
                     ?: playbackResult.url
                 if (url.isBlank()) {
                     throw IllegalStateException("该歌曲暂未获取到播放链接")
+                }
+                if (cachedStreamResult == null) {
+                    rememberStream(fastPlayCacheKey, playbackResult.copy(url = url))
                 }
                 if (lastErrorRetrySongId != song.id) {
                     lastErrorRetrySongId = ""

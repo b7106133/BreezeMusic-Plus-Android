@@ -23,6 +23,8 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -908,7 +910,82 @@ fun SettingsScreen(
 
                                 item {
                                     SettingsSectionCard(
-                                        title = if (isEn) "Theme Skins · 60" else "主题皮肤 · 60 款",
+                                        title = if (isEn) "Flashy Themes · 80" else "炫酷主题 · 80 款",
+                                        icon = Icons.Rounded.AutoAwesome
+                                    ) {
+                                        val curSkinStrip = ThemeManager.skin.collectAsState().value
+                                        val stripDark = LocalIsDarkTheme.current
+                                        Text(
+                                            text = if (isEn) "Swipe sideways, tap once — the whole app recolors, no restart"
+                                            else "横滑挑选，点一下整站立刻换色，无需重启（深/浅色自动适配）",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .horizontalScroll(rememberScrollState()),
+                                            horizontalArrangement = Arrangement.spacedBy(7.dp)
+                                        ) {
+                                            ThemeSkin.entries.forEach { skin ->
+                                                val picked = curSkinStrip == skin
+                                                Row(
+                                                    modifier = Modifier
+                                                        .clip(RoundedCornerShape(13.dp))
+                                                        .background(
+                                                            Brush.linearGradient(
+                                                                listOf(
+                                                                    skin.primaryColor.copy(alpha = if (stripDark) 0.28f else 0.18f),
+                                                                    skin.secondaryColor.copy(alpha = if (stripDark) 0.15f else 0.10f)
+                                                                )
+                                                            )
+                                                        )
+                                                        .concept3DCard(
+                                                            cornerRadius = 13.dp,
+                                                            isDark = stripDark,
+                                                            accent = skin.primaryColor,
+                                                            elevation = if (picked) 1.2f else 0.7f,
+                                                            glow = picked
+                                                        )
+                                                        .softCardClickable(shape = RoundedCornerShape(13.dp)) {
+                                                            ThemeManager.setSkin(context, skin)
+                                                            Toast.makeText(
+                                                                context,
+                                                                if (isEn) "Skin: ${skin.label}" else "已切换主题：${skin.label}",
+                                                                Toast.LENGTH_SHORT
+                                                            ).show()
+                                                        }
+                                                        .padding(horizontal = 9.dp, vertical = 8.dp),
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .size(14.dp)
+                                                            .clip(CircleShape)
+                                                            .background(
+                                                                Brush.linearGradient(
+                                                                    listOf(skin.primaryColor, skin.secondaryColor)
+                                                                )
+                                                            )
+                                                    )
+                                                    Spacer(modifier = Modifier.width(5.dp))
+                                                    Text(
+                                                        text = skin.label,
+                                                        fontSize = 11.sp,
+                                                        fontWeight = if (picked) FontWeight.Bold else FontWeight.Medium,
+                                                        color = if (picked) skin.primaryColor else MaterialTheme.colorScheme.onSurface,
+                                                        maxLines = 1
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                item {
+                                    SettingsSectionCard(
+                                        title = if (isEn) "Theme Skins · 80" else "主题皮肤 · 80 款",
                                         icon = Icons.Rounded.Palette
                                     ) {
                                         val currentSkin = ThemeManager.skin.collectAsState().value

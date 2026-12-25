@@ -184,23 +184,63 @@ suspend fun MusicApiRepository.postResourceComment(
             "clientver" to KugouSigner.CLIENT_VERSION.toString(),
             "mid" to d.mid,
             "clienttime" to clientTime.toString(),
-            "key" to KugouSigner.paramsKey(clientTime, d.mid),
+            // 回复接口的 key 必须把 content 一并参与签名（仅用 mid 会被服务端判定「验证参数失败」）
+            "key" to KugouSigner.paramsKey(clientTime, "${d.mid}$content"),
             "uuid" to "-",
             "dfid" to d.dfid.ifBlank { "-" },
+            "token" to session.token,
             "content" to content,
             "tid" to replyToCommentId,
             "is_t" to "1",
             "pid" to "0"
         )
-        transport.callAdvanced(
-            path = "/index.php",
-            session = session,
-            query = query,
-            method = "POST",
-            headers = mapOf("x-router" to "m.comment.service.kugou.com"),
-            sign = false,
-            includeDefaultParams = false
-        )
+        val replyResp = try {
+            transport.callAdvanced(
+                path = "/index.php",
+                session = session,
+                query = query,
+                method = "POST",
+                headers = mapOf("x-router" to "m.comment.service.kugou.com"),
+                sign = false,
+                includeDefaultParams = false
+            )
+        } catch (e: ApiFailure) {
+            // 兜底：新版回复接口不接受旧参数时，退回 commentsv3/add + tid（服务端按 tid 挂载为楼中楼）
+            val fallbackContentData = JsonObject().apply {
+                addProperty("content", content)
+                add("images", JsonArray())
+            }
+            val fallbackPayloadJson = KugouSigner.gson.toJson(JsonObject().apply { add("data", fallbackContentData) })
+            val fallbackQuery = linkedMapOf(
+                "r" to "commentsv3/add",
+                "code" to code,
+                "childrenid" to effectiveResourceId,
+                "childrenname" to effectiveResourceName,
+                "kugouid" to session.userId,
+                "ver" to "6",
+                "clienttoken" to session.token,
+                "appid" to KugouSigner.APP_ID.toString(),
+                "clientver" to KugouSigner.CLIENT_VERSION.toString(),
+                "mid" to d.mid,
+                "clienttime" to clientTime.toString(),
+                "key" to KugouSigner.paramsKey(clientTime, "${d.mid}$fallbackPayloadJson"),
+                "uuid" to "-",
+                "dfid" to d.dfid.ifBlank { "-" },
+                "tid" to replyToCommentId,
+                "pid" to replyToCommentId,
+                "content" to content
+            )
+            transport.callAdvanced(
+                path = "/index.php",
+                session = session,
+                query = fallbackQuery,
+                method = "POST",
+                headers = mapOf("x-router" to "m.comment.service.kugou.com"),
+                sign = false,
+                includeDefaultParams = false
+            )
+        }
+        replyResp
     } else {
         val contentData = JsonObject().apply {
             addProperty("content", content)
