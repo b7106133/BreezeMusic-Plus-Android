@@ -218,6 +218,11 @@ suspend fun MusicApiRepository.postResourceComment(
     val contentData = JsonObject().apply {
         addProperty("content", content)
         add("images", JsonArray())
+        // 官方 add 请求体带歌曲绑定信息，缺了会被评论服务判成参数不合法
+        if (effectiveResourceId.isNotBlank() && effectiveResourceId.all { it.isDigit() }) {
+            runCatching { effectiveResourceId.toLong() }.getOrNull()?.let { addProperty("album_audio_id", it) }
+        }
+        if (effectiveResourceName.isNotBlank()) addProperty("title", effectiveResourceName)
     }
     val payloadObj = JsonObject().apply { add("data", contentData) }
     val payloadJson = KugouSigner.gson.toJson(payloadObj)

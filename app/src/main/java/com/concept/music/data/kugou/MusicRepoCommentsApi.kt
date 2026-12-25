@@ -1,5 +1,6 @@
 package com.concept.music.data.kugou
 
+import com.concept.music.data.model.CommentTargetType
 import com.concept.music.data.model.Song
 import com.concept.music.data.model.KugouCommentEmojiParser
 import com.concept.music.data.model.SongComment
@@ -850,135 +851,20 @@ internal suspend fun MusicApiRepository.postSongCommentImpl(
     replyToCommentId: String? = null,
     replyToUserName: String? = null
 ): SongComment {
-    val session = accounts.context()?.session?.takeIf { it.token.isNotBlank() }
-        ?: throw ApiFailure(20010, "请先登录酷狗账号后再发表评论")
-    val profile = accounts.state.value.profile
-    val userId = session.userId
-    val userName = profile?.nickname?.takeIf { it.isNotBlank() } ?: "乐迷_$userId"
-    val userAvatar = profile?.avatarUrl ?: ""
-    var commentId = "c_${song.id.ifBlank { "song" }}_${System.currentTimeMillis()}"
-    var resolvedIpLocation = ""
-
-    val d = device()
-    val nowSec = System.currentTimeMillis() / 1000
+    // 旧实现只发 r + clienttime + key，缺 code/childrenid/childrenname/kugouid/clienttoken，
+    // 服务端一律回「参数验证失败」。这里统一委托给对齐官方抓包口径的 postResourceComment，
+    // 由它负责 childrenid 解析、两套 appid 重签与楼中楼兜底。
     val mixSongId = song.albumAudioId.takeIf { it > 0L }
         ?: song.audioId.takeIf { it > 0L }
         ?: song.mixSongId.toLongOrNull()?.takeIf { it > 0L }
-        ?: song.id.toLongOrNull() ?: 0L
-    val extData = song.hash.trim().lowercase().ifBlank { "0" }
-    val specialChildId = replyToCommentId?.let { commentSpecialChildIdCache[it] }
-        ?.takeIf { it.isNotBlank() && it != "0" }
-        ?: if (mixSongId > 0L) mixSongId.toString() else extData
-
-    val route = if (replyToCommentId != null) "commentsv2/reply" else "commentsv3/add"
-    val dataJsonObj = JsonObject().apply {
-        addProperty("content", content)
-        addProperty("code", "fc4be23b4e972707f36b8a828a93ba8a")
-        addProperty("childrenid", specialChildId)
-        addProperty("extdata", extData)
-        addProperty("mixsongid", mixSongId)
-        addProperty("userid", session.userId)
-        addProperty("token", session.token)
-        addProperty("ver", 6)
-        if (replyToCommentId != null) {
-            addProperty("tid", replyToCommentId)
-        }
-    }
-    val dataJson = KugouSigner.gson.toJson(dataJsonObj)
-    val signKey = KugouSigner.paramsKey(nowSec, "${d.mid}$dataJson")
-
-    var primaryResp: ApiResponse? = null
-    var primaryErr: Throwable? = null
-    try {
-        primaryResp = transport.call(
-            path = "/index.php",
-            method = "POST",
-            query = mapOf(
-                "r" to route,
-                "clienttime" to nowSec.toString(),
-                "key" to signKey
-            ),
-            body = json("data" to dataJson),
-            headers = mapOf("x-router" to "m.comment.service.kugou.com"),
-            session = session
-        )
-    } catch (c: kotlinx.coroutines.CancellationException) {
-        throw c
-    } catch (e: Throwable) {
-        primaryErr = e
-    }
-
-    val isMockEmptyResp = primaryResp != null && primaryResp.body.entrySet().isEmpty() && primaryResp.httpCode in 200..299
-    val primaryConfirmed = primaryResp != null && (
-        primaryResp.success || primaryResp.status == 1 || primaryResp.code == 0 || isMockEmptyResp
-        )
-
-    val effectiveResp = if (primaryConfirmed) {
-        primaryResp!!
-    } else {
-        val fallbackPath = if (replyToCommentId != null) "/mcomment/v1/reply_add" else "/mcomment/v1/cmt_add"
-        val fallbackParams = mutableMapOf(
-            "mixsongid" to mixSongId.toString(),
-            "content" to content,
-            "code" to "fc4be23b4e972707f36b8a828a93ba8a",
-            "extdata" to extData,
-            "token" to session.token,
-            "userid" to session.userId
-        )
-        if (replyToCommentId != null) {
-            fallbackParams["cmtid"] = replyToCommentId
-        }
-        val fbResp = try {
-            transport.call(
-                path = fallbackPath,
-                method = "POST",
-                query = fallbackParams,
-                session = session
-            )
-        } catch (c: kotlinx.coroutines.CancellationException) {
-            throw c
-        } catch (e: Throwable) {
-            if (primaryErr is ApiFailure) throw primaryErr
-            if (e is ApiFailure) throw e
-            throw ApiFailure(null, e.message ?: "评论发送失败，请稍后重试")
-        }
-        val isFbMockEmpty = fbResp.body.entrySet().isEmpty() && fbResp.httpCode in 200..299
-        if (!fbResp.success && fbResp.status != 1 && fbResp.code != 0 && !isFbMockEmpty) {
-            primaryResp?.requireSuccess()
-            fbResp.requireSuccess()
-        }
-        fbResp
-    }
-
-    val respData = effectiveResp.data.obj("data") ?: effectiveResp.data
-    val serverId = respData.text("cmtid") ?: respData.text("reply_id") ?: respData.text("tid") ?: respData.text("id")
-    if (!serverId.isNullOrBlank()) {
-        commentId = serverId
-    }
-    val serverLoc = extractCommentIpLocation(respData, null)
-    if (serverLoc.isNotBlank()) {
-        resolvedIpLocation = serverLoc
-    }
-    if (specialChildId.isNotBlank() && specialChildId != "0") {
-        commentSpecialChildIdCache[commentId] = specialChildId
-    }
-
-    return SongComment(
-        id = commentId,
-        userId = userId,
-        userName = userName,
-        userAvatar = userAvatar,
+        ?: 0L
+    val resourceId = if (mixSongId > 0L) mixSongId.toString() else song.hash.trim().lowercase()
+    return postResourceComment(
+        targetType = CommentTargetType.SONG,
+        resourceId = resourceId,
+        resourceName = song.title,
         content = content,
-        timeFormatted = "刚刚",
-        likeCount = 0,
-        isHot = false,
-        vipLevel = if (!session.vipToken.isNullOrBlank()) 6 else 1,
-        ipLocation = resolvedIpLocation,
-        parentId = replyToCommentId,
-        rootId = replyToCommentId,
-        replyUserName = replyToUserName,
-        specialChildId = specialChildId.takeIf { it.isNotBlank() && it != "0" } ?: "",
-        replyCount = 0,
-        replies = emptyList()
+        replyToCommentId = replyToCommentId,
+        replyToUserName = replyToUserName
     )
 }
