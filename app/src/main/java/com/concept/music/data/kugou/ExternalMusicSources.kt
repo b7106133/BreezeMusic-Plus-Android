@@ -5,6 +5,7 @@ import com.concept.music.data.model.Song
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import java.net.URLEncoder
@@ -60,7 +61,7 @@ private fun isSameTrack(
     song: Song,
     candTitle: String,
     candArtist: String,
-    candDurationMs: Long
+    candDurationMs: Long = 0L
 ): Boolean {
     val mineTitle = normalizedKey(song.title)
     val candTitleKey = normalizedKey(candTitle)
@@ -182,17 +183,35 @@ private suspend fun kuwoCandidate(song: Song, keyword: String): PlaybackResult? 
     val rid = picked.text("MUSICRID")?.takeIf { it.isNotBlank() }
         ?: picked.text("DC_TARGETID")?.takeIf { it.isNotBlank() }?.let { "MUSIC_$it" }
         ?: return@withContext null
+    val ridNum = rid.removePrefix("MUSIC_")
+    val durMs = song.durationMs.takeIf { it > 0L }
+        ?: ((picked.text("DURATION")?.toLongOrNull() ?: 0L) * 1000L)
 
+    // 主链：haitangw 酷我解析（实测 200 + audio/mpeg，真实高码率，非跳转壳）
+    val direct = extGet("$KUWO_HAITANGW?type=mp3&id=$ridNum&level=standard")?.trim().orEmpty()
+    if (direct.startsWith("http")) {
+        val probed = probeStreamKbps(direct, durMs)
+        val kbps = probed.takeIf { it in 96L..1000L } ?: 320L
+        return@withContext PlaybackResult(
+            url = direct,
+            actualQuality = qualityOfKbps(kbps),
+            bitrateKbps = kbps.toInt(),
+            fileSizeByte = 0L,
+            isFreePart = false,
+            resolvedHash = "kw_$ridNum",
+            sourceLabel = "酷我"
+        )
+    }
+
+    // 兜底：官方 antiserver（固定 128k）
     for (tier in listOf("320kmp3" to 320L, "128kmp3" to 128L)) {
         val rawUrl = extGet(
             "https://antiserver.kuwo.cn/anti.s?type=convert_url&br=${tier.first}&format=mp3&response=url&rid=$rid"
         )?.trim().orEmpty()
         if (!rawUrl.startsWith("http")) continue
-        val durMs = song.durationMs.takeIf { it > 0L }
-            ?: ((picked.text("DURATION")?.toLongOrNull() ?: 0L) * 1000L)
         val probed = probeStreamKbps(rawUrl, durMs)
         val kbps = when {
-            probed in 100L..600L -> probed
+            probed in 96L..600L -> probed
             else -> tier.second
         }
         return@withContext PlaybackResult(
@@ -201,7 +220,7 @@ private suspend fun kuwoCandidate(song: Song, keyword: String): PlaybackResult? 
             bitrateKbps = kbps.toInt(),
             fileSizeByte = 0L,
             isFreePart = false,
-            resolvedHash = "kw_${rid.removePrefix("MUSIC_")}",
+            resolvedHash = "kw_$ridNum",
             sourceLabel = "酷我"
         )
     }
@@ -210,6 +229,55 @@ private suspend fun kuwoCandidate(song: Song, keyword: String): PlaybackResult? 
 
 
 private const val VKEYS_MUSIC_BASE = "https://api.vkeys.cn/v2/music"
+private const val KUWO_HAITANGW = "https://musicapi.haitangw.net/music/kw.php"
+private const val QQ_SMARTBOX = "https://c.y.qq.com/splcloud/fcgi-bin/smartbox_new.fcg"
+private const val QQ_MUSICU = "https://u.y.qq.com/cgi-bin/musicu.fcg"
+
+/**
+ * QQ 音乐：smartbox 搜 mid → musicu vkey 取 purl → sip + purl 拼直链。
+ * 未登录态只有部分曲目能拿到 purl，拿不到就返回 null（不编造）。
+ */
+private suspend fun qqCandidate(song: Song, keyword: String): PlaybackResult? = withContext(Dispatchers.IO) {
+    val raw = extGet("$QQ_SMARTBOX?key=${enc(keyword)}&format=json", referer = "https://y.qq.com/")
+        ?: return@withContext null
+    val list = runCatching {
+        lenientGson.fromJson(raw, JsonObject::class.java)
+            ?.obj("data")?.obj("song")?.arr("itemlist")
+    }.getOrNull() ?: return@withContext null
+    val picked = list.firstOrNull { el ->
+        val o = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@firstOrNull false
+        isSameTrack(
+            song = song,
+            candTitle = o.text("name").orEmpty(),
+            candArtist = o.text("singer").orEmpty()
+        )
+    }?.asJsonObject ?: return@withContext null
+    val mid = picked.text("mid")?.takeIf { it.isNotBlank() } ?: return@withContext null
+
+    val payload = """{"req_0":{"module":"vkey.GetVkeyServer","method":"CgiGetVkey","param":{"guid":"10000","songmid":["$mid"],"songtype":[0],"uin":"0","loginflag":1,"platform":"20"}}}"""
+    val vraw = extGet("$QQ_MUSICU?data=${enc(payload)}&format=json", referer = "https://y.qq.com/")
+        ?: return@withContext null
+    val data = runCatching {
+        lenientGson.fromJson(vraw, JsonObject::class.java)?.obj("req_0")?.obj("data")
+    }.getOrNull() ?: return@withContext null
+    val purl = data.arr("midurlinfo")?.firstOrNull()
+        ?.takeIf { it.isJsonObject }?.asJsonObject?.text("purl").orEmpty()
+    if (purl.isBlank()) return@withContext null
+    val sip = data.arr("sip")?.firstOrNull()?.let { el -> if (el.isJsonPrimitive) el.asString else "" }.orEmpty()
+    if (sip.isBlank()) return@withContext null
+    val url = sip + purl
+    val probed = probeStreamKbps(url, song.durationMs)
+    val kbps = probed.takeIf { it in 96L..1000L } ?: 128L
+    PlaybackResult(
+        url = url,
+        actualQuality = qualityOfKbps(kbps),
+        bitrateKbps = kbps.toInt(),
+        fileSizeByte = 0L,
+        isFreePart = false,
+        resolvedHash = "tx_$mid",
+        sourceLabel = "QQ音乐"
+    )
+}
 
 /**
  * 大牌音源优先级：数字越小越靠前。酷狗是本家（有 Hi-Res / 蝰蛇母带），
@@ -237,27 +305,29 @@ private fun parseIntervalMs(raw: String): Long {
  * 所以这里只负责搜索与来源标识。
  */
 private fun searchTencentSongs(keyword: String, limit: Int): List<Song> {
-    val raw = extGet("$VKEYS_MUSIC_BASE/tencent?word=${enc(keyword)}&num=$limit") ?: return emptyList()
-    val data = runCatching {
-        lenientGson.fromJson(raw, JsonObject::class.java)?.arr("data")
+    val raw = extGet("$QQ_SMARTBOX?key=${enc(keyword)}&format=json", referer = "https://y.qq.com/")
+        ?: return emptyList()
+    val list = runCatching {
+        lenientGson.fromJson(raw, JsonObject::class.java)
+            ?.obj("data")?.obj("song")?.arr("itemlist")
     }.getOrNull() ?: return emptyList()
-    val out = ArrayList<Song>(data.size())
-    for (el in data) {
+    val out = ArrayList<Song>(list.size())
+    for (el in list.take(limit)) {
         val o = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
-        val id = o.number("id")?.toLong() ?: continue
-        val title = o.text("song").orEmpty()
+        val mid = o.text("mid")?.takeIf { it.isNotBlank() } ?: continue
+        val title = o.text("name").orEmpty().trim()
         if (title.isBlank()) continue
-        val singer = o.text("singer").orEmpty().ifBlank { "未知歌手" }
+        val singer = o.text("singer").orEmpty().trim().ifBlank { "未知歌手" }
         out.add(
             Song(
-                id = "tx_$id",
+                id = "tx_$mid",
                 title = title,
                 artist = singer,
-                album = o.text("album").orEmpty(),
-                coverUrl = o.text("cover").orEmpty(),
-                durationMs = parseIntervalMs(o.text("interval").orEmpty()),
+                album = "",
+                coverUrl = "https://y.gtimg.cn/music/photo_new/T002R300x300M000${mid}_1.jpg",
+                durationMs = 0L,
                 quality = "",
-                isVip = o.text("pay").orEmpty().contains("付费"),
+                isVip = false,
                 externalSource = "QQ音乐"
             )
         )
@@ -270,14 +340,27 @@ private fun searchTencentSongs(keyword: String, limit: Int): List<Song> {
  * 只做展示与试听，不写入酷狗曲库；播放时由 [resolveExternalSourcePlayback] 择优取直链。
  */
 internal suspend fun searchExternalSongs(keyword: String, limitPerSource: Int = 10): List<Song> =
-    withContext(Dispatchers.IO) {
+    kotlinx.coroutines.coroutineScope {
         val kw = keyword.trim()
-        if (kw.isBlank()) return@withContext emptyList()
-        val out = ArrayList<Song>(limitPerSource * 4)
-        suspendRunCatching { searchTencentSongs(kw, limitPerSource) }.getOrNull()?.let(out::addAll)
-        suspendRunCatching { searchNeteaseSongs(kw, limitPerSource) }.getOrNull()?.let(out::addAll)
-        suspendRunCatching { searchKuwoSongs(kw, limitPerSource) }.getOrNull()?.let(out::addAll)
-        out.distinctBy { it.id }.sortedBy { externalSourceRank(it.externalSource) }
+        if (kw.isBlank()) return@coroutineScope emptyList()
+        val tencent = async(Dispatchers.IO) {
+            kotlinx.coroutines.withTimeoutOrNull(3800) {
+                suspendRunCatching { searchTencentSongs(kw, limitPerSource) }.getOrDefault(emptyList())
+            }.orEmpty()
+        }
+        val netease = async(Dispatchers.IO) {
+            kotlinx.coroutines.withTimeoutOrNull(3800) {
+                suspendRunCatching { searchNeteaseSongs(kw, limitPerSource) }.getOrDefault(emptyList())
+            }.orEmpty()
+        }
+        val kuwo = async(Dispatchers.IO) {
+            kotlinx.coroutines.withTimeoutOrNull(3800) {
+                suspendRunCatching { searchKuwoSongs(kw, limitPerSource) }.getOrDefault(emptyList())
+            }.orEmpty()
+        }
+        (tencent.await() + netease.await() + kuwo.await())
+            .distinctBy { it.id }
+            .sortedBy { externalSourceRank(it.externalSource) }
     }
 
 private fun searchNeteaseSongs(keyword: String, limit: Int): List<Song> {
@@ -357,8 +440,43 @@ internal suspend fun MusicApiRepository.resolveExternalSourcePlayback(song: Song
         .joinToString(" ")
     if (keyword.isBlank()) return null
 
-    val candidates = mutableListOf<PlaybackResult>()
-    suspendRunCatching { neteaseCandidate(song, keyword) }.getOrNull()?.let(candidates::add)
-    suspendRunCatching { kuwoCandidate(song, keyword) }.getOrNull()?.let(candidates::add)
-    return candidates.maxByOrNull { it.bitrateKbps }
+    val cacheKey = "${song.title}|${song.artist}|${song.durationMs}|${song.externalSource}"
+    externalPlaybackCache[cacheKey]?.let { entry ->
+        if (System.currentTimeMillis() - entry.first < EXTERNAL_PLAYBACK_TTL_MS) return entry.second
+        externalPlaybackCache.remove(cacheKey)
+    }
+
+    val picked = kotlinx.coroutines.coroutineScope {
+        val kw = async(Dispatchers.IO) {
+            kotlinx.coroutines.withTimeoutOrNull(3500) {
+                suspendRunCatching { kuwoCandidate(song, keyword) }.getOrNull()
+            }
+        }
+        val ne = async(Dispatchers.IO) {
+            kotlinx.coroutines.withTimeoutOrNull(3000) {
+                suspendRunCatching { neteaseCandidate(song, keyword) }.getOrNull()
+            }
+        }
+        val tx = async(Dispatchers.IO) {
+            kotlinx.coroutines.withTimeoutOrNull(3000) {
+                suspendRunCatching { qqCandidate(song, keyword) }.getOrNull()
+            }
+        }
+        // 择优：真实码率高者优先；同码率按大牌音源顺序（QQ音乐 > 网易云 > 酷我）
+        listOfNotNull(kw.await(), ne.await(), tx.await())
+            .sortedWith(
+                compareByDescending<PlaybackResult> { it.bitrateKbps }
+                    .thenBy { externalSourceRank(it.sourceLabel) }
+            )
+            .firstOrNull()
+    }
+    if (picked != null) {
+        if (externalPlaybackCache.size > 240) externalPlaybackCache.clear()
+        externalPlaybackCache[cacheKey] = System.currentTimeMillis() to picked
+    }
+    return picked
 }
+
+private const val EXTERNAL_PLAYBACK_TTL_MS = 20 * 60 * 1000L
+private val externalPlaybackCache =
+    java.util.concurrent.ConcurrentHashMap<String, Pair<Long, PlaybackResult>>()

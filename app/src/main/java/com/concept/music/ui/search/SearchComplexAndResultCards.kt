@@ -132,6 +132,17 @@ internal fun ComplexSearchResultView(
                         )
                     }
                 }
+                val wideExternalSongs = result.songs.filter { it.externalSource.isNotBlank() }
+                if (wideExternalSongs.isNotEmpty()) {
+                    item(key = "wide_complex_external_sources") {
+                        ExternalSourcesBlock(
+                            songs = wideExternalSongs,
+                            currentSong = currentSong,
+                            onSongClick = onSongClick,
+                            onSongMoreClick = onSongMoreClick
+                        )
+                    }
+                }
             }
 
             LazyColumn(
@@ -191,6 +202,19 @@ internal fun ComplexSearchResultView(
                             onSongClick = onSongClick,
                             onSongMoreClick = onSongMoreClick,
                             onViewAll = { onSelectTab(SearchTab.SONG) }
+                        )
+                    }
+                }
+
+                // 1.5 其他音源（QQ音乐 / 网易云 / 酷我）：按大牌 + 音质排序，逐条标源
+                val externalSongsBlock = result.songs.filter { it.externalSource.isNotBlank() }
+                if (externalSongsBlock.isNotEmpty()) {
+                    item(key = "complex_external_sources") {
+                        ExternalSourcesBlock(
+                            songs = externalSongsBlock,
+                            currentSong = currentSong,
+                            onSongClick = onSongClick,
+                            onSongMoreClick = onSongMoreClick
                         )
                     }
                 }
@@ -1345,6 +1369,89 @@ private fun MatchedLyricQuoteStrip(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+        }
+    }
+}
+
+/**
+ * 「其他音源」区块：把 QQ音乐 / 网易云 / 酷我的搜索结果按大牌优先、音质标称从高到低分组列出，
+ * 每条都带来源徽章，避免它们被埋在酷狗结果几十条之后看不到。
+ */
+@Composable
+private fun ExternalSourcesBlock(
+    songs: List<Song>,
+    currentSong: Song?,
+    onSongClick: (Song, List<Song>) -> Unit,
+    onSongMoreClick: (Song) -> Unit
+) {
+    val grouped = remember(songs) { songs.groupBy { it.externalSource } }
+    val ordered = remember(grouped) {
+        grouped.entries.sortedBy { com.concept.music.data.kugou.externalSourceRank(it.key) }
+    }
+    val sourceColor = { src: String ->
+        when (src) {
+            "QQ音乐" -> Color(0xFF31C27C)
+            "网易云" -> Color(0xFFE1251B)
+            "酷我" -> Color(0xFFFF8A00)
+            else -> ConceptPrimary
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = com.concept.music.util.breezeText("其他音源", "Other Sources"),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = com.concept.music.util.breezeText("按大牌音质排序", "by brand & quality"),
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        ordered.forEach { (source, list) ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(sourceColor(source))
+                )
+                Spacer(modifier = Modifier.width(7.dp))
+                Text(
+                    text = source,
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = sourceColor(source)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "${list.size} 首",
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            list.take(6).forEach { song ->
+                SongItemRow(
+                    song = song,
+                    onClick = { onSongClick(song, listOf(song)) },
+                    isPlaying = currentSong?.id == song.id,
+                    onMoreClick = { onSongMoreClick(song) }
+                )
+            }
         }
     }
 }

@@ -904,7 +904,7 @@ internal suspend fun MusicApiRepository.resolveFallbackResult(
         // 跨平台回源时给一张卡片提示，告诉用户实际用的是哪个平台、多少码率
         if (picked.sourceLabel != "酷狗" && picked.bitrateKbps > 0) {
             com.concept.music.ui.components.ConceptToast.show(
-                "已切换到「${picked.sourceLabel}」音源 · ${picked.bitrateKbps}kbps",
+                "酷狗无此曲直链，已用「${picked.sourceLabel}」同曲接续 · ${picked.bitrateKbps}kbps",
                 com.concept.music.ui.components.ConceptToast.ACCENT_INFO
             )
         }

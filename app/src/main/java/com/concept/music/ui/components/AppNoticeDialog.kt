@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -36,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -73,8 +75,11 @@ fun AppNoticeDialog(notice: AppNoticeItem?, onDismiss: () -> Unit) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             AnimatedVisibility(
                 visible = visible,
-                enter = fadeIn(tween(200)) +
-                    scaleIn(initialScale = 0.88f, animationSpec = spring(dampingRatio = 0.62f, stiffness = 320f))
+                enter = fadeIn(tween(180)) +
+                    scaleIn(
+                        initialScale = 0.50f,
+                        animationSpec = spring(dampingRatio = 0.52f, stiffness = 240f)
+                    )
             ) {
                 NoticeCard(notice = notice, onDismiss = onDismiss, context = context)
             }
@@ -103,6 +108,27 @@ private fun NoticeCard(notice: AppNoticeItem, onDismiss: () -> Unit, context: Co
         animationSpec = infiniteRepeatable(tween(7600, easing = LinearEasing), RepeatMode.Restart),
         label = "drift"
     )
+    // 斜向扫光：每 3.6s 从左上扫到右下，一次只占三成时间，其余留白
+    val sweepLight by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(3600, easing = LinearEasing), RepeatMode.Restart),
+        label = "sweep_light"
+    )
+    // 图标外环双弧反向绕行
+    val orbit by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(4200, easing = LinearEasing), RepeatMode.Restart),
+        label = "orbit"
+    )
+
+    // 入场一次性同心波纹：从中部向外扩散两圈，营造"由小长大"的展开感
+    val ringBurst = remember { Animatable(0f) }
+    LaunchedEffect(notice.id) {
+        ringBurst.snapTo(0f)
+        ringBurst.animateTo(1f, animationSpec = tween(900, easing = FastOutSlowInEasing))
+    }
 
     val shape = RoundedCornerShape(26.dp)
     val surfaceColor = MaterialTheme.colorScheme.surface
@@ -142,6 +168,45 @@ private fun NoticeCard(notice: AppNoticeItem, onDismiss: () -> Unit, context: Co
                 }
             }
     ) {
+        // 入场波纹：两圈同心圆环由小到大扩散淡出
+        if (ringBurst.value < 1f) {
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val p = ringBurst.value
+                val maxR = kotlin.math.hypot(size.width / 2f, size.height / 2f)
+                for (i in 0 until 2) {
+                    val phase = ((p - i * 0.16f) / 0.84f).coerceIn(0f, 1f)
+                    if (phase <= 0f || phase >= 1f) continue
+                    val radius = maxR * (0.18f + 0.92f * phase)
+                    drawCircle(
+                        color = (if (i == 0) ConceptPrimary else ConceptCyanAccent)
+                            .copy(alpha = (1f - phase) * 0.30f),
+                        radius = radius,
+                        center = Offset(size.width / 2f, size.height * 0.32f),
+                        style = Stroke(width = (2.4f - 1.4f * phase).dp.toPx())
+                    )
+                }
+            }
+        }
+
+        // 斜向扫光：一条柔和高光带定时掠过卡片
+        Canvas(modifier = Modifier.matchParentSize()) {
+            val phase = (sweepLight * 3f) % 1f
+            if (phase <= 1f) {
+                val bandW = size.width * 0.45f
+                val travel = (size.width + bandW * 2f) * phase - bandW * 1.5f
+                drawRect(
+                    brush = Brush.linearGradient(
+                        0f to Color.Transparent,
+                        0.45f to Color.White.copy(alpha = 0.09f),
+                        0.55f to ConceptCyanAccent.copy(alpha = 0.07f),
+                        1f to Color.Transparent,
+                        start = Offset(travel, 0f),
+                        end = Offset(travel + bandW, size.height * 0.85f)
+                    )
+                )
+            }
+        }
+
         // 顶部装饰：径向光晕 + 稀疏星尘
         Canvas(
             modifier = Modifier
@@ -162,7 +227,7 @@ private fun NoticeCard(notice: AppNoticeItem, onDismiss: () -> Unit, context: Co
                 radius = haloRadius,
                 center = Offset(size.width * 0.5f, 0f)
             )
-            val dots = 14
+            val dots = 20
             for (i in 0 until dots) {
                 val phase = (i * 0.717f + drift) % 1f
                 val angle = i * 2.399f
@@ -194,6 +259,41 @@ private fun NoticeCard(notice: AppNoticeItem, onDismiss: () -> Unit, context: Co
                             ),
                             radius = size.minDimension / 2f
                         )
+                        val stroke = 1.4.dp.toPx()
+                        rotate(degrees = orbit, pivot = center) {
+                            drawArc(
+                                brush = Brush.sweepGradient(
+                                    0f to Color.Transparent,
+                                    0.22f to ConceptPrimary.copy(alpha = 0.85f),
+                                    0.34f to Color.Transparent,
+                                    1f to Color.Transparent,
+                                    center = center
+                                ),
+                                startAngle = 0f,
+                                sweepAngle = 360f,
+                                useCenter = false,
+                                style = Stroke(width = stroke),
+                                topLeft = Offset(stroke, stroke),
+                                size = Size(size.width - stroke * 2f, size.height - stroke * 2f)
+                            )
+                        }
+                        rotate(degrees = -orbit * 1.4f, pivot = center) {
+                            drawArc(
+                                brush = Brush.sweepGradient(
+                                    0f to Color.Transparent,
+                                    0.18f to ConceptCyanAccent.copy(alpha = 0.75f),
+                                    0.30f to Color.Transparent,
+                                    1f to Color.Transparent,
+                                    center = center
+                                ),
+                                startAngle = 0f,
+                                sweepAngle = 360f,
+                                useCenter = false,
+                                style = Stroke(width = stroke * 0.9f),
+                                topLeft = Offset(stroke * 2.2f, stroke * 2.2f),
+                                size = Size(size.width - stroke * 4.4f, size.height - stroke * 4.4f)
+                            )
+                        }
                     }
                     Box(
                         modifier = Modifier
@@ -270,7 +370,9 @@ private fun NoticeCard(notice: AppNoticeItem, onDismiss: () -> Unit, context: Co
                         .clip(RoundedCornerShape(14.dp))
                         .background(
                             Brush.linearGradient(
-                                listOf(ConceptPrimary, ConceptVioletAccent, ConceptCyanAccent)
+                                colors = listOf(ConceptPrimary, ConceptVioletAccent, ConceptCyanAccent),
+                                start = Offset(600f * (1f - (orbit / 360f)), 0f),
+                                end = Offset(600f * (2f - (orbit / 360f)), 220f)
                             )
                         )
                         .clickable(
