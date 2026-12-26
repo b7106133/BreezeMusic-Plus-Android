@@ -300,6 +300,13 @@ fun LibraryScreen(
         }
     }
 
+    // 远程公告（仓库 config/notice.json）：进「我的」页拉一次，有未读就弹
+    val appNotice by com.concept.music.data.remote.AppNoticeRepository.current.collectAsState()
+    LaunchedEffect(Unit) { com.concept.music.data.remote.AppNoticeRepository.ensureLoaded(context) }
+    com.concept.music.ui.components.AppNoticeDialog(appNotice) {
+        appNotice?.let { com.concept.music.data.remote.AppNoticeRepository.markRead(context, it.id) }
+    }
+
     // 「自建/收藏/关注/已购」歌单流默认收起，点标签才展开；状态放 VM，从歌单详情返回不丢
     val assetListExpanded by viewModel.assetListExpanded.collectAsState()
     val assetListAnchorId by viewModel.assetListAnchorId.collectAsState()

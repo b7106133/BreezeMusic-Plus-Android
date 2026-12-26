@@ -49,6 +49,10 @@ internal fun AboutAppSectionContent(
 ) {
     val isEn = com.concept.music.util.LocalIsEnglishUi.current
     val clipboard = LocalClipboardManager.current
+    val appNotice by com.concept.music.data.remote.AppNoticeRepository.current.collectAsState()
+    com.concept.music.ui.components.AppNoticeDialog(appNotice) {
+        appNotice?.let { com.concept.music.data.remote.AppNoticeRepository.markRead(context, it.id) }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // 1. 大气居中的品牌版本与核心入口卡片（同步使用全新设计的酷狗音乐应用图标与动态真实版本号）
         Surface(
@@ -191,6 +195,60 @@ internal fun AboutAppSectionContent(
                                 color = ConceptMintAccent,
                                 maxLines = 1,
                                 softWrap = false
+                            )
+                        }
+                    }
+
+                    // 公告（内容来自仓库 config/notice.json，改了 push 就生效）
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .softCardClickable(shape = RoundedCornerShape(16.dp)) {
+                                com.concept.music.data.remote.AppNoticeRepository.openLatest(context)
+                            }
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(RoundedCornerShape(11.dp))
+                                    .background(ConceptPrimary.copy(alpha = 0.14f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Campaign,
+                                    contentDescription = null,
+                                    tint = ConceptPrimary,
+                                    modifier = Modifier.size(19.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (isEn) "Announcements" else "公告",
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                                    fontSize = 14.sp,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = if (isEn) "Tap to read the latest notice" else "点一下看最新公告",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontSize = 11.8.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(19.dp)
                             )
                         }
                     }
