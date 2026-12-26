@@ -24,7 +24,9 @@ data class AppNoticeItem(
     val body: String,
     val level: String = "info",
     val actionText: String = "",
-    val actionUrl: String = ""
+    val actionUrl: String = "",
+    val groupQq: String = "",
+    val groupText: String = ""
 )
 
 /**
@@ -41,6 +43,8 @@ object AppNoticeRepository {
         "https://gcore.jsdelivr.net/gh/$REPO_OWNER/$REPO_NAME@main/config/notice.json",
         "https://ghfast.top/$RAW_PATH"
     )
+
+    private const val FALLBACK_GROUP_QQ = "722873920"
 
     private const val PREFS = "concept_notice_prefs"
     private const val KEY_READ_IDS = "read_ids"
@@ -59,6 +63,15 @@ object AppNoticeRepository {
             .build()
     }
 
+    /** 内置兜底公告：远程通道全挂时也能弹，保证「加 QQ 群 722873920」入口一定在 */
+    private val builtIn = AppNoticeItem(
+        id = "builtin-welcome-wechat-group",
+        title = "欢迎使用酷狗音乐增强版",
+        body = "问题反馈、定制需求、想加功能，直接加作者微信 T2Y3474，或者进 QQ 群 722873920 一起聊。\n设置 → 关于与反馈 → 关于，点「作者微信」即可复制号码。",
+        groupQq = FALLBACK_GROUP_QQ,
+        groupText = "加入 QQ 群 $FALLBACK_GROUP_QQ"
+    )
+
     /** 待弹的未读公告 */
     private val _current = MutableStateFlow<AppNoticeItem?>(null)
     val current: StateFlow<AppNoticeItem?> = _current.asStateFlow()
@@ -73,6 +86,7 @@ object AppNoticeRepository {
     fun refresh(context: Context, force: Boolean = true) {
         val appCtx = context.applicationContext
         val sp = appCtx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (_latest.value == null) publishBuiltIn(sp)
         val cached = sp.getString(KEY_CACHE, null)
         if (!force) {
             cached?.let { publish(appCtx, sp, it) }
@@ -126,6 +140,12 @@ object AppNoticeRepository {
         _current.value = null
     }
 
+    private fun publishBuiltIn(sp: android.content.SharedPreferences) {
+        _latest.value = builtIn
+        val readIds = sp.getStringSet(KEY_READ_IDS, emptySet()) ?: emptySet()
+        if (builtIn.id !in readIds && _current.value == null) _current.value = builtIn
+    }
+
     private suspend fun fetchFirstOk(): String? {
         for (url in channels) {
             val body = withTimeoutOrNull(12_000) {
@@ -155,14 +175,17 @@ object AppNoticeRepository {
                     body = obj.get("body")?.asString.orEmpty(),
                     level = obj.get("level")?.asString.orEmpty().ifBlank { "info" },
                     actionText = obj.get("actionText")?.asString.orEmpty(),
-                    actionUrl = obj.get("actionUrl")?.asString.orEmpty()
+                    actionUrl = obj.get("actionUrl")?.asString.orEmpty(),
+                    groupQq = obj.get("groupQq")?.asString.orEmpty(),
+                    groupText = obj.get("groupText")?.asString.orEmpty()
                 )
             }
         }.getOrNull() ?: return
         if (item.title.isBlank() && item.body.isBlank()) return
         _latest.value = item
         val readIds = sp.getStringSet(KEY_READ_IDS, emptySet()) ?: emptySet()
-        if (item.id !in readIds && _current.value == null) {
+        val cur = _current.value
+        if (item.id !in readIds && (cur == null || cur.id == builtIn.id)) {
             _current.value = item
         }
     }

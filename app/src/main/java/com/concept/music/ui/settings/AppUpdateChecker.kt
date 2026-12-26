@@ -28,8 +28,8 @@ import java.util.Locale
  * 项目官方 GitHub 仓库与反馈/发布地址常量
  */
 object ProjectLinks {
-    const val GITHUB_REPO_OWNER = "reneryi7"
-    const val GITHUB_REPO_NAME = "KugouMusic-Android"
+    const val GITHUB_REPO_OWNER = "b7106133"
+    const val GITHUB_REPO_NAME = "BreezeMusic-Plus-Android"
     const val GITHUB_REPO_URL = "https://github.com/$GITHUB_REPO_OWNER/$GITHUB_REPO_NAME"
     const val GITHUB_ISSUES_URL = "$GITHUB_REPO_URL/issues"
     const val GITHUB_NEW_ISSUE_URL = "$GITHUB_REPO_URL/issues/new"

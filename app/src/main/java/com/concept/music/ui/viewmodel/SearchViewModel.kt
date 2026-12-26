@@ -483,7 +483,20 @@ class SearchViewModel(
                 }
                 when (requestTab) {
                     SearchTab.COMPLEX -> {
-                        val res = VipManager.music.searchComplex(requestKeyword)
+                        val base = VipManager.music.searchComplex(requestKeyword)
+                        // 其它音源（网易云 / 酷我）并行搜一遍，带来源标识追加在酷狗结果之后
+                        val external = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                            com.concept.music.data.kugou.searchExternalSongs(requestKeyword, 10)
+                        }
+                        val mergedSongs = base.songs + external
+                            .filter { ext ->
+                                base.songs.none {
+                                    it.title.trim() == ext.title.trim() &&
+                                        it.artist.trim().contains(ext.artist.substringBefore("/").trim())
+                                }
+                            }
+                            .sortedBy { com.concept.music.data.kugou.externalSourceRank(it.externalSource) }
+                        val res = base.copy(songs = mergedSongs)
                         if (!isCurrentSearchContext(requestKeyword, requestTab)) return@launch
                         lastComplexKeyword = requestKeyword
                         _complexResult.value = res
@@ -497,8 +510,14 @@ class SearchViewModel(
                     SearchTab.SONG -> {
                         val res = VipManager.music.searchSongs(requestKeyword, page = 1, pageSize = pageSize)
                         if (!isCurrentSearchContext(requestKeyword, requestTab)) return@launch
-                        _songResults.value = res.songs
-                        updateGroupedSongsAndEnrichVersions(res.songs, SearchTab.SONG, requestKeyword)
+                        val externalSongs = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                            com.concept.music.data.kugou.searchExternalSongs(requestKeyword, 10)
+                        }
+                        val merged = res.songs + externalSongs
+                            .filter { ext -> res.songs.none { it.title.trim() == ext.title.trim() } }
+                            .sortedBy { com.concept.music.data.kugou.externalSourceRank(it.externalSource) }
+                        _songResults.value = merged
+                        updateGroupedSongsAndEnrichVersions(merged, SearchTab.SONG, requestKeyword)
                         val more = res.hasMore || res.songs.size >= (pageSize * 3 / 4)
                         tabCurrentPages[SearchTab.SONG] = 1
                         tabHasMore[SearchTab.SONG] = more

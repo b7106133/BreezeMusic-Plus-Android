@@ -96,6 +96,11 @@ internal suspend fun MusicApiRepository.resolvePlaybackImpl(
             resolvedHash = song.id
         )
     }
+    // 跨平台源结果（网易云 / 酷我）：直接走外部解析，跳过酷狗无效的 hash 链路
+    if (song.externalSource.isNotBlank()) {
+        suspendRunCatching { resolveExternalSourcePlayback(song) }
+            .getOrNull()?.takeIf { it.url.isNotBlank() }?.let { return it }
+    }
     if (song.isCloudSong) {
         val lockedCloudCtx = accounts.context()
         val cloudScope = lockedCloudCtx?.session?.userId ?: "guest"

@@ -208,6 +208,144 @@ private suspend fun kuwoCandidate(song: Song, keyword: String): PlaybackResult? 
     null
 }
 
+
+private const val VKEYS_MUSIC_BASE = "https://api.vkeys.cn/v2/music"
+
+/**
+ * 大牌音源优先级：数字越小越靠前。酷狗是本家（有 Hi-Res / 蝰蛇母带），
+ * 其后按「大牌 + 最高标称音质」排：QQ 音乐（臻品母带/SQ） → 网易云（320k 实测） → 酷我（320k 实测）。
+ */
+internal fun externalSourceRank(source: String): Int = when (source) {
+    "酷狗" -> 0
+    "QQ音乐" -> 1
+    "网易云" -> 2
+    "酷我" -> 3
+    else -> 9
+}
+
+/** "4分59秒" → 毫秒 */
+private fun parseIntervalMs(raw: String): Long {
+    val min = Regex("(\\d+)分").find(raw)?.groupValues?.getOrNull(1)?.toLongOrNull() ?: 0L
+    val sec = Regex("(\\d+)秒").find(raw)?.groupValues?.getOrNull(1)?.toLongOrNull() ?: 0L
+    if (min == 0L && sec == 0L) return 0L
+    return (min * 60 + sec) * 1000L
+}
+
+/**
+ * QQ 音乐：走公开聚合通道搜索（可返回臻品母带/SQ 标称音质）。
+ * 该通道只提供曲目信息不提供直链，播放时用「同曲匹配」回落网易云 / 酷我取真实音源，
+ * 所以这里只负责搜索与来源标识。
+ */
+private fun searchTencentSongs(keyword: String, limit: Int): List<Song> {
+    val raw = extGet("$VKEYS_MUSIC_BASE/tencent?word=${enc(keyword)}&num=$limit") ?: return emptyList()
+    val data = runCatching {
+        lenientGson.fromJson(raw, JsonObject::class.java)?.arr("data")
+    }.getOrNull() ?: return emptyList()
+    val out = ArrayList<Song>(data.size())
+    for (el in data) {
+        val o = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+        val id = o.number("id")?.toLong() ?: continue
+        val title = o.text("song").orEmpty()
+        if (title.isBlank()) continue
+        val singer = o.text("singer").orEmpty().ifBlank { "未知歌手" }
+        out.add(
+            Song(
+                id = "tx_$id",
+                title = title,
+                artist = singer,
+                album = o.text("album").orEmpty(),
+                coverUrl = o.text("cover").orEmpty(),
+                durationMs = parseIntervalMs(o.text("interval").orEmpty()),
+                quality = "",
+                isVip = o.text("pay").orEmpty().contains("付费"),
+                externalSource = "QQ音乐"
+            )
+        )
+    }
+    return out
+}
+
+/**
+ * 跨平台搜索：把网易云 / 酷我里能搜到的同名同歌手的歌也拉出来，带上来源标识一起展示。
+ * 只做展示与试听，不写入酷狗曲库；播放时由 [resolveExternalSourcePlayback] 择优取直链。
+ */
+internal suspend fun searchExternalSongs(keyword: String, limitPerSource: Int = 10): List<Song> =
+    withContext(Dispatchers.IO) {
+        val kw = keyword.trim()
+        if (kw.isBlank()) return@withContext emptyList()
+        val out = ArrayList<Song>(limitPerSource * 4)
+        suspendRunCatching { searchTencentSongs(kw, limitPerSource) }.getOrNull()?.let(out::addAll)
+        suspendRunCatching { searchNeteaseSongs(kw, limitPerSource) }.getOrNull()?.let(out::addAll)
+        suspendRunCatching { searchKuwoSongs(kw, limitPerSource) }.getOrNull()?.let(out::addAll)
+        out.distinctBy { it.id }.sortedBy { externalSourceRank(it.externalSource) }
+    }
+
+private fun searchNeteaseSongs(keyword: String, limit: Int): List<Song> {
+    val raw = extGet(
+        "https://music.163.com/api/search/get?s=${enc(keyword)}&type=1&limit=$limit&offset=0",
+        referer = "https://music.163.com/"
+    ) ?: return emptyList()
+    val songs = runCatching {
+        lenientGson.fromJson(raw, JsonObject::class.java)?.obj("result")?.arr("songs")
+    }.getOrNull() ?: return emptyList()
+    val out = ArrayList<Song>(songs.size())
+    for (el in songs) {
+        val o = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+        val id = o.number("id")?.toLong() ?: continue
+        val title = o.text("name").orEmpty()
+        if (title.isBlank()) continue
+        val artist = o.arr("artists")?.joinToString("/") { a ->
+            a.takeIf { it.isJsonObject }?.asJsonObject?.text("name").orEmpty()
+        }.orEmpty().ifBlank { "未知歌手" }
+        val albumObj = o.obj("album")
+        out.add(
+            Song(
+                id = "ne_$id",
+                title = title,
+                artist = artist,
+                album = albumObj?.text("name").orEmpty(),
+                coverUrl = albumObj?.text("picUrl").orEmpty(),
+                durationMs = (o.number("duration") ?: 0).toLong(),
+                quality = "",
+                externalSource = "网易云"
+            )
+        )
+    }
+    return out
+}
+
+private fun searchKuwoSongs(keyword: String, limit: Int): List<Song> {
+    val raw = extGet(
+        "http://search.kuwo.cn/r.s?all=${enc(keyword)}&ft=music&itemset=web_2013&client=kt&pn=0&rn=$limit&rformat=json&encoding=utf8"
+    ) ?: return emptyList()
+    val list = runCatching {
+        lenientGson.fromJson(raw.replace('\'', '"'), JsonObject::class.java)?.arr("abslist")
+    }.getOrNull() ?: return emptyList()
+    val out = ArrayList<Song>(list.size())
+    for (el in list) {
+        val o = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+        val title = o.text("SONGNAME") ?: o.text("NAME").orEmpty()
+        if (title.isBlank()) continue
+        val rid = o.text("MUSICRID")?.takeIf { it.isNotBlank() }
+            ?: o.text("DC_TARGETID")?.takeIf { it.isNotBlank() }?.let { "MUSIC_$it" }
+            ?: continue
+        val durSec = (o.text("DURATION") ?: o.number("DURATION")?.toString() ?: "0").toLongOrNull() ?: 0L
+        out.add(
+            Song(
+                id = "kw_${rid.removePrefix("MUSIC_")}",
+                title = title.replace("&nbsp;", " ").trim(),
+                artist = o.text("ARTIST").orEmpty().ifBlank { "未知歌手" },
+                album = o.text("ALBUM").orEmpty(),
+                coverUrl = "",
+                durationMs = durSec * 1000L,
+                quality = "",
+                externalSource = "酷我"
+            )
+        )
+    }
+    return out
+}
+
 /**
  * 聚合两个跨平台源，返回实际码率最高的那个；都没有同曲命中则返回 null。
  */

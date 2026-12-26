@@ -479,8 +479,8 @@ internal object NetworkSecurityGuards {
     fun sanitizeUpdateDownloadUrl(
         candidateUrl: String?,
         normalizedTag: String,
-        repoOwner: String = "reneryi7",
-        repoName: String = "KugouMusic-Android"
+        repoOwner: String = "b7106133",
+        repoName: String = "BreezeMusic-Plus-Android"
     ): String {
         val safeTag = normalizedTag.trim()
             .replace(SAFE_TAG_CLEAN_REGEX, "")

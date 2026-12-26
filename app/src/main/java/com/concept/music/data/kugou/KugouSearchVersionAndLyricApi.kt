@@ -313,6 +313,12 @@ fun MusicApiRepository.groupSearchSongsWithInlineVersions(songs: List<Song>): Li
     for (i in 0 until songs.size) {
         val song = songs[i]
         if (!song.hasCopyright) continue
+        // 跨平台源结果独立成行：不与酷狗同曲合并成"版本"，否则来源标识会被折叠掉
+        if (song.externalSource.isNotBlank()) {
+            buckets.add(SearchSongGroupBucket(primary = song, subVersions = mutableListOf()))
+            bucketSubHashes.add(null)
+            continue
+        }
         if (isLiveVersionSong(song) || isCoverOrRemixSong(song)) {
             buckets.add(SearchSongGroupBucket(primary = song, subVersions = mutableListOf()))
             bucketSubHashes.add(null)

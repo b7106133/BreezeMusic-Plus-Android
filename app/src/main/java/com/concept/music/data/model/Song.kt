@@ -110,7 +110,9 @@ data class Song(
     val isLegacyCopyright: Boolean = false,
     val heatLevel: Int = 0,
     val ownerCount: Int = 0,
-    val language: String = ""
+    val language: String = "",
+    /** 跨平台音源标记（"网易云" / "酷我"）：非空表示这条结果来自外部源，不在酷狗曲库里 */
+    val externalSource: String = ""
 ) {
     val hasCopyright: Boolean
         get() = !copyrightUnavailable

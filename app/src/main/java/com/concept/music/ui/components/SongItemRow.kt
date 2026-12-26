@@ -147,11 +147,12 @@ fun SongItemRow(
     val orderLabel = remember(orderIndex) {
         orderIndex?.toString()?.padStart(2, '0').orEmpty()
     }
-    val subtitleText = remember(song.artist, song.album, song.albumId, song.albumAudioId) {
+    val subtitleText = remember(song.artist, song.album, song.albumId, song.albumAudioId, song.externalSource) {
         val displayAlbum = song.album.ifBlank {
             runCatching { com.concept.music.data.vip.VipManager.music.peekCachedAlbumName(song) }.getOrDefault("")
         }
-        if (displayAlbum.isNotBlank() && displayAlbum != "单曲" && displayAlbum != "未知专辑") "${song.artist} · $displayAlbum" else song.artist
+        val base = if (displayAlbum.isNotBlank() && displayAlbum != "单曲" && displayAlbum != "未知专辑") "${song.artist} · $displayAlbum" else song.artist
+        if (song.externalSource.isNotBlank()) "$base · 来自${song.externalSource}" else base
     }
     val qualityLabel = remember(song.isLocalSong, song.localFormat, song.isHiRes, song.isLossless, song.quality) {
         when {
@@ -325,6 +326,17 @@ fun SongItemRow(
                         else -> HqBadgeColor
                     }
                     BadgeTag(text = qualityLabel, color = qColor)
+                    Spacer(modifier = Modifier.width(4.dp))
+                    badgeCount++
+                }
+                if (song.externalSource.isNotBlank() && badgeCount < 2) {
+                    val srcColor = when (song.externalSource) {
+                        "QQ音乐" -> Color(0xFF31C27C)
+                        "网易云" -> Color(0xFFE1251B)
+                        "酷我" -> Color(0xFFFF8A00)
+                        else -> conceptCyanAccentColor()
+                    }
+                    BadgeTag(text = song.externalSource, color = srcColor)
                     Spacer(modifier = Modifier.width(4.dp))
                     badgeCount++
                 }
