@@ -1,6 +1,8 @@
 package com.concept.music.data.kugou
 
 import com.concept.music.data.vip.ListeningGradeManager
+import com.concept.music.data.vip.VipExtSignals
+import com.google.gson.JsonParser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -354,6 +356,41 @@ class AccountRepository(private val store: SessionStore, private val auth: AuthR
             }
             ensureCurrent(context)
             val data = response.data.obj("data") ?: response.data
+            // 官方个人中心口径的超级VIP 证据：svip_end_time / ext_vip.user_type
+            // 概念版内部 com.kugou.common.userCenter.protocol.a0$b.b(PersonalInfo) 直读这两处
+            runCatching {
+                val extElement = data.get("ext_vip") ?: data.get("union_vipinfo")
+                val ext = when {
+                    extElement == null || extElement.isJsonNull -> null
+                    extElement.isJsonObject -> extElement.asJsonObject
+                    extElement.isJsonPrimitive -> runCatching {
+                        JsonParser.parseString(extElement.asString).asJsonObject
+                    }.getOrNull()
+                    else -> null
+                }
+                // 官方主 App(22.0.0) Lgr3/m0.f0 与概念版 p.h 同构：
+                // svip_end_time / su_vip_end_time / user_type 都在 union_vipinfo(即 ext_vip) 对象里
+                val svipEnd = ext?.nonBlankText("svip_end_time")
+                    ?: ext?.nonBlankText("su_vip_end_time")
+                    ?: data.nonBlankText("svip_end_time")
+                val userType = ext?.number("user_type") ?: data.number("user_type") ?: -1
+                if (svipEnd != null || userType >= 0) {
+                    VipExtSignals.update(
+                        VipExtSignals.Signals(
+                            userType = userType,
+                            svipEndTime = svipEnd,
+                            vipType = data.number("vip_type") ?: -1,
+                            yType = data.number("y_type") ?: -1,
+                            source = buildString {
+                                append("svip_end_time=").append(svipEnd ?: "-")
+                                append(" user_type=").append(userType)
+                            }
+                        )
+                    )
+                } else {
+                    VipExtSignals.clear()
+                }
+            }
             val returnedUid = data.nonBlankText("userid")
             check(returnedUid == null || returnedUid == context.session.userId) { "账号资料不匹配" }
             val prevProfile = state.value.profile

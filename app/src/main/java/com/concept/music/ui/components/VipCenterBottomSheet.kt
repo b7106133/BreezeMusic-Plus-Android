@@ -1040,7 +1040,9 @@ private fun VipTierBenefitsCard() {
                     val paid = svip?.isPaidVip ?: -1
                     val bt = svip?.busiType?.takeIf { it.isNotBlank() } ?: "-"
                     val yt = svip?.yType ?: -1
-                    "官方口径：svip 优先级 100＞wvip 90＞tvip 80＞qvip 70 · " +
+                    val extSig = com.concept.music.data.vip.VipExtSignals.signals.value
+                    "个人中心：${extSig.source.ifBlank { "svip_end_time=- user_type=-" }} · " +
+                        "官方口径：svip 优先级 100＞wvip 90＞tvip 80＞qvip 70 · " +
                         "svip=${if (svip != null) "有效" else "无"} · 付费标志is_paid_vip=$paid · busi_type=$bt · y_type=$yt" +
                         if (vipState.snapshot.vipUserType >= 0)
                             " · vip_user_type=${vipState.snapshot.vipUserType}"

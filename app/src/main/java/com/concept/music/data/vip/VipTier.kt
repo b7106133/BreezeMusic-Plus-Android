@@ -30,6 +30,18 @@ object VipTierResolver {
      */
     fun of(state: VipUiState): VipTier {
         VipTierOverride.tier.value?.let { return it }
+        // 官方个人中心口径（概念版 a0$b.b 直读，最权威）：
+        //   ext_vip.user_type 位掩码 16 超级 / 8 豪华概念 / 1 畅听
+        //   svip_end_time / su_vip_end_time 未过期即为超级VIP
+        val ext = VipExtSignals.signals.value
+        if (ext.userType >= 0) {
+            when {
+                (ext.userType and 16) != 0 -> return VipTier.SVIP
+                (ext.userType and 8) != 0 -> return VipTier.CONCEPT
+                (ext.userType and 1) != 0 -> return VipTier.CHANGTING
+            }
+        }
+        if (VipExtSignals.svipActive()) return VipTier.SVIP
         val snapshot = state.snapshot
         val userType = snapshot.vipUserType
         if (userType >= 0) {
