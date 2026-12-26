@@ -300,6 +300,9 @@ fun LibraryScreen(
         }
     }
 
+    // 「自建/收藏/关注/已购」歌单流默认收起，点标签才展开，把首屏还给上方卡片与下方空位
+    var assetListExpanded by remember { mutableStateOf(false) }
+
     val switchAssetTab: (Int) -> Unit = { idx ->
         val clamped = idx.coerceIn(0, 3)
         viewModel.setSelectedAssetTab(clamped)
@@ -337,7 +340,7 @@ fun LibraryScreen(
                     controller = libraryL2SwipeController,
                     currentIndex = selectedTab,
                     itemCount = 4,
-                    onSelectIndex = { nextIdx -> switchAssetTab(nextIdx) }
+                    onSelectIndex = { nextIdx -> switchAssetTab(nextIdx); assetListExpanded = true }
                 ),
             contentPadding = PaddingValues(
                 start = horizontalPad,
@@ -649,7 +652,13 @@ fun LibraryScreen(
                         selectedKey = selectedTab.toString(),
                         onSelectTab = { keyStr ->
                             val idx = keyStr.toIntOrNull() ?: 0
-                            switchAssetTab(idx)
+                            // 点当前标签：已展开则收起；未展开则展开。点其它标签：切过去并展开
+                            if (idx == selectedTab && assetListExpanded) {
+                                assetListExpanded = false
+                            } else {
+                                switchAssetTab(idx)
+                                assetListExpanded = true
+                            }
                         },
                         itemSpacing = 18.dp,
                         fontSize = 15.sp,
@@ -785,6 +794,31 @@ fun LibraryScreen(
 
             // 6. 开放式无框音乐资产真懒加载内容流 (自建歌单 / 收藏歌单 / 关注歌手 / 已购资产)
             // 全部拆回 LazyColumn 顶级 itemsIndexed 懒加载，仅组合可见区条目，配合 L2 categoryL2SwipeHost + rememberCategorySwitchGraphicModifier 根治「发现→我的」切页卡顿
+            if (!assetListExpanded) {
+                item(key = "lib_assets_collapsed_hint", contentType = "lib_assets_collapsed") {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(libraryAssetItemMod)
+                            .padding(vertical = 34.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        val tabName = when (selectedTab) {
+                            0 -> if (com.concept.music.util.LocalIsEnglishUi.current) "Created" else "自建"
+                            1 -> if (com.concept.music.util.LocalIsEnglishUi.current) "Saved" else "收藏"
+                            2 -> if (com.concept.music.util.LocalIsEnglishUi.current) "Artists" else "关注"
+                            else -> if (com.concept.music.util.LocalIsEnglishUi.current) "Purchased" else "已购"
+                        }
+                        Text(
+                            text = if (com.concept.music.util.LocalIsEnglishUi.current)
+                                "Tap \"$tabName\" above to expand the list"
+                            else "点上方「$tabName」展开列表",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.66f)
+                        )
+                    }
+                }
+            } else {
             when (selectedTab) {
                 0, 1 -> {
                     if (currentDisplayPlaylists.isEmpty()) {
@@ -1265,6 +1299,7 @@ fun LibraryScreen(
                         }
                     }
                 }
+            }
             }
         }
 
