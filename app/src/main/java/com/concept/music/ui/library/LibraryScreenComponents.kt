@@ -110,14 +110,23 @@ internal fun UnifiedProfileAndGradeCard(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // 头像 + 动态挂件（12 款，设置里可换）
+                // 头像 + 动态挂件：点头像直接开挂件面板（挂件 + 特效范围 + 重置）
                 val avatarCtx = androidx.compose.ui.platform.LocalContext.current
                 LaunchedEffect(avatarCtx) { AvatarFrameStore.load(avatarCtx) }
-                DynamicAvatar(
-                    avatarUrl = profile?.avatarUrl,
-                    size = 54.dp,
-                    style = AvatarFrameStore.style.value
-                )
+                var showFramePicker by remember { mutableStateOf(false) }
+                androidx.compose.foundation.layout.Box(
+                    modifier = Modifier.softClickable { showFramePicker = true },
+                    contentAlignment = androidx.compose.ui.Alignment.Center
+                ) {
+                    DynamicAvatar(
+                        avatarUrl = profile?.avatarUrl,
+                        size = 54.dp,
+                        style = AvatarFrameStore.style.value
+                    )
+                }
+                if (showFramePicker) {
+                    com.concept.music.ui.components.AvatarFramePickerDialog { showFramePicker = false }
+                }
 
                 Column(
                     modifier = Modifier.weight(1f),

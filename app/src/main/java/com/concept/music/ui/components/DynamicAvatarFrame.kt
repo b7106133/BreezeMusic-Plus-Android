@@ -11,11 +11,31 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
@@ -30,9 +50,14 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.concept.music.ui.theme.softClickable
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -100,17 +125,36 @@ enum class AvatarFrameStyle(val label: String) {
 object AvatarFrameStore {
     private const val PREF = "concept_avatar_frame"
     private const val KEY = "style"
+    private const val KEY_SCALE = "scale"
 
     val style = mutableStateOf(AvatarFrameStyle.VINYL)
 
+    /** 挂件绘制尺度：1.0 = 贴边，1.6 = 明显外扩（默认 1.22，解决“挂件不够明显”） */
+    val scale = mutableStateOf(1.22f)
+
     fun load(context: Context) {
-        val raw = context.getSharedPreferences(PREF, Context.MODE_PRIVATE).getString(KEY, null)
+        val p = context.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+        val raw = p.getString(KEY, null)
         style.value = AvatarFrameStyle.entries.firstOrNull { it.name == raw } ?: AvatarFrameStyle.VINYL
+        scale.value = p.getFloat(KEY_SCALE, 1.22f).coerceIn(1f, 1.6f)
     }
 
     fun set(context: Context, next: AvatarFrameStyle) {
         style.value = next
         context.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putString(KEY, next.name).apply()
+    }
+
+    fun setScale(context: Context, value: Float) {
+        val v = value.coerceIn(1f, 1.6f)
+        scale.value = v
+        context.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putFloat(KEY_SCALE, v).apply()
+    }
+
+    /** 重置为出厂：黑胶挂件 + 默认尺度 */
+    fun reset(context: Context) {
+        style.value = AvatarFrameStyle.VINYL
+        scale.value = 1.22f
+        context.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().clear().apply()
     }
 }
 
@@ -120,6 +164,7 @@ fun DynamicAvatar(
     size: Dp,
     modifier: Modifier = Modifier,
     style: AvatarFrameStyle = AvatarFrameStore.style.value,
+    emphasis: Float = AvatarFrameStore.scale.value,
     fallback: (@Composable () -> Unit)? = null
 ) {
     val transition = rememberInfiniteTransition(label = "avatarFrame")
@@ -142,11 +187,11 @@ fun DynamicAvatar(
         label = "frameBreath"
     )
 
-    val inner = if (style.isAnimated) size * 0.78f else size
+    val inner = if (style.isAnimated) size * 0.74f else size
 
     Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
         if (style.isAnimated) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
+            Canvas(modifier = Modifier.size(size * emphasis.coerceIn(1f, 1.6f))) {
                 val w = this.size.width
                 val h = this.size.height
                 val cx = w / 2f
@@ -1366,6 +1411,120 @@ fun DynamicAvatar(
                     .size(inner)
                     .clip(CircleShape)
             )
+        }
+    }
+}
+
+
+/**
+ * 头像挂件选择面板：点头像即开，网格选挂件 + 拖杆放大特效范围 + 一键重置。
+ * 缩小头像、放大画布（emphasis），解决部分挂件在 54dp 头像上“看不见”的问题。
+ */
+@Composable
+fun AvatarFramePickerDialog(onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    LaunchedEffect(ctx) { AvatarFrameStore.load(ctx) }
+    val current = AvatarFrameStore.style.value
+    val scale = AvatarFrameStore.scale.value
+    val avatarUrl = com.concept.music.data.vip.VipManager.accounts.state
+        .collectAsState().value.profile?.avatarUrl
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.52f)),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            Surface(
+                shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.78f)
+            ) {
+                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        DynamicAvatar(
+                            avatarUrl = avatarUrl,
+                            size = 44.dp,
+                            style = current,
+                            emphasis = scale
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("头像挂件", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                "当前：${current.label} · 特效范围 ${"%.2f".format(scale)}×",
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        TextButton(onClick = {
+                            AvatarFrameStore.reset(ctx)
+                        }) { Text("重置") }
+                        TextButton(onClick = onDismiss) { Text("完成") }
+                    }
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("特效范围", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Slider(
+                            value = scale,
+                            onValueChange = { AvatarFrameStore.setScale(ctx, it) },
+                            valueRange = 1f..1.6f,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(horizontal = 8.dp)
+                        )
+                        Text("${"%.2f".format(scale)}×", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                    }
+
+                    Spacer(modifier = Modifier.height(6.dp))
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(AvatarFrameStyle.entries.chunked(5)) { row ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                row.forEach { frame ->
+                                    val picked = frame == current
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(58.dp)
+                                                .softClickable { AvatarFrameStore.set(ctx, frame) },
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            DynamicAvatar(
+                                                avatarUrl = avatarUrl,
+                                                size = 44.dp,
+                                                style = frame,
+                                                emphasis = scale
+                                            )
+                                        }
+                                        Text(
+                                            frame.label,
+                                            fontSize = 8.5.sp,
+                                            maxLines = 1,
+                                            fontWeight = if (picked) FontWeight.Bold else FontWeight.Normal,
+                                            color = if (picked) MaterialTheme.colorScheme.primary
+                                            else MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                                repeat(5 - row.size) { Spacer(modifier = Modifier.weight(1f)) }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
