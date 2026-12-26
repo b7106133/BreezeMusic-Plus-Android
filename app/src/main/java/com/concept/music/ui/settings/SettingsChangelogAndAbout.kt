@@ -22,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -46,6 +48,7 @@ internal fun AboutAppSectionContent(
     onTriggerCheckUpdate: () -> Unit
 ) {
     val isEn = com.concept.music.util.LocalIsEnglishUi.current
+    val clipboard = LocalClipboardManager.current
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // 1. 大气居中的品牌版本与核心入口卡片（同步使用全新设计的酷狗音乐应用图标与动态真实版本号）
         Surface(
@@ -129,6 +132,69 @@ internal fun AboutAppSectionContent(
                         .padding(start = 16.dp, end = 16.dp, bottom = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    // 作者与联系（微信可直接加，问题反馈 / 定制需求都走这里）
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .softCardClickable(shape = RoundedCornerShape(16.dp)) {
+                                clipboard.setText(AnnotatedString("T2Y3474"))
+                                Toast.makeText(context, if (isEn) "WeChat ID copied" else "作者微信已复制", Toast.LENGTH_SHORT).show()
+                            }
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(RoundedCornerShape(11.dp))
+                                    .background(ConceptMintAccent.copy(alpha = 0.14f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Chat,
+                                    contentDescription = null,
+                                    tint = ConceptMintAccent,
+                                    modifier = Modifier.size(19.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (isEn) "Author WeChat" else "作者微信",
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                                    fontSize = 14.sp,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = if (isEn) {
+                                        "T2Y3474 · tap to copy, add for feedback or custom builds"
+                                    } else {
+                                        "T2Y3474 · 点一下复制，问题反馈 / 定制需求可直接加"
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontSize = 11.8.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Text(
+                                text = "T2Y3474",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = ConceptMintAccent,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                    }
+
                     // 入口 2：版本更新日志（二级菜单入口，点击进入按版本号分类的可折叠日志页面）
                     Surface(
                         shape = RoundedCornerShape(16.dp),

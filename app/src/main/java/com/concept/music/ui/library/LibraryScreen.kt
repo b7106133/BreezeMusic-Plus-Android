@@ -300,8 +300,10 @@ fun LibraryScreen(
         }
     }
 
-    // 「自建/收藏/关注/已购」歌单流默认收起，点标签才展开，把首屏还给上方卡片与下方空位
-    var assetListExpanded by remember { mutableStateOf(false) }
+    // 「自建/收藏/关注/已购」歌单流默认收起，点标签才展开；状态放 VM，从歌单详情返回不丢
+    val assetListExpanded by viewModel.assetListExpanded.collectAsState()
+    val assetListAnchorId by viewModel.assetListAnchorId.collectAsState()
+    fun setAssetListExpanded(expanded: Boolean) = viewModel.setAssetListExpanded(expanded)
 
     val switchAssetTab: (Int) -> Unit = { idx ->
         val clamped = idx.coerceIn(0, 3)
@@ -328,6 +330,51 @@ fun LibraryScreen(
             .then(libraryTabAnimMod)
         val currentDisplayPlaylists = if (selectedTab == 0) myPlaylists else favoritePlaylists
         val chunkedDisplayPlaylists = remember(currentDisplayPlaylists) { currentDisplayPlaylists.chunked(2) }
+
+        // 从歌单详情返回：列表保持展开，并定位到刚才点进去的那个歌单
+        LaunchedEffect(assetListExpanded, selectedTab, isGridView, assetListAnchorId, currentDisplayPlaylists.size) {
+            if (!assetListExpanded) return@LaunchedEffect
+            val anchor = assetListAnchorId ?: return@LaunchedEffect
+            if (currentDisplayPlaylists.isEmpty()) return@LaunchedEffect
+            val idx = currentDisplayPlaylists.indexOfFirst {
+                it.id == anchor || it.globalCollectionId == anchor || it.listCreateGid == anchor
+            }
+            if (idx < 0) return@LaunchedEffect
+            val rowIdx = if (isGridView) idx / 2 else idx
+            val targetPl = currentDisplayPlaylists[idx]
+            val wantKey = if (isGridView) {
+                "lib_pl_grid_${selectedTab}_${targetPl.id}_"
+            } else {
+                "lib_pl_${selectedTab}_${targetPl.id}_"
+            }
+            fun alreadyVisible(): Boolean = listState.layoutInfo.visibleItemsInfo.any {
+                (it.key as? String)?.startsWith(wantKey) == true
+            }
+            if (!alreadyVisible()) {
+                // 摸清列表头部条目数（账号卡 / VIP 胶囊 / 四宫格 / tab 条），再按索引命中歌单
+                var headerCount = -1
+                listState.scrollToItem(0)
+                var probe = 0
+                while (headerCount < 0 && probe < 10) {
+                    val tabInfo = listState.layoutInfo.visibleItemsInfo
+                        .firstOrNull { (it.key as? String) == "lib_asset_tabs" }
+                    if (tabInfo != null) {
+                        headerCount = tabInfo.index + 1
+                        break
+                    }
+                    val maxIdx = listState.layoutInfo.visibleItemsInfo.maxOfOrNull { it.index } ?: -1
+                    if (maxIdx < probe) break
+                    probe = maxIdx + 1
+                    listState.scrollToItem(probe)
+                    kotlinx.coroutines.delay(16)
+                }
+                if (headerCount < 0) headerCount = 4
+                listState.scrollToItem((headerCount + rowIdx).coerceAtLeast(0))
+                kotlinx.coroutines.delay(32)
+                if (!alreadyVisible()) listState.scrollToItem((headerCount + rowIdx).coerceAtLeast(0))
+            }
+            viewModel.setAssetListAnchor(null)
+        }
         val allPurchasedSongs = remember(purchasedSongs) { purchasedSongs.mapNotNull { it.song } }
         LazyColumn(
             state = listState,
@@ -340,7 +387,7 @@ fun LibraryScreen(
                     controller = libraryL2SwipeController,
                     currentIndex = selectedTab,
                     itemCount = 4,
-                    onSelectIndex = { nextIdx -> switchAssetTab(nextIdx); assetListExpanded = true }
+                    onSelectIndex = { nextIdx -> switchAssetTab(nextIdx); setAssetListExpanded(true) }
                 ),
             contentPadding = PaddingValues(
                 start = horizontalPad,
@@ -654,10 +701,10 @@ fun LibraryScreen(
                             val idx = keyStr.toIntOrNull() ?: 0
                             // 点当前标签：已展开则收起；未展开则展开。点其它标签：切过去并展开
                             if (idx == selectedTab && assetListExpanded) {
-                                assetListExpanded = false
+                                setAssetListExpanded(false)
                             } else {
                                 switchAssetTab(idx)
-                                assetListExpanded = true
+                                setAssetListExpanded(true)
                             }
                         },
                         itemSpacing = 18.dp,
@@ -882,7 +929,13 @@ fun LibraryScreen(
                                 PlaylistListItem(
                                     playlist = pl,
                                     showBottomDivider = idx < currentDisplayPlaylists.lastIndex,
-                                    onClick = { if (targetNavId.isNotBlank()) onOpenPlaylist(targetNavId) }
+                                    onClick = {
+                                        if (targetNavId.isNotBlank()) {
+                                            viewModel.setAssetListAnchor(pl.id.ifBlank { pl.globalCollectionId })
+                                            viewModel.setAssetListExpanded(true)
+                                            onOpenPlaylist(targetNavId)
+                                        }
+                                    }
                                 )
                             }
                         }
@@ -903,7 +956,13 @@ fun LibraryScreen(
                                     val targetNavId = pl.id.ifBlank { pl.globalCollectionId.ifBlank { pl.listCreateGid } }
                                     PlaylistGridItem(
                                         playlist = pl,
-                                        onClick = { if (targetNavId.isNotBlank()) onOpenPlaylist(targetNavId) },
+                                        onClick = {
+                                            if (targetNavId.isNotBlank()) {
+                                                viewModel.setAssetListAnchor(pl.id.ifBlank { pl.globalCollectionId })
+                                                viewModel.setAssetListExpanded(true)
+                                                onOpenPlaylist(targetNavId)
+                                            }
+                                        },
                                         modifier = Modifier.weight(1f)
                                     )
                                 }

@@ -83,6 +83,21 @@ class LibraryViewModel(
     internal val _isGridView = MutableStateFlow(false)
     val isGridView = _isGridView.asStateFlow()
 
+    // 歌单流展开状态 + 上次进入的歌单锚点：从歌单详情返回时保持展开并滚回该歌单
+    internal val _assetListExpanded = MutableStateFlow(false)
+    val assetListExpanded = _assetListExpanded.asStateFlow()
+    internal val _assetListAnchorId = MutableStateFlow<String?>(null)
+    val assetListAnchorId = _assetListAnchorId.asStateFlow()
+
+    fun setAssetListExpanded(expanded: Boolean) {
+        _assetListExpanded.value = expanded
+        if (!expanded) _assetListAnchorId.value = null
+    }
+
+    fun setAssetListAnchor(id: String?) {
+        _assetListAnchorId.value = id
+    }
+
     fun setSelectedAssetTab(tab: Int) {
         val coerced = tab.coerceIn(0, 3)
         _selectedAssetTab.value = coerced
