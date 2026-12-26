@@ -1035,10 +1035,17 @@ private fun VipTierBenefitsCard() {
                 )
             }
             Text(
-                text = "判定依据：vip_type=${vipState.snapshot.vipType} · 畅听权益${if (vipState.snapshot.active("tvip")) "✓" else "✗"} · 概念版权益${if (vipState.snapshot.active("svip")) "✓" else "✗"} · " +
-                    if (vipState.snapshot.vipUserType >= 0)
-                        "vip_user_type=${vipState.snapshot.vipUserType}"
-                    else "vip_user_type 未下发（不判超级VIP）",
+                text = run {
+                    val svip = vipState.snapshot.benefits.firstOrNull { it.type == "svip" && it.active }
+                    val paid = svip?.isPaidVip ?: -1
+                    val bt = svip?.busiType?.takeIf { it.isNotBlank() } ?: "-"
+                    val yt = svip?.yType ?: -1
+                    "官方口径：svip 优先级 100＞wvip 90＞tvip 80＞qvip 70 · " +
+                        "svip=${if (svip != null) "有效" else "无"} · 付费标志is_paid_vip=$paid · busi_type=$bt · y_type=$yt" +
+                        if (vipState.snapshot.vipUserType >= 0)
+                            " · vip_user_type=${vipState.snapshot.vipUserType}"
+                        else " · vip_user_type 未下发"
+                },
                 fontSize = 9.5.sp,
                 color = Color.White.copy(alpha = 0.34f)
             )

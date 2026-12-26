@@ -31,30 +31,38 @@ object VipTierResolver {
     fun of(state: VipUiState): VipTier {
         VipTierOverride.tier.value?.let { return it }
         val snapshot = state.snapshot
-        val hasSvip = snapshot.active("svip")
-        val hasTvip = snapshot.active("tvip")
-        val conceptMarked = snapshot.vipType == 6
         val userType = snapshot.vipUserType
         if (userType >= 0) {
             return when {
                 (userType and 16) != 0 -> VipTier.SVIP
                 (userType and 8) != 0 -> VipTier.CONCEPT
                 (userType and 1) != 0 -> VipTier.CHANGTING
-                conceptMarked -> VipTier.CONCEPT
+                snapshot.vipType == 6 -> VipTier.CONCEPT
                 else -> VipTier.FREE
             }
         }
-        // 接口没下发 vip_user_type 时，busi_vip 的 product_type 只有两档语义：
-        //   pt=svip 有效 -> 「概念版权益」= 概念VIP（实测不是官方超级VIP）
-        //   pt=tvip 有效 -> 畅听VIP
-        // 超级VIP 只能由 vip_user_type & 16 证明，接口不给就一律不显示。
-        return when {
-            conceptMarked -> VipTier.CONCEPT
-            hasSvip -> VipTier.CONCEPT
-            hasTvip -> VipTier.CHANGTING
-            snapshot.isVip -> VipTier.CHANGTING
-            else -> VipTier.FREE
+        // 官方概念版口径（com.kugou.common.useraccount.entity.BusiVip，v5.3.4 实测）：
+        //   isVip()   = is_vip==1 && "svip"  -> getVipPriority()=100（最高档）
+        //   isWkVip() = is_vip==1 && "wvip"  -> 90
+        //   isCtVip() = is_vip==1 && "tvip"  -> 80（畅听）
+        //   isQVip()  = is_vip==1 && "qvip"  -> 70
+        // 官方把 svip 当最高优先级档，但同一条 svip 既承载超V年卡也承载概念版签到权益，
+        // 靠 BusiVip.isPaidVip（1=付费/0=赠送）+ busiType 区分：
+        val svip = snapshot.benefits.firstOrNull { it.type == "svip" && it.active }
+        if (svip != null) {
+            val busi = svip.busiType.lowercase()
+            return when {
+                busi.contains("concept") || busi.contains("gift") || busi.contains("daily") -> VipTier.CONCEPT
+                svip.isPaidVip == 1 -> VipTier.SVIP
+                svip.isPaidVip == 0 -> VipTier.CONCEPT
+                else -> VipTier.SVIP
+            }
         }
+        if (snapshot.vipType == 6) return VipTier.CONCEPT
+        if (snapshot.active("wvip")) return VipTier.SVIP
+        if (snapshot.active("tvip")) return VipTier.CHANGTING
+        if (snapshot.active("qvip")) return VipTier.CHANGTING
+        return if (snapshot.isVip) VipTier.CHANGTING else VipTier.FREE
     }
 
     /** 未登录一律视为免费用户。 */

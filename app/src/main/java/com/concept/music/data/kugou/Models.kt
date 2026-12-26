@@ -216,7 +216,20 @@ data class AccountState(val accounts: List<SavedAccount> = emptyList(), val curr
     val current: SavedAccount? get() = accounts.find { it.userId == currentId }
 }
 
-data class VipBenefit(val type: String, val active: Boolean, val expiresAt: Instant?, val rawExpiry: String?) {
+data class VipBenefit(
+    val type: String,
+    val active: Boolean,
+    val expiresAt: Instant?,
+    val rawExpiry: String?,
+    /** 官方 BusiVip 字段：业务的细分类型 */
+    val busiType: String = "",
+    /** 官方 BusiVip.isPaidVip：1=付费开通，0=赠送/签到 */
+    val isPaidVip: Int = -1,
+    /** 官方 BusiVip.purchasedType：购买渠道类型 */
+    val purchasedType: Int = -1,
+    /** 官方 BusiVip.yType：会员业务标识 */
+    val yType: Int = -1
+) {
     val label: String get() = if (type == "svip") "概念版权益" else "畅听 VIP"
     fun display(): String = if (!active) "$label：未开通" else "$label：有效 · " +
         (expiresAt?.atZone(CHINA_ZONE)?.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")) ?: "到期时间未知")
@@ -271,7 +284,14 @@ data class VipSnapshot(
                         .thenBy { it.second ?: Instant.MAX }
                 )
                 if (chosenActive != null) {
-                    VipBenefit(type, true, chosenActive.second, chosenActive.third)
+                    val item = chosenActive.first
+                    VipBenefit(
+                        type, true, chosenActive.second, chosenActive.third,
+                        busiType = item.text("busi_type") ?: item.text("busiType") ?: "",
+                        isPaidVip = item.number("is_paid_vip") ?: item.number("isPaidVip") ?: -1,
+                        purchasedType = item.number("purchased_type") ?: item.number("purchasedType") ?: -1,
+                        yType = item.number("y_type") ?: item.number("yType") ?: -1
+                    )
                 } else {
                     val fallbackItem = matching.firstOrNull { it.number("is_vip") == 1 } ?: matching.firstOrNull()
                     val raw = fallbackItem?.text("vip_end_time")
@@ -285,7 +305,14 @@ data class VipSnapshot(
                     if (matchesTopFallback) {
                         VipBenefit(type, true, topExpiry, topRawExpiry)
                     } else {
-                        VipBenefit(type, isBusiActive, expiry, raw)
+                        VipBenefit(
+                            type, isBusiActive, expiry, raw,
+                            busiType = fallbackItem?.text("busi_type") ?: fallbackItem?.text("busiType") ?: "",
+                            isPaidVip = fallbackItem?.number("is_paid_vip") ?: fallbackItem?.number("isPaidVip") ?: -1,
+                            purchasedType = fallbackItem?.number("purchased_type")
+                                ?: fallbackItem?.number("purchasedType") ?: -1,
+                            yType = fallbackItem?.number("y_type") ?: fallbackItem?.number("yType") ?: -1
+                        )
                     }
                 }
             }
@@ -295,8 +322,11 @@ data class VipSnapshot(
                 ?: -1
             val rawSummary = items.take(3).joinToString(" ｜ ") { item ->
                 "pt=${item.text("product_type").orEmpty().ifBlank { "-" }}," +
-                    "vt=${item.number("vip_type") ?: -1}," +
-                    "iv=${item.number("is_vip") ?: -1}"
+                    "iv=${item.number("is_vip") ?: -1}," +
+                    "pv=${item.number("is_paid_vip") ?: -1}," +
+                    "pur=${item.number("purchased_type") ?: -1}," +
+                    "yt=${item.number("y_type") ?: -1}," +
+                    "bt=${item.text("busi_type").orEmpty().ifBlank { "-" }}"
             }.ifBlank { "顶层: vt=$topVipType, iv=${if (topIsVip) 1 else 0}" } +
                 " ｜ vut=$vipUserType"
             val hasConceptItem = items.any {
