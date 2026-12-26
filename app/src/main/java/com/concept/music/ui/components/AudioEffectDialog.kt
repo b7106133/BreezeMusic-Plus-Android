@@ -61,7 +61,8 @@ private enum class SoundEffectMainTab(
 ) {
     PRESET_LIBRARY(0, "音效·变速", Icons.Rounded.GraphicEq),
     ACOUSTIC_TUNING(1, "声场调音", Icons.Rounded.SurroundSound),
-    PARAMETRIC_EQ(2, "参量均衡", Icons.Rounded.Equalizer)
+    PARAMETRIC_EQ(2, "参量均衡", Icons.Rounded.Equalizer),
+    HD_ENHANCE(3, "HD 增强", Icons.Rounded.AutoAwesome)
 }
 
 /**
@@ -298,6 +299,7 @@ fun ViperSoundEffectScreen(
                             2 -> ProfessionalEqualizerPage(
                                 state = state
                             )
+                            3 -> HdEnhanceTab()
                         }
                     }
                 }

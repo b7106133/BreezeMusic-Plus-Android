@@ -1566,7 +1566,8 @@ class PlaybackService : MediaLibraryService() {
                 ): AudioSink {
                     return DefaultAudioSink.Builder(context)
                         .setAudioTrackBufferSizeProvider(bufferSizeProvider)
-                        .setAudioProcessors(arrayOf(masteringProcessor))
+                        // 母带管线之后串一级 HD 增强（次谐波 / 三段压缩 / M-S 拓宽 / 真峰值限幅）
+                        .setAudioProcessors(arrayOf(masteringProcessor, HdEnhanceAudioProcessor()))
                         .setEnableFloatOutput(enableFloatOutput)
                         .setEnableAudioTrackPlaybackParams(false)
                         .build()

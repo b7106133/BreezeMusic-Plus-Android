@@ -94,6 +94,7 @@ class ConceptMusicApp : Application(), ImageLoaderFactory {
         com.concept.music.ui.theme.SnowEffectSettings.init(this)
         com.concept.music.ui.theme.ConceptEffectSettings.init(this)
         com.concept.music.data.vip.VipTierOverride.init(this)
+        com.concept.music.service.HdEnhanceSettings.init(this)
         com.concept.music.ui.components.ConceptToast.register(this)
         com.concept.music.service.AppPermissionManager.init(this)
         VipManager.initialize(this)
